@@ -6,6 +6,10 @@ Error:
   $ref: ./errors/Error.yaml
 ForbiddenError:
   $ref: ./errors/ForbiddenError.yaml
+IdempotencyKeyInProgressError:
+  $ref: ./errors/IdempotencyKeyInProgressError.yaml
+IdempotencyKeyMismatchError:
+  $ref: ./errors/IdempotencyKeyMismatchError.yaml
 InsufficientCreditsError:
   $ref: ./errors/InsufficientCreditsError.yaml
 InsufficientPlanError:
@@ -16,6 +20,8 @@ MissingApiKeyError:
   $ref: ./errors/MissingApiKeyError.yaml
 PaymentRequiredError:
   $ref: ./errors/PaymentRequiredError.yaml
+PerformSearchUnprocessableError:
+  $ref: ./errors/PerformSearchUnprocessableError.yaml
 PaginatedSearchRequests:
   $ref: ./search/PaginatedSearchRequests.yaml
 SearchRequest:

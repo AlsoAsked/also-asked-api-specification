@@ -1,0 +1,36 @@
+description: |
+  A field or a header of the request isn't valid, or an earlier request used the same `Idempotency-Key` header for a
+  different search. The `status` field of the body has the error type: `validation` or `idempotency_key_mismatch`. A
+  `validation` error has the `errors` field, which names the field or the header. AlsoAsked doesn't charge credits for
+  the request.
+headers:
+  X-AlsoAsked-Credits:
+    $ref: ../../headers/also-asked/X-AlsoAsked-Credits.yaml
+  X-RateLimit-Limit:
+    $ref: ../../headers/rate-limiting/X-RateLimit-Limit.yaml
+  X-RateLimit-Remaining:
+    $ref: ../../headers/rate-limiting/X-RateLimit-Remaining.yaml
+  X-RateLimit-Reset:
+    $ref: ../../headers/rate-limiting/X-RateLimit-Reset.yaml
+content:
+  application/json:
+    schema:
+      $ref: ../../schemas/errors/PerformSearchUnprocessableError.yaml
+    examples:
+      ValidationError:
+        summary: Validation error
+        description: |
+          A `validation` error for the fourth term, which has only spaces.
+        value:
+          status: validation
+          message: 'terms -> 3: must contain text other than spaces and quotes.'
+          errors:
+            - field: terms.3
+              message: must contain text other than spaces and quotes.
+      IdempotencyKeyMismatchError:
+        summary: Idempotency key mismatch error
+        description: |
+          An `idempotency_key_mismatch` error. An earlier request used the same `Idempotency-Key` header for a different
+          search.
+        value:
+          $ref: ../../../examples/errors/IdempotencyKeyMismatchError.yaml

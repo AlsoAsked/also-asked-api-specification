@@ -1,0 +1,26 @@
+title: "`idempotency_key_in_progress` error"
+type: object
+description: |
+  The error body for the `idempotency_key_in_progress` error type. The AlsoAsked API returns the
+  `idempotency_key_in_progress` error type with the status code `409 Conflict` when an earlier request with the same
+  `Idempotency-Key` header is still creating the search. AlsoAsked doesn't charge credits for the request. Wait until
+  the time in the `Retry-After` header, then send the same request with the same key again.
+properties:
+  status:
+    type: string
+    description: |
+      The error type. Use the `status` field in your code to decide what to do.
+    enum:
+      $ref: ../../../enums/ErrorType.yaml
+    example: idempotency_key_in_progress
+    pattern: ^idempotency_key_in_progress$
+  message:
+    type: string
+    description: |
+      A description of the error for people to read. The text of the `message` field can change, so don't use the
+      `message` field in your code.
+    example: >-
+      Another request with the same Idempotency-Key header is still creating the search. Wait until the time in the
+      Retry-After header, then send the request again.
+example:
+  $ref: ../../../examples/errors/IdempotencyKeyInProgressError.yaml

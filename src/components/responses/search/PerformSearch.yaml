@@ -3,8 +3,11 @@ description: |
   complete or when the timeout ends. For an asynchronous search, the API returns the response immediately. The
   `queries` field is `null` until the search is complete. When the `status` field is `success`, `no_results`, or
   `error`, the `queries` field has one query for each unique term. Each query has the status and the
-  results of its term.
+  results of its term. A request that repeats an earlier request with the same `Idempotency-Key` header gets the search
+  that the earlier request created, with the `Idempotent-Replayed` header.
 headers:
+  Idempotent-Replayed:
+    $ref: ../../headers/idempotency/Idempotent-Replayed.yaml
   X-AlsoAsked-Credits:
     $ref: ../../headers/also-asked/X-AlsoAsked-Credits.yaml
   X-RateLimit-Limit:

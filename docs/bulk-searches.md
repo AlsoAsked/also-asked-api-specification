@@ -64,8 +64,10 @@ that runs without a person watching it.
    [What an asynchronous search returns](./searches.md#what-an-asynchronous-search-returns).
 
 5. **Save the ID of each search immediately.** Store the `id` field of the response with the terms of the search, before
-   you send the next request. If a request gets no response, don't send it again until you check your search history.
-   See [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response).
+   you send the next request. Send a new `Idempotency-Key` header with each search, so you can send a request that
+   gets no response again with the same idempotency key. See [Retry a search safely](./retry-a-search-safely.md).
+   Without the `Idempotency-Key` header, don't send the request again until you check your search history. See
+   [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response).
 6. **Wait for each search to complete.** A search is complete when its `status` field is `success`, `no_results`, or
    `error`. A search typically completes in seconds. In the worst case, a term that isn't complete 15 minutes after you
    perform the search fails with the status `error`. If many terms fail with the status `error`, perform smaller
@@ -126,7 +128,7 @@ For details, see [Sandbox API](./sandbox.md).
 | Status code `422 Unprocessable Content`, error type `validation` | A term or a field isn't valid. The `errors` field names it, for example `terms.37`. | Correct or remove the term, then send the whole search again. AlsoAsked searched for none of the terms. |
 | Status code `429 Too Many Requests` | You sent more requests than the rate limit allows. | Wait until the time in the `Retry-After` header, then send the request again. |
 | Status code `500 Internal Server Error`, error type `internal_server` | An error happened in AlsoAsked. | Send the request again. AlsoAsked refunded the credits of every term that wasn't complete. See [Internal server errors](./errors.md#internal-server-errors). |
-| Status code `500 Internal Server Error` without an error type, or no response | An unexpected error in AlsoAsked or the network. | Check your search history before you send the request again. See [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response). |
+| Status code `500 Internal Server Error` without an error type, or no response | An unexpected error in AlsoAsked or the network. | If you sent the `Idempotency-Key` header, send the same request with the same idempotency key again. See [Retry a search safely](./retry-a-search-safely.md). Otherwise, check your search history before you send the request again. See [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response). |
 | A search isn't complete after its deadline | A webhook event failed, or your code missed it. | Send a request to `GET /v1.1/search/{searchId}`. Every term is complete by its deadline, or fails with the status `error`. |
 
 ## Related

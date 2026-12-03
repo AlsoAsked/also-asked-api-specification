@@ -1,0 +1,13 @@
+title: Perform a search unprocessable error
+type: object
+description: |
+  The error body of a `422 Unprocessable Content` response from `POST /v1.1/search`. The error type is `validation` or
+  `idempotency_key_mismatch`.
+oneOf:
+  - $ref: ./ValidationError.yaml
+  - $ref: ./IdempotencyKeyMismatchError.yaml
+discriminator:
+  propertyName: status
+  mapping:
+    validation: ./ValidationError.yaml
+    idempotency_key_mismatch: ./IdempotencyKeyMismatchError.yaml

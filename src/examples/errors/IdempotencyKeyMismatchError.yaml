@@ -1,0 +1,4 @@
+status: idempotency_key_mismatch
+message: >-
+  The Idempotency-Key header was already used for a search with a different request body. Send a new key for a
+  different search.

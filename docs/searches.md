@@ -62,7 +62,9 @@ after the response, and AlsoAsked doesn't cancel it, even if your client closes 
 send a request to `GET /v1.1/search/{searchId}` with the `id` field from the response, or wait for the webhook events.
 
 Set the timeout of your HTTP client to more than 90 seconds, for example 120 seconds. If your client stops waiting
-first, the search still runs and still uses credits, but your code doesn't get its ID. To find the search, see
+first, the search still runs and still uses credits, but your code doesn't get its ID. To get the search without
+paying twice, send the `Idempotency-Key` header with every search, and send the same request with the same idempotency
+key again. See [Retry a search safely](./retry-a-search-safely.md). Without the `Idempotency-Key` header, see
 [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response).
 
 ## What an asynchronous search returns

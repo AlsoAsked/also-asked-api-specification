@@ -234,8 +234,14 @@ in your search history, so the `GET /v1.1/search/{searchId}` endpoint returns it
 ## Find a search after a lost response
 
 If your request to `POST /v1.1/search` gets no response, for example because your client stopped waiting or the
-connection closed, AlsoAsked may still have recorded the search, charged the credits, and started it. Before you
-perform the search again, check your search history:
+connection closed, AlsoAsked may still have recorded the search, charged the credits, and started it.
+
+If the request had the `Idempotency-Key` header, send the same request with the same idempotency key again. The API
+returns the search if AlsoAsked created it, and doesn't charge credits again. See
+[Retry a search safely](./retry-a-search-safely.md).
+
+If the request didn't have the `Idempotency-Key` header, check your search history before you perform the search
+again:
 
 1. Send a request to `GET /v1.1/search?page=1&count=100`.
 2. Look for a search with the same terms in the `terms` field, created at about the time of your request. The `terms`

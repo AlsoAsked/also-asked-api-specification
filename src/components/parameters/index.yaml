@@ -6,6 +6,8 @@ searchId:
   $ref: ./search/searchId.yaml
 resultsFormat:
   $ref: ./search/resultsFormat.yaml
+Idempotency-Key:
+  $ref: ./search/IdempotencyKey.yaml
 X-AlsoAsked-Api-Version:
   $ref: ./webhooks/X-AlsoAsked-Api-Version.yaml
 X-AlsoAsked-Credits:

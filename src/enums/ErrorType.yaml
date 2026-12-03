@@ -8,3 +8,5 @@
 - invalid_body
 - insufficient_plan
 - api_access_disabled
+- idempotency_key_mismatch
+- idempotency_key_in_progress

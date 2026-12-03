@@ -1,5 +1,7 @@
 ForbiddenError:
   $ref: ./errors/ForbiddenError.yaml
+IdempotencyKeyInProgressError:
+  $ref: ./errors/IdempotencyKeyInProgressError.yaml
 InsufficientPlanError:
   $ref: ./errors/InsufficientPlanError.yaml
 InternalServerError:
@@ -10,6 +12,8 @@ NotFoundError:
   $ref: ./errors/NotFoundError.yaml
 PaymentRequiredError:
   $ref: ./errors/PaymentRequiredError.yaml
+PerformSearchUnprocessableError:
+  $ref: ./errors/PerformSearchUnprocessableError.yaml
 RateLimitExceededError:
   $ref: ./errors/RateLimitExceededError.yaml
 UnauthorizedError:

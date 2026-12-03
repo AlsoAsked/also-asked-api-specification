@@ -532,6 +532,21 @@ terms:
     example: If you send more requests than the rate limit allows, the API returns the status code `429`.
     status: approved
 
+  - term: idempotency key
+    pos: noun
+    definition: >-
+      A value that you send in the `Idempotency-Key` header of a search, so that a repeated request returns the same
+      search and doesn't charge credits again.
+    matches:
+      - "header: Idempotency-Key"
+      - "response header: Idempotent-Replayed"
+      - "error types: idempotency_key_mismatch, idempotency_key_in_progress"
+    reject:
+      - phrase: 'idempotent keys?'
+        level: error
+        use: idempotency key
+    example: Send a new idempotency key with each search.
+    status: draft
   - term: webhook request
     pos: noun
     definition: The HTTP `POST` request that carries one webhook event to a webhook endpoint.

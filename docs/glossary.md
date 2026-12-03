@@ -28,6 +28,7 @@ This page lists the terms that the AlsoAsked API documentation uses, with the me
 | get | To read data from the AlsoAsked API with a `GET` request. | Get the search with the `GET /v1.1/search/{searchId}` endpoint. |
 | header | A name and value in the HTTP headers of a request or response. | Put your API key in the `X-Api-Key` header. |
 | history limit | How old a search in your search history can be. Your plan sets the history limit. | For a Pro plan, the history limit is 1 year. |
+| idempotency key | A value that you send in the `Idempotency-Key` header of a search, so that a repeated request returns the same search and doesn't charge credits again. | Send a new idempotency key with each search. |
 | language code | The code of the language for a search, for example `en`. | The default language code is `en`. |
 | live API | The AlsoAsked API that gets real results from Google and uses credits. Its host is `alsoaskedapi.com`. | You need a Pro plan to use the live API. |
 | parameter | A value in the path or the query string of a request URL. | Use the `page` query parameter to get the next page. |

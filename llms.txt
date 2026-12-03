@@ -16,6 +16,7 @@ Each page is Markdown. Each section of a page is written to be correct on its ow
 - [Synchronous and asynchronous searches](docs/searches.md): Learn how synchronous and asynchronous searches work, and how to choose the right mode for your integration.
 - [How a search runs](docs/how-a-search-runs.md): Learn how AlsoAsked runs the terms of a search, when it uses stored results, how the status of a search comes from its terms, and how long a search can take.
 - [Perform a search](docs/perform-a-search.md): Perform a search with the POST /v1.1/search endpoint, and choose the terms, location, depth, and mode of the search.
+- [Retry a search safely](docs/retry-a-search-safely.md): Send the Idempotency-Key header with POST /v1.1/search, so you can send a search again after a lost response without paying twice.
 - [Search results](docs/search-results.md): Find the fields of the search object, its queries, and its results, and learn how to get the results as a tree or as a flat list.
 - [Manage your search history](docs/search-history.md): List the searches in your search history, get one search with its results, and delete a search with the AlsoAsked API.
 - [Credits](docs/credits.md): Learn how AlsoAsked charges credits for searches, how to calculate the cost of a search, and how to check the credits in your account.

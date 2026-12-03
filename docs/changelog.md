@@ -8,6 +8,10 @@ type: reference
 
 This page lists the changes to the AlsoAsked API. The newest changes are first.
 
+## 2026-12-03
+
+- The `POST /v1.1/search` endpoint now accepts the `Idempotency-Key` header. If you send the same request with the same idempotency key within 24 hours, the API returns the search that the first request created, with the `Idempotent-Replayed: true` header, and AlsoAsked doesn't charge credits again. A request with the same idempotency key for a different search gets a `422 Unprocessable Content` response with the error type `idempotency_key_mismatch`. A request that arrives while the first request is still creating the search gets a `409 Conflict` response with the error type `idempotency_key_in_progress`. Requests without the `Idempotency-Key` header don't change. See [Retry a search safely](./retry-a-search-safely.md).
+
 ## 2026-11-27
 
 - If an error happens while AlsoAsked records, queues, or waits for a search on the live API, the `POST /v1.1/search` endpoint now returns a `500 Internal Server Error` response with the error type `internal_server`. AlsoAsked refunds the credits of every term that isn't complete, as before. Before this change, the response had no `status` field. See [Internal server errors](./errors.md#internal-server-errors).

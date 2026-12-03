@@ -1,0 +1,12 @@
+name: Idempotency-Key
+in: header
+description: |
+  A key that lets you send the search again safely. If you send the same request with the same key within 24 hours, the
+  API returns the search that the first request created, and AlsoAsked doesn't charge credits again. The key is 1 to
+  255 visible ASCII characters, other than a double quote (`"`), a comma (`,`), or a backslash (`\`). You can put the
+  key in double quotes: `abc` and `"abc"` are the same key. Use a new random value, such as a version 4 UUID, for
+  each search. For details, see [Retry a search safely](../docs/retry-a-search-safely.md).
+required: false
+schema:
+  type: string
+example: 8e03978e-40d5-43e8-bc93-6894a57f9324

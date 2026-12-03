@@ -32,6 +32,7 @@ swap:
   'web credits?': 'plan credits'
   'API credits?': 'pay-as-you-go credits'
   'throttl(?:e|ed|es|ing)': 'rate limit'
+  'idempotent keys?': 'idempotency key'
   'callbacks?(?: URLs?)?': 'webhook endpoint'
   'webhook URLs?': 'webhook endpoint'
   '(?:signing|webhook|shared) secrets?': 'webhook signing key'

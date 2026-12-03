@@ -1,0 +1,4 @@
+status: idempotency_key_in_progress
+message: >-
+  Another request with the same Idempotency-Key header is still creating the search. Wait until the time in the
+  Retry-After header, then send the request again.

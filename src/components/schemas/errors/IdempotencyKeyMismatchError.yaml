@@ -1,0 +1,26 @@
+title: "`idempotency_key_mismatch` error"
+type: object
+description: |
+  The error body for the `idempotency_key_mismatch` error type. The AlsoAsked API returns the `idempotency_key_mismatch`
+  error type with the status code `422 Unprocessable Content` when an earlier request used the same `Idempotency-Key`
+  header for a different search in the last 24 hours. AlsoAsked doesn't charge credits for the request. Use a new key
+  for a different search.
+properties:
+  status:
+    type: string
+    description: |
+      The error type. Use the `status` field in your code to decide what to do.
+    enum:
+      $ref: ../../../enums/ErrorType.yaml
+    example: idempotency_key_mismatch
+    pattern: ^idempotency_key_mismatch$
+  message:
+    type: string
+    description: |
+      A description of the error for people to read. The text of the `message` field can change, so don't use the
+      `message` field in your code.
+    example: >-
+      The Idempotency-Key header was already used for a search with a different request body. Send a new key for a
+      different search.
+example:
+  $ref: ../../../examples/errors/IdempotencyKeyMismatchError.yaml

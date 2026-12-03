@@ -174,6 +174,14 @@ value is `true`. AlsoAsked sends webhook events for synchronous searches and asy
 `false`. On the live API, AlsoAsked sends webhook events only if your account has a Pro plan. For details, see
 [Webhooks](./webhooks.md).
 
+## Idempotency key
+
+The `Idempotency-Key` header of a `POST /v1.1/search` request lets you send the search again safely after a lost
+response. Send a new random value, such as a version 4 universally unique identifier (UUID), for each search. If you
+send the same request with the same idempotency key within 24 hours, the API returns the search that the first request
+created, and AlsoAsked doesn't charge credits again. The `Idempotency-Key` header is optional. For details, see
+[Retry a search safely](./retry-a-search-safely.md).
+
 ## Result
 
 If the AlsoAsked API accepts the search, the API returns the status code `200 OK`. The response body contains the
@@ -203,20 +211,24 @@ contains the error type.
 | Status code `402 Payment Required`, error type `insufficient_plan` | You sent the request to the live API, and your account doesn't have a Pro plan. | Change your plan to Pro, or use the sandbox API. See [Sandbox API](./sandbox.md). |
 | Status code `402 Payment Required`, error type `insufficient_credits` | Your account doesn't have enough credits for the search. | Check the credits in your account, or perform the search with fewer terms or a lower depth. See [Credits](./credits.md). |
 | Status code `403 Forbidden`, error type `invalid_api_key` | The `X-Api-Key` header is empty, its value isn't a valid API key, or the API key is for the other API. | Check the API key. See [Authenticate requests](./authentication.md). |
+| Status code `409 Conflict`, error type `idempotency_key_in_progress` | An earlier request with the same `Idempotency-Key` header is still creating the search. | Wait until the time in the `Retry-After` header, then send the same request with the same idempotency key again. See [Retry a search safely](./retry-a-search-safely.md). |
 | Status code `422 Unprocessable Content`, error type `validation`, `field` is `terms` | The `terms` field is missing, has no terms or more than 1,000 terms, or has 2 terms that are exactly the same. The `message` field says which. | Correct the `terms` field. AlsoAsked charges no credits for the request. |
 | Status code `422 Unprocessable Content`, error type `validation`, `field` is `terms.N` | The term at index `N` (from 0) isn't valid, for example because it contains only whitespace, double quotes, or invisible characters, or has more than 4,127 characters. | Remove or correct the term. AlsoAsked charges no credits for the request. |
 | Status code `422 Unprocessable Content`, error type `validation`, `field` is `latitude` or `longitude` | The request body has the `latitude` field or the `longitude` field, but not both. The `field` field names the missing one. | Send both fields, or remove both fields. |
 | Status code `422 Unprocessable Content`, error type `validation`, `field` is `Content-Type` | The request doesn't have the `Content-Type: application/json` header. | Add the header. |
+| Status code `422 Unprocessable Content`, error type `validation`, `field` is `Idempotency-Key` | The value of the `Idempotency-Key` header isn't valid. | Send 1 to 255 visible American Standard Code for Information Interchange (ASCII) characters, other than `"`, `,`, and `\`. See [Idempotency key format](./retry-a-search-safely.md#idempotency-key-format). |
+| Status code `422 Unprocessable Content`, error type `idempotency_key_mismatch` | An earlier request used the same `Idempotency-Key` header for a different search. | Use a new idempotency key for each search. AlsoAsked charges no credits for the request. |
 | Status code `422 Unprocessable Content`, error type `validation`, other `field` | A field has a value that the OpenAPI specification doesn't allow, for example a language code that isn't in the `Language` enum. | Correct the field that the `field` field names. |
 | Status code `429 Too Many Requests` | You sent more requests than the rate limit allows. | Wait until the time in the `Retry-After` header, then send the request again. See [Rate limits](./rate-limits.md). |
 | Status code `500 Internal Server Error`, error type `internal_server` | An error happened in AlsoAsked. | Send the request again. AlsoAsked refunded the credits of every term that wasn't complete. See [Internal server errors](./errors.md#internal-server-errors). |
-| Status code `500 Internal Server Error` without an error type, or no response | An unexpected error in AlsoAsked or the network. | Check your search history before you send the request again, because AlsoAsked may have recorded the search. See [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response). |
+| Status code `500 Internal Server Error` without an error type, or no response | An unexpected error in AlsoAsked or the network. | If you sent the `Idempotency-Key` header, send the same request with the same idempotency key again. See [Retry a search safely](./retry-a-search-safely.md). Otherwise, check your search history before you send the request again, because AlsoAsked may have recorded the search. See [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response). |
 
 For all error types, see [Errors](./errors.md).
 
 ## Related
 
 - [Synchronous and asynchronous searches](./searches.md)
+- [Retry a search safely](./retry-a-search-safely.md)
 - [Search results](./search-results.md)
 - [Manage your search history](./search-history.md)
 - [Credits](./credits.md)

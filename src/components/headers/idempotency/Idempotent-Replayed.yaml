@@ -1,0 +1,9 @@
+description: |
+  `true` when the response returns the search that an earlier request with the same `Idempotency-Key` header created.
+  AlsoAsked didn't create or charge a new search for this request. The header isn't in the response of the request
+  that created the search.
+schema:
+  type: string
+  enum:
+    - 'true'
+example: 'true'

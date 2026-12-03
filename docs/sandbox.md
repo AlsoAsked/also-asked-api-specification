@@ -110,6 +110,10 @@ the search, doesn't charge sandbox credits, and doesn't send webhook events:
 | `[server_error]` | `500 Internal Server Error` with the error type `internal_server`. |
 | `[rate_limit]` | `429 Too Many Requests` with the error type `rate_limit_exceeded`, and a `Retry-After` header with a time 10 seconds after the request. |
 
+A request with `[server_error]` or `[rate_limit]` doesn't use the idempotency key in its `Idempotency-Key` header, so a
+repeated request with the same idempotency key gets the same error again. See
+[Retry a search safely](./retry-a-search-safely.md).
+
 The `[rate_limit]` response doesn't come from the real rate limit, so its `X-RateLimit-Remaining` header shows your
 real number of remaining requests, not `0`. For details about the real rate limit, see
 [Rate limits](./rate-limits.md).

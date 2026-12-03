@@ -42,7 +42,9 @@ field in the error body.
 | `402 Payment Required` | `insufficient_credits` | Your account doesn't have enough credits for the search. | Check the credits in your account, or perform the search with fewer terms or a lower depth. See [Credits](./credits.md). |
 | `403 Forbidden` | `invalid_api_key` | The `X-Api-Key` header is empty, its value isn't a valid API key, the API key no longer exists, or the API key is for the other API. A live API key works only on the live API, and a sandbox API key works only on the sandbox API. | Check that the API key in the `X-Api-Key` header exists and matches the API that you send the request to. See [Authenticate requests](./authentication.md). |
 | `404 Not Found` | `not_found` | The search isn't in your search history: it doesn't exist, it belongs to another account, or it's older than the history limit of your plan. `DELETE /v1.1/search/{searchId}` also returns this error for a search that you already deleted. | Check the `searchId` path parameter, and use an API key of the account that performed the search. See [Manage your search history](./search-history.md). |
+| `409 Conflict` | `idempotency_key_in_progress` | An earlier `POST /v1.1/search` request with the same `Idempotency-Key` header is still creating the search. | Wait until the time in the `Retry-After` header, then send the same request with the same idempotency key again. See [Retry a search safely](./retry-a-search-safely.md). |
 | `422 Unprocessable Content` | `validation` | A field, a parameter, or a header of the request isn't valid. The `errors` field names it. | Correct the field, parameter, or header that the `errors` field names, then send the request again. See [Validation errors](#validation-errors). |
+| `422 Unprocessable Content` | `idempotency_key_mismatch` | An earlier `POST /v1.1/search` request used the same `Idempotency-Key` header for a different search in the last 24 hours. AlsoAsked doesn't charge credits for the request. | Use a new idempotency key for each search. See [What counts as the same request](./retry-a-search-safely.md#what-counts-as-the-same-request). |
 | `429 Too Many Requests` | `rate_limit_exceeded` | You sent more requests than the rate limit allows. | Wait until the time in the `Retry-After` header, then send the request again. See [Rate limits](./rate-limits.md). |
 | `500 Internal Server Error` | `internal_server` | An error happened in AlsoAsked. | Send the request again later. If the `POST /v1.1/search` endpoint returns this error, AlsoAsked refunded the credits of every term that isn't complete, so you don't pay twice. See [Internal server errors](#internal-server-errors). |
 
@@ -57,7 +59,10 @@ A `500 Internal Server Error` response is safe to send again when its body has t
   `X-AlsoAsked-Credits` header. AlsoAsked didn't process the request.
 
 If a `500 Internal Server Error` response has no `status` field, or if you get no response, AlsoAsked may still have
-recorded and charged a search. Check your search history before you send a `POST /v1.1/search` request again. See
+recorded and charged a search. If you sent the `Idempotency-Key` header, send the same `POST /v1.1/search` request with
+the same idempotency key again: the API returns the search if AlsoAsked created it, and doesn't charge credits again.
+See [Retry a search safely](./retry-a-search-safely.md). If you didn't send the `Idempotency-Key` header, check your
+search history before you send a `POST /v1.1/search` request again. See
 [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response).
 
 ## Validation errors
@@ -89,6 +94,9 @@ These requests also get a `validation` error:
   is `null`.
 - A field with the value `null`. To use the default value of an optional field, leave the field out.
 - A term that has only whitespace, double quotes (`"`), and invisible characters, such as a zero-width space.
+- A `POST /v1.1/search` request with an `Idempotency-Key` header that isn't valid, or with more than one
+  `Idempotency-Key` header. The `field` field is `Idempotency-Key`. See
+  [Idempotency key format](./retry-a-search-safely.md#idempotency-key-format).
 
 ## Responses in other formats
 
@@ -98,8 +106,9 @@ section describes:
 - **A path or method that the AlsoAsked API doesn't have:** for example, `GET /v2/search` or `PUT /v1.1/search`. The
   status code is `404 Not Found` or `405 Method Not Allowed`. Check the URL, the version in the URL, and the method.
 - **An unexpected error in AlsoAsked:** the status code is `500 Internal Server Error`. Send the request again later.
-  If the request was `POST /v1.1/search`, check your search history first, because AlsoAsked may have recorded the
-  search. See [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response).
+  If the request was `POST /v1.1/search`, AlsoAsked may have recorded the search. Send the request again with the same
+  `Idempotency-Key` header, or check your search history first if you didn't send one. See
+  [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response).
 - **A request body larger than 8 MB:** the status code is `413 Content Too Large`, and the body is an HTML page. A
   search with 1,000 terms of normal length is much smaller than this limit.
 

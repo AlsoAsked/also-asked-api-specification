@@ -15,10 +15,16 @@ description: |
   when its `status` field is `success`, `no_results`, or `error`. Then each query has the status and the results of its
   term. To get the search later, send `GET /v1.1/search/{searchId}` with the `id` field from the response.
 
+  To send the search again safely after a lost response, send the `Idempotency-Key` header. A repeated request with
+  the same key returns the search that the first request created, without charging credits again. See
+  [Retry a search safely](../docs/retry-a-search-safely.md).
+
   For details, see [Synchronous and asynchronous searches](../docs/searches.md) and
   [Perform a search](../docs/perform-a-search.md).
 security:
   - apiKey: []
+parameters:
+  - $ref: ../../components/parameters/search/IdempotencyKey.yaml
 requestBody:
   $ref: ../../components/requestBodies/search/PerformSearch.yaml
 responses:
@@ -32,8 +38,10 @@ responses:
     $ref: ../../components/responses/errors/PaymentRequiredError.yaml
   '403':
     $ref: ../../components/responses/errors/ForbiddenError.yaml
+  '409':
+    $ref: ../../components/responses/errors/IdempotencyKeyInProgressError.yaml
   '422':
-    $ref: ../../components/responses/errors/ValidationError.yaml
+    $ref: ../../components/responses/errors/PerformSearchUnprocessableError.yaml
   '429':
     $ref: ../../components/responses/errors/RateLimitExceededError.yaml
   '500':

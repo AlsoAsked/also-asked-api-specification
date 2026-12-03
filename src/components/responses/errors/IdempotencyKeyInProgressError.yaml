@@ -1,0 +1,27 @@
+description: |
+  An earlier request with the same `Idempotency-Key` header is still creating the search. The error type is
+  `idempotency_key_in_progress`. AlsoAsked doesn't charge credits for the request. Wait until the time in the
+  `Retry-After` header, then send the same request with the same key again.
+headers:
+  Retry-After:
+    $ref: ../../headers/rate-limiting/Retry-After.yaml
+  X-AlsoAsked-Credits:
+    $ref: ../../headers/also-asked/X-AlsoAsked-Credits.yaml
+  X-RateLimit-Limit:
+    $ref: ../../headers/rate-limiting/X-RateLimit-Limit.yaml
+  X-RateLimit-Remaining:
+    $ref: ../../headers/rate-limiting/X-RateLimit-Remaining.yaml
+  X-RateLimit-Reset:
+    $ref: ../../headers/rate-limiting/X-RateLimit-Reset.yaml
+content:
+  application/json:
+    schema:
+      $ref: ../../schemas/errors/IdempotencyKeyInProgressError.yaml
+    examples:
+      default:
+        summary: Idempotency key in progress error
+        description: |
+          An `idempotency_key_in_progress` error. An earlier request with the same `Idempotency-Key` header is still
+          creating the search.
+        value:
+          $ref: ../../../examples/errors/IdempotencyKeyInProgressError.yaml

@@ -1,0 +1,141 @@
+---
+title: Retry a search safely
+description: Send the Idempotency-Key header with POST /v1.1/search, so you can send a search again after a lost response without paying twice.
+type: task
+---
+
+# Retry a search safely
+
+If a request to `POST /v1.1/search` gets no response, you can't tell if AlsoAsked created and charged the search. To
+send the request again without the risk of paying twice, send an idempotency key in the `Idempotency-Key` header. If
+AlsoAsked already created the search, a repeated request with the same key returns that search and doesn't charge
+credits again.
+
+## Before you start
+
+- You need an API key. See [Authenticate requests](./authentication.md).
+- Your code needs a way to make a random value for each search, for example a version 4 universally unique identifier
+  (UUID). Most programming languages have one.
+
+## Steps
+
+To perform a search that you can send again safely, do the following steps:
+
+1. Make a new idempotency key for the search, for example `8e03978e-40d5-43e8-bc93-6894a57f9324`. Store the
+   idempotency key with the terms of the search, so you can use the same idempotency key again.
+2. Send the search to `POST https://alsoaskedapi.com/v1.1/search` with the idempotency key in the `Idempotency-Key`
+   header. Replace `YOUR_LIVE_API_KEY` with your live API key:
+
+   ```bash
+   curl --request POST 'https://alsoaskedapi.com/v1.1/search' \
+     --header 'Content-Type: application/json' \
+     --header 'X-Api-Key: YOUR_LIVE_API_KEY' \
+     --header 'Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324' \
+     --data '{
+       "terms": ["how to brew coffee", "how to brew tea"],
+       "language": "en",
+       "region": "us",
+       "depth": 2,
+       "async": true
+     }'
+   ```
+
+3. If you get no response, a `500 Internal Server Error` response, or a `409 Conflict` response, send the same request
+   again with the same idempotency key. Send the same request body. You can change the `async` field.
+4. For the next search, make a new idempotency key. Don't use an idempotency key for more than one search.
+
+## Result
+
+The first request with an idempotency key creates the search and returns the status code `200 OK`, as a request
+without the `Idempotency-Key` header does.
+
+A repeated request with the same idempotency key returns the status code `200 OK` and the search that the first request
+created, with the `Idempotent-Replayed: true` header:
+
+- The response body is the search as it is now, in the same format as the response of `POST /v1.1/search`. The `id`
+  field is the ID of the search that the first request created.
+- AlsoAsked doesn't charge credits again, doesn't start the search again, and doesn't send webhook events again.
+- If the `async` field of the repeated request is `false`, the API waits until the search is complete, for a maximum of
+  90 seconds, as for a synchronous search. If the `async` field is `true`, the API returns the response immediately.
+- If you deleted the search, the response has the search with the `deleted` field set to `true`.
+
+## Idempotency key format
+
+The value of the `Idempotency-Key` header in a `POST /v1.1/search` request is 1 to 255 characters. Each character is a
+visible American Standard Code for Information Interchange (ASCII) character, other than a double quote (`"`), a comma (`,`), or a backslash (`\`). Letters, digits, and the
+characters `-`, `_`, `.`, and `:` are all allowed.
+
+You can put the idempotency key in double quotes, as in the HTTP structured field format: `abc` and `"abc"` are the
+same idempotency key. Send the `Idempotency-Key` header once in each request.
+
+If the idempotency key isn't valid, the API returns `422 Unprocessable Content` with the error type `validation`, and
+the `field` field of the error is `Idempotency-Key`. AlsoAsked doesn't create or charge a search.
+
+## Which requests share an idempotency key
+
+An idempotency key belongs to the account of the API key, and to the API that you send the request to:
+
+- Every API key of your account shares the same idempotency keys. You can send the repeated request with another API
+  key of the same account.
+- Each team member has their own idempotency keys. The same idempotency key from 2 team members creates 2 searches.
+- The live API and the sandbox API have separate idempotency keys. The same idempotency key on both APIs creates 2
+  searches.
+
+## How long AlsoAsked keeps an idempotency key
+
+AlsoAsked keeps an idempotency key for 24 hours after the first request that used the idempotency key. After 24 hours,
+a request with the same idempotency key creates a new search and charges credits for the new search.
+
+## What counts as the same request
+
+A repeated request must ask for the same search as the first request. AlsoAsked compares these parts of the request:
+
+- The API version in the URL, for example `v1.1`.
+- The `terms`, `language`, `region`, `latitude`, `longitude`, `depth`, `fresh`, and `notify_webhooks` fields of the
+  request body.
+
+AlsoAsked compares the search that each request asks for, not the text of the request body:
+
+- A field that you leave out has its default value. A request without the `depth` field and a request with
+  `"depth": 2` ask for the same search.
+- Each term counts without the whitespace and the invisible characters at the start and at the end, and each unique
+  term counts once. See [Terms](./perform-a-search.md#terms).
+- The order of the terms counts.
+- The `async` field doesn't count. A repeated request can set a different value in the `async` field, for example
+  `true` to get the response immediately after a synchronous request timed out.
+
+If a request with the same idempotency key asks for a different search, the API returns `422 Unprocessable Content`
+with the error type `idempotency_key_mismatch`. AlsoAsked doesn't create or charge a search. Use a new idempotency key
+for a different search.
+
+## When the first request failed
+
+What a repeated request does depends on how far the first request got:
+
+- **The first request failed before AlsoAsked created the search**, for example with a `402 Payment Required`, a
+  `422 Unprocessable Content`, or a `500 Internal Server Error` response. AlsoAsked didn't charge credits, so a repeated
+  request with the same idempotency key performs the search.
+- **AlsoAsked created the search, and every term of the search failed with the status `error`.** AlsoAsked refunded the
+  credits of every term, so a repeated request with the same idempotency key performs a new search.
+- **AlsoAsked created the search, and at least one term has the status `success` or `no_results`, or is still
+  running.** A repeated request with the same idempotency key returns that search. To perform the search again, use a
+  new idempotency key.
+
+## If there is a problem
+
+| Problem | Cause | What to do |
+| --- | --- | --- |
+| Status code `409 Conflict`, error type `idempotency_key_in_progress` | An earlier request with the same idempotency key is still creating the search. This usually takes less than a second. If the earlier request stopped before it created the search, the idempotency key stays in use for up to 6 minutes. | Wait until the time in the `Retry-After` header, then send the same request with the same idempotency key again. |
+| Status code `422 Unprocessable Content`, error type `idempotency_key_mismatch` | An earlier request in the last 24 hours used the same idempotency key for a different search. See [What counts as the same request](#what-counts-as-the-same-request). | Use a new idempotency key for each search. |
+| Status code `422 Unprocessable Content`, error type `validation`, `field` is `Idempotency-Key` | The value of the `Idempotency-Key` header isn't valid, or the request has more than one `Idempotency-Key` header. See [Idempotency key format](#idempotency-key-format). | Send one `Idempotency-Key` header with 1 to 255 allowed characters. |
+| A repeated request creates a new search | The idempotency key is older than 24 hours, every term of the first search failed with the status `error`, or the request went to the other API or came from another account. | Check the API, the API key, and the time of the first request. See [Which requests share an idempotency key](#which-requests-share-an-idempotency-key). |
+
+For all error types, see [Errors](./errors.md).
+
+## Related
+
+- [Perform a search](./perform-a-search.md)
+- [Synchronous and asynchronous searches](./searches.md)
+- [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response)
+- [Errors](./errors.md)
+- [OpenAPI specification](../openapi/openapi.yaml)
