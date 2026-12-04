@@ -3,6 +3,8 @@ description: |
   search history. The searches in the `results` field don't have their results. To get the results of a search, use
   `GET /v1.1/search/{searchId}`.
 headers:
+  X-Request-Id:
+    $ref: ../../headers/request-id/X-Request-Id.yaml
   X-AlsoAsked-Credits:
     $ref: ../../headers/also-asked/X-AlsoAsked-Credits.yaml
   X-RateLimit-Limit:

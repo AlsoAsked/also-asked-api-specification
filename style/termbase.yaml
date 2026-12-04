@@ -311,6 +311,17 @@ terms:
     example: The response has the status code `200 OK`.
     status: approved
 
+  - term: request ID
+    pos: noun
+    definition: >-
+      The ID that AlsoAsked gives a request and returns in the `X-Request-Id` header of the response, for example
+      `req_80fa637e588666a81d5034fc4a2470e0`.
+    matches:
+      - "response header: X-Request-Id"
+    reject: []
+    example: Give the request ID to AlsoAsked support.
+    status: draft
+
   - term: field
     pos: noun
     definition: >-

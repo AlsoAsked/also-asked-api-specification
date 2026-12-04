@@ -1,0 +1,8 @@
+description: |
+  The ID of the request: `req_` and 32 lowercase hexadecimal characters. Every request gets a new ID, including a
+  request that you send again. Give the request ID to AlsoAsked support when you ask about a request. AlsoAsked makes
+  the ID, and doesn't use an `X-Request-Id` header that you send in the request.
+schema:
+  type: string
+  pattern: '^req_[0-9a-f]{32}$'
+example: req_80fa637e588666a81d5034fc4a2470e0

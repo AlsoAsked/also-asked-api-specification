@@ -93,4 +93,5 @@ Use version `v1.1` for a new integration. Version `v1` differs from version `v1.
 ## Get help with the AlsoAsked API
 
 If you have a question about the AlsoAsked API, email AlsoAsked support at
-[support@alsoasked.com](mailto:support@alsoasked.com).
+[support@alsoasked.com](mailto:support@alsoasked.com). If your question is about a request, give the value of the
+`X-Request-Id` header of the response. See [Request IDs](./errors.md#request-ids).

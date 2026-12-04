@@ -2,6 +2,8 @@ description: |
   A field, a parameter, or a header of the request isn't valid. The error type is `validation`. The `errors` field of
   the body names the field, parameter, or header.
 headers:
+  X-Request-Id:
+    $ref: ../../headers/request-id/X-Request-Id.yaml
   X-AlsoAsked-Credits:
     $ref: ../../headers/also-asked/X-AlsoAsked-Credits.yaml
   X-RateLimit-Limit:

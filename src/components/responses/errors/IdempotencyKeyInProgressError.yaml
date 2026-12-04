@@ -3,6 +3,8 @@ description: |
   `idempotency_key_in_progress`. AlsoAsked doesn't charge credits for the request. Wait until the time in the
   `Retry-After` header, then send the same request with the same key again.
 headers:
+  X-Request-Id:
+    $ref: ../../headers/request-id/X-Request-Id.yaml
   Retry-After:
     $ref: ../../headers/rate-limiting/Retry-After.yaml
   X-AlsoAsked-Credits:

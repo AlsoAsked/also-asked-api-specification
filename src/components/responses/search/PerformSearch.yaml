@@ -6,6 +6,8 @@ description: |
   results of its term. A request that repeats an earlier request with the same `Idempotency-Key` header gets the search
   that the earlier request created, with the `Idempotent-Replayed` header.
 headers:
+  X-Request-Id:
+    $ref: ../../headers/request-id/X-Request-Id.yaml
   Idempotent-Replayed:
     $ref: ../../headers/idempotency/Idempotent-Replayed.yaml
   X-AlsoAsked-Credits:

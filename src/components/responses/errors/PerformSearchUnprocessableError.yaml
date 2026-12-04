@@ -4,6 +4,8 @@ description: |
   `validation` error has the `errors` field, which names the field or the header. AlsoAsked doesn't charge credits for
   the request.
 headers:
+  X-Request-Id:
+    $ref: ../../headers/request-id/X-Request-Id.yaml
   X-AlsoAsked-Credits:
     $ref: ../../headers/also-asked/X-AlsoAsked-Credits.yaml
   X-RateLimit-Limit:

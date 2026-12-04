@@ -40,6 +40,7 @@ This page lists the terms that the AlsoAsked API documentation uses, with the me
 | rate limit | The maximum number of requests that you can send in a time window. | If you send more requests than the rate limit allows, the API returns the status code `429`. |
 | region code | The two-letter ISO 3166-1 code of the country for a search, for example `us`. | The default region code is `us`. |
 | request | An HTTP message that you send to an endpoint. | Each request must include the `X-Api-Key` header. |
+| request ID | The ID that AlsoAsked gives a request and returns in the `X-Request-Id` header of the response, for example `req_80fa637e588666a81d5034fc4a2470e0`. | Give the request ID to AlsoAsked support. |
 | response | The HTTP message that the AlsoAsked API returns for a request. | The response has the status code `200 OK`. |
 | result | One question that Google shows for a term. A result has an answer and can have child results. | Each result has a `question` field and an `answer_excerpt` field. |
 | return | To give a response to a request. The AlsoAsked API returns a response. | The API returns the status code `404` if the search doesn't exist. |

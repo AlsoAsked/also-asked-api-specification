@@ -305,6 +305,15 @@ webhooks:
             AlsoAsked counts the attempt as failed and sends the webhook event again later, up to 10 attempts in total.
 components:
   headers:
+    X-Request-Id:
+      description: |
+        The ID of the request: `req_` and 32 lowercase hexadecimal characters. Every request gets a new ID, including a
+        request that you send again. Give the request ID to AlsoAsked support when you ask about a request. AlsoAsked makes
+        the ID, and doesn't use an `X-Request-Id` header that you send in the request.
+      schema:
+        type: string
+        pattern: ^req_[0-9a-f]{32}$
+      example: req_80fa637e588666a81d5034fc4a2470e0
     X-AlsoAsked-Credits:
       description: |
         The number of credits that remain in your account. On the live API, the value is your plan credits plus your
@@ -3008,6 +3017,8 @@ components:
       description: |
         The account that owns the API key.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         X-AlsoAsked-Credits:
           $ref: '#/components/headers/X-AlsoAsked-Credits'
         X-RateLimit-Limit:
@@ -3040,6 +3051,8 @@ components:
         The request can't use the API. The error type is `missing_api_key` when the request doesn't have the `X-Api-Key`
         header, or `api_access_disabled` when the API key is valid but AlsoAsked turned off API access for your account.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         X-RateLimit-Limit:
           $ref: '#/components/headers/X-RateLimit-Limit'
         X-RateLimit-Remaining:
@@ -3072,6 +3085,8 @@ components:
         The live API needs a Pro plan, and your account doesn't have a Pro plan. The error type is `insufficient_plan`.
         Change your plan to Pro, or use the sandbox API, which doesn't need a Pro plan.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         X-RateLimit-Limit:
           $ref: '#/components/headers/X-RateLimit-Limit'
         X-RateLimit-Remaining:
@@ -3094,6 +3109,8 @@ components:
       description: |
         AlsoAsked doesn't accept the API key in the `X-Api-Key` header. The error type is `invalid_api_key`.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         X-RateLimit-Limit:
           $ref: '#/components/headers/X-RateLimit-Limit'
         X-RateLimit-Remaining:
@@ -3120,6 +3137,8 @@ components:
         in the `Retry-After` header, then send the request again. To find your rate limit, read the `X-RateLimit-Limit`
         header, not the `message` field of the body.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         Retry-After:
           $ref: '#/components/headers/Retry-After'
         X-RateLimit-Limit:
@@ -3148,6 +3167,8 @@ components:
         AlsoAsked already recorded the search, those terms get the status `error`. If the check of the rate limit itself
         fails, the response has no rate limit headers and no `X-AlsoAsked-Credits` header.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         X-AlsoAsked-Credits:
           $ref: '#/components/headers/X-AlsoAsked-Credits'
         X-RateLimit-Limit:
@@ -3174,6 +3195,8 @@ components:
         search history. The searches in the `results` field don't have their results. To get the results of a search, use
         `GET /v1.1/search/{searchId}`.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         X-AlsoAsked-Credits:
           $ref: '#/components/headers/X-AlsoAsked-Credits'
         X-RateLimit-Limit:
@@ -3259,6 +3282,8 @@ components:
         A field, a parameter, or a header of the request isn't valid. The error type is `validation`. The `errors` field of
         the body names the field, parameter, or header.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         X-AlsoAsked-Credits:
           $ref: '#/components/headers/X-AlsoAsked-Credits'
         X-RateLimit-Limit:
@@ -3292,6 +3317,8 @@ components:
         results of its term. A request that repeats an earlier request with the same `Idempotency-Key` header gets the search
         that the earlier request created, with the `Idempotent-Replayed` header.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         Idempotent-Replayed:
           $ref: '#/components/headers/Idempotent-Replayed'
         X-AlsoAsked-Credits:
@@ -3442,6 +3469,8 @@ components:
       description: |
         The request body isn't valid JSON. The error type is `invalid_body`.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         X-AlsoAsked-Credits:
           $ref: '#/components/headers/X-AlsoAsked-Credits'
         X-RateLimit-Limit:
@@ -3468,6 +3497,8 @@ components:
         the search. The `status` field of the body has the error type: `insufficient_plan` or `insufficient_credits`. The
         `X-AlsoAsked-Credits` header is in an `insufficient_credits` response, but not in an `insufficient_plan` response.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         X-AlsoAsked-Credits:
           $ref: '#/components/headers/X-AlsoAsked-Credits'
         X-RateLimit-Limit:
@@ -3502,6 +3533,8 @@ components:
         `idempotency_key_in_progress`. AlsoAsked doesn't charge credits for the request. Wait until the time in the
         `Retry-After` header, then send the same request with the same key again.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         Retry-After:
           $ref: '#/components/headers/Retry-After'
         X-AlsoAsked-Credits:
@@ -3532,6 +3565,8 @@ components:
         `validation` error has the `errors` field, which names the field or the header. AlsoAsked doesn't charge credits for
         the request.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         X-AlsoAsked-Credits:
           $ref: '#/components/headers/X-AlsoAsked-Credits'
         X-RateLimit-Limit:
@@ -3569,6 +3604,8 @@ components:
         search is complete. When the `status` field is `success`, `no_results`, or `error`, the `queries` field has one
         query for each unique term. Each query has the status and the results of its term.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         X-AlsoAsked-Credits:
           $ref: '#/components/headers/X-AlsoAsked-Credits'
         X-RateLimit-Limit:
@@ -3718,6 +3755,8 @@ components:
         The search doesn't exist, or the search isn't in your search history, for example because the search belongs to
         another account. The error type is `not_found`.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         X-AlsoAsked-Credits:
           $ref: '#/components/headers/X-AlsoAsked-Credits'
         X-RateLimit-Limit:
@@ -3742,6 +3781,8 @@ components:
       description: |
         AlsoAsked deleted the search. The response has no body.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/X-Request-Id'
         X-AlsoAsked-Credits:
           $ref: '#/components/headers/X-AlsoAsked-Credits'
         X-RateLimit-Limit:

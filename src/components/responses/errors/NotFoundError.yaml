@@ -2,6 +2,8 @@ description: |
   The search doesn't exist, or the search isn't in your search history, for example because the search belongs to
   another account. The error type is `not_found`.
 headers:
+  X-Request-Id:
+    $ref: ../../headers/request-id/X-Request-Id.yaml
   X-AlsoAsked-Credits:
     $ref: ../../headers/also-asked/X-AlsoAsked-Credits.yaml
   X-RateLimit-Limit:

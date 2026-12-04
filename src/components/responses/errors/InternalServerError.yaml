@@ -4,6 +4,8 @@ description: |
   AlsoAsked already recorded the search, those terms get the status `error`. If the check of the rate limit itself
   fails, the response has no rate limit headers and no `X-AlsoAsked-Credits` header.
 headers:
+  X-Request-Id:
+    $ref: ../../headers/request-id/X-Request-Id.yaml
   X-AlsoAsked-Credits:
     $ref: ../../headers/also-asked/X-AlsoAsked-Credits.yaml
   X-RateLimit-Limit:

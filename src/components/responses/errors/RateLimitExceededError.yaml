@@ -3,6 +3,8 @@ description: |
   in the `Retry-After` header, then send the request again. To find your rate limit, read the `X-RateLimit-Limit`
   header, not the `message` field of the body.
 headers:
+  X-Request-Id:
+    $ref: ../../headers/request-id/X-Request-Id.yaml
   Retry-After:
     $ref: ../../headers/rate-limiting/Retry-After.yaml
   X-RateLimit-Limit:

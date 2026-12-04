@@ -2,6 +2,8 @@ X-AlsoAsked-Credits:
   $ref: ./also-asked/X-AlsoAsked-Credits.yaml
 Idempotent-Replayed:
   $ref: ./idempotency/Idempotent-Replayed.yaml
+X-Request-Id:
+  $ref: ./request-id/X-Request-Id.yaml
 Retry-After:
   $ref: ./rate-limiting/Retry-After.yaml
 X-RateLimit-Limit:

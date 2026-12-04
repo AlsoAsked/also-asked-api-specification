@@ -8,6 +8,10 @@ type: reference
 
 This page lists the changes to the AlsoAsked API. The newest changes are first.
 
+## 2026-12-04
+
+- Every response from the AlsoAsked API now has the `X-Request-Id` header, which holds the ID of the request, for example `req_80fa637e588666a81d5034fc4a2470e0`. Error responses have the header too. When you contact AlsoAsked support about a request, give the request ID. See [Request IDs](./errors.md#request-ids).
+
 ## 2026-12-03
 
 - The `POST /v1.1/search` endpoint now accepts the `Idempotency-Key` header. If you send the same request with the same idempotency key within 24 hours, the API returns the search that the first request created, with the `Idempotent-Replayed: true` header, and AlsoAsked doesn't charge credits again. A request with the same idempotency key for a different search gets a `422 Unprocessable Content` response with the error type `idempotency_key_mismatch`. A request that arrives while the first request is still creating the search gets a `409 Conflict` response with the error type `idempotency_key_in_progress`. Requests without the `Idempotency-Key` header don't change. See [Retry a search safely](./retry-a-search-safely.md).

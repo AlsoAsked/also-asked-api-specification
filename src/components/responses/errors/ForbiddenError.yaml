@@ -1,6 +1,8 @@
 description: |
   AlsoAsked doesn't accept the API key in the `X-Api-Key` header. The error type is `invalid_api_key`.
 headers:
+  X-Request-Id:
+    $ref: ../../headers/request-id/X-Request-Id.yaml
   X-RateLimit-Limit:
     $ref: ../../headers/rate-limiting/X-RateLimit-Limit.yaml
   X-RateLimit-Remaining:

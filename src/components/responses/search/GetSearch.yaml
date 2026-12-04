@@ -3,6 +3,8 @@ description: |
   search is complete. When the `status` field is `success`, `no_results`, or `error`, the `queries` field has one
   query for each unique term. Each query has the status and the results of its term.
 headers:
+  X-Request-Id:
+    $ref: ../../headers/request-id/X-Request-Id.yaml
   X-AlsoAsked-Credits:
     $ref: ../../headers/also-asked/X-AlsoAsked-Credits.yaml
   X-RateLimit-Limit:

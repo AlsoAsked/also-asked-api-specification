@@ -110,6 +110,10 @@ with API `v1.1`. For a search that you perform with API `v1` or on the AlsoAsked
 format, which has no `event_id` field. See [Webhook events for website searches](#webhook-events-for-website-searches).
 The `X-AlsoAsked-Api-Version` header doesn't tell you the format of the body.
 
+A webhook request doesn't have the `X-Request-Id` header that API responses have. When you contact AlsoAsked support
+about a webhook event, give its `event_id` field. For a body in the `v1` format, give the ID of the search and the
+webhook event type.
+
 The body has the results of every term, so it grows with the number of terms. At a depth of `2`, a term with results
 typically adds about 45 KB to the body, and a term at a depth of `3` adds more. The body for a search with 100 terms
 is then about 4.5 MB, and the body for a search with 1,000 terms is about 45 MB. Make sure that your webhook endpoint

@@ -3,6 +3,8 @@ description: |
   the search. The `status` field of the body has the error type: `insufficient_plan` or `insufficient_credits`. The
   `X-AlsoAsked-Credits` header is in an `insufficient_credits` response, but not in an `insufficient_plan` response.
 headers:
+  X-Request-Id:
+    $ref: ../../headers/request-id/X-Request-Id.yaml
   X-AlsoAsked-Credits:
     $ref: ../../headers/also-asked/X-AlsoAsked-Credits.yaml
   X-RateLimit-Limit:

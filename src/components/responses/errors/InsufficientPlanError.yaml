@@ -2,6 +2,8 @@ description: |
   The live API needs a Pro plan, and your account doesn't have a Pro plan. The error type is `insufficient_plan`.
   Change your plan to Pro, or use the sandbox API, which doesn't need a Pro plan.
 headers:
+  X-Request-Id:
+    $ref: ../../headers/request-id/X-Request-Id.yaml
   X-RateLimit-Limit:
     $ref: ../../headers/rate-limiting/X-RateLimit-Limit.yaml
   X-RateLimit-Remaining:

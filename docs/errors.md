@@ -100,8 +100,8 @@ These requests also get a `validation` error:
 
 ## Responses in other formats
 
-Some responses don't come from the AlsoAsked API itself, so they don't have the body that the [Error body](#error-body)
-section describes:
+Some responses don't come from the endpoints of the AlsoAsked API, so they don't have the body that the
+[Error body](#error-body) section describes:
 
 - **A path or method that the AlsoAsked API doesn't have:** for example, `GET /v2/search` or `PUT /v1.1/search`. The
   status code is `404 Not Found` or `405 Method Not Allowed`. Check the URL, the version in the URL, and the method.
@@ -115,6 +115,28 @@ section describes:
 For an unknown path or method and for an unexpected error, the body is `{"message": "..."}` if the request has the
 `Accept: application/json` header, and an HTML page otherwise. Send the `Accept: application/json` header with every
 request, and handle a response without the `status` field as an error that you identify by its status code.
+
+## Request IDs
+
+Every response from the AlsoAsked API has the `X-Request-Id` header, which holds the ID of the request: `req_` and 32
+lowercase hexadecimal characters, for example `req_80fa637e588666a81d5034fc4a2470e0`. Error responses have the header
+too, including the `429 Too Many Requests` response and the responses in
+[Responses in other formats](#responses-in-other-formats). Every request gets a new ID, including a request that you
+send again.
+
+Record the `X-Request-Id` header of a request that fails. When you contact AlsoAsked support about a request, give the
+request ID, so that AlsoAsked can find the request in its logs.
+
+AlsoAsked makes the request ID. If your request has an `X-Request-Id` header, the response has a different ID, which
+AlsoAsked made. AlsoAsked records the value that you sent with the request, so you can also give that value to
+AlsoAsked support.
+
+A response without the `X-Request-Id` header comes from the network in front of the AlsoAsked API, for example an error
+page when the AlsoAsked API took too long to answer. AlsoAsked may still have received and completed the request. If
+you get such a response, or no response, give AlsoAsked support the time of the request, the endpoint, and the value of
+the `CF-Ray` header of the response, if it has one. If the request was `POST /v1.1/search`, see
+[Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response) before you send it
+again.
 
 ## Example
 
