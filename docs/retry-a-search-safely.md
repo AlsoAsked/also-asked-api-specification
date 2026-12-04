@@ -115,11 +115,13 @@ What a repeated request does depends on how far the first request got:
 - **The first request failed before AlsoAsked created the search**, for example with a `402 Payment Required`, a
   `422 Unprocessable Content`, or a `500 Internal Server Error` response. AlsoAsked didn't charge credits, so a repeated
   request with the same idempotency key performs the search.
-- **AlsoAsked created the search, and every term of the search failed with the status `error`.** AlsoAsked refunded the
-  credits of every term, so a repeated request with the same idempotency key performs a new search.
-- **AlsoAsked created the search, and at least one term has the status `success` or `no_results`, or is still
-  running.** A repeated request with the same idempotency key returns that search. To perform the search again, use a
-  new idempotency key.
+- **AlsoAsked created the search.** A repeated request with the same idempotency key returns that search, whatever its
+  status, also when the first request got a `500 Internal Server Error` response. If every term of the search failed
+  with the status `error`, AlsoAsked refunded the credits of every term, and the repeated request returns the search
+  with the status `error`. To perform the search again, use a new idempotency key.
+
+An idempotency key belongs to one search. After AlsoAsked creates a search with an idempotency key, the idempotency key
+always returns that search, until AlsoAsked deletes the idempotency key after 24 hours.
 
 ## If there is a problem
 
@@ -128,7 +130,8 @@ What a repeated request does depends on how far the first request got:
 | Status code `409 Conflict`, error type `idempotency_key_in_progress` | An earlier request with the same idempotency key is still creating the search. This usually takes less than a second. If the earlier request stopped before it created the search, the idempotency key stays in use for up to 6 minutes. | Wait until the time in the `Retry-After` header, then send the same request with the same idempotency key again. |
 | Status code `422 Unprocessable Content`, error type `idempotency_key_mismatch` | An earlier request in the last 24 hours used the same idempotency key for a different search. See [What counts as the same request](#what-counts-as-the-same-request). | Use a new idempotency key for each search. |
 | Status code `422 Unprocessable Content`, error type `validation`, `field` is `Idempotency-Key` | The value of the `Idempotency-Key` header isn't valid, or the request has more than one `Idempotency-Key` header. See [Idempotency key format](#idempotency-key-format). | Send one `Idempotency-Key` header with 1 to 255 allowed characters. |
-| A repeated request creates a new search | The idempotency key is older than 24 hours, every term of the first search failed with the status `error`, or the request went to the other API or came from another account. | Check the API, the API key, and the time of the first request. See [Which requests share an idempotency key](#which-requests-share-an-idempotency-key). |
+| A repeated request returns a search with the status `error` | Every term of the search that the first request created failed. AlsoAsked refunded the credits of every term. | To perform the search again, send the request with a new idempotency key. |
+| A repeated request creates a new search | The idempotency key is older than 24 hours, the first request failed before AlsoAsked created the search, or the request went to the other API or came from another account. | Check the API, the API key, and the time of the first request. See [Which requests share an idempotency key](#which-requests-share-an-idempotency-key). |
 
 For all error types, see [Errors](./errors.md).
 

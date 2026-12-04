@@ -106,19 +106,27 @@ and digits. The other fields are the search object, the same as the response bod
 see [Search results](./search-results.md).
 
 The body uses the format of the API version of the search. This page describes the body for a search that you perform
-with API `v1.1`. For a search that you perform with API `v1` or on the AlsoAsked website, the body has the older `v1`
-format, which has no `event_id` field. See [Webhook events for website searches](#webhook-events-for-website-searches).
-The `X-AlsoAsked-Api-Version` header doesn't tell you the format of the body.
+with API `v1.1` or on the AlsoAsked website. For a search that you perform with API `v1`, the body has the older `v1`
+format, which differs from the `v1.1` format in these ways:
+
+- The body has no `event_id` field.
+- A query has no `status` field, and a result has no `position` field.
+- Child results also appear at the top level of the `results` field.
+- The `queries` field is `null` unless the status of the search is `success`.
+
+The `X-AlsoAsked-Api-Version` header doesn't tell you the format of the body. A body without the `event_id` field has
+the `v1` format.
 
 A webhook request doesn't have the `X-Request-Id` header that API responses have. When you contact AlsoAsked support
 about a webhook event, give its `event_id` field. For a body in the `v1` format, give the ID of the search and the
 webhook event type.
 
-The body has the results of every term, so it grows with the number of terms. At a depth of `2`, a term with results
-typically adds about 45 KB to the body, and a term at a depth of `3` adds more. The body for a search with 100 terms
-is then about 4.5 MB, and the body for a search with 1,000 terms is about 45 MB. Make sure that your webhook endpoint
-accepts request bodies of that size and can read them within the 30 seconds that AlsoAsked waits, or use fewer terms
-in each search. Many servers reject large request bodies by default. The response body of the
+The body has the results of every term, so it grows with the number of terms and the depth. A term with results
+typically adds about 70 KB to the body at a depth of `2`, and about 250 KB at a depth of `3`. Some terms add more than
+1 MB at a depth of `3`. The body for a search with 100 terms is then about 7 MB at a depth of `2` and about 25 MB at a
+depth of `3`. The body for a search with 1,000 terms is about 70 MB at a depth of `2` and about 250 MB at a depth of
+`3`. Make sure that your webhook endpoint accepts request bodies of that size and can read them within the 30 seconds
+that AlsoAsked waits, or use fewer terms in each search. Many servers reject large request bodies by default. The response body of the
 `GET /v1.1/search/{searchId}` endpoint has the same size.
 
 ## Example webhook request
@@ -325,13 +333,8 @@ webhook events for searches on the AlsoAsked website, do the following steps:
 3. Select **Save changes**.
 
 AlsoAsked sends the webhook events for website searches to your webhook endpoints with the `live` environment, and
-only if your account has a Pro plan. The body of these webhook events uses the older `v1` format, which differs from
-the `v1.1` format in these ways:
-
-- The body has no `event_id` field.
-- A query has no `status` field, and a result has no `position` field.
-- Child results also appear at the top level of the `results` field.
-- The `queries` field is `null` unless the status of the search is `success`.
+only if your account has a Pro plan. The body of these webhook events uses the `v1.1` format, with the `event_id`
+field, the same as for a search that you perform with API `v1.1`. See [Webhook request](#webhook-request).
 
 A website search in which the term has stored results is complete immediately, and gets only the `search_created`
 webhook event, with the status `success` and the results. AlsoAsked doesn't send webhook events for searches that you

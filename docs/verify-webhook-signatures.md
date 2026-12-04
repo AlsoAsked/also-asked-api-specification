@@ -193,7 +193,7 @@ const app = express();
 const SIGNING_KEY = process.env.ALSOASKED_WEBHOOK_SIGNING_KEY;
 
 // express.raw gives the body as a Buffer. Don't use express.json on this route.
-const rawJson = express.raw({ type: 'application/json', limit: '50mb' });
+const rawJson = express.raw({ type: 'application/json', limit: '300mb' });
 
 app.post('/alsoasked-webhooks', rawJson, (req, res) => {
   const isValid = Buffer.isBuffer(req.body) && verify(
@@ -214,7 +214,7 @@ app.post('/alsoasked-webhooks', rawJson, (req, res) => {
 ```
 
 The `limit` option matters: by default, Express rejects a body larger than 100 KB, and the body of a webhook event for
-a search with 1,000 terms can be about 45 MB. See [Webhook request](./webhooks.md#webhook-request).
+a search with 1,000 terms can be about 250 MB at a depth of `3`. See [Webhook request](./webhooks.md#webhook-request).
 
 ## Verify a signature in PHP
 

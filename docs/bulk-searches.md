@@ -32,9 +32,10 @@ that runs without a person watching it.
    each take more than 2 hours to send. See [Rate limits](./rate-limits.md).
 
    Choose the size of each search from the size of the results that your code can receive. The results of a search
-   with 1,000 terms are about 45 MB at a depth of `2`, both in the body of the webhook event and in the response body
-   of the `GET /v1.1/search/{searchId}` endpoint. If your server can't accept a request body of that size, use fewer
-   terms in each search, for example 100 terms, which is about 4.5 MB.
+   with 1,000 terms are about 70 MB at a depth of `2` and about 250 MB at a depth of `3`, both in the body of the
+   webhook event and in the response body of the `GET /v1.1/search/{searchId}` endpoint. If your server can't accept a
+   request body of that size, use fewer terms in each search, for example 100 terms, which is about 7 MB at a depth of
+   `2` and about 25 MB at a depth of `3`.
 3. **Check your credits.** Send a request to the `GET /v1.1/account` endpoint. AlsoAsked pays for each term with one
    kind of credit, plan credits first, so a few plan credits can be left that can't pay for a whole term. Make sure that
    the `credits` field is at least the cost of the search plus the cost of one term. Terms with stored results cost
@@ -95,7 +96,8 @@ of the last one is large. Make your webhook endpoint handle them safely:
 
 - Verify the signature of each webhook event. See [Verify webhook signatures](./verify-webhook-signatures.md).
 - Accept large request bodies. The body of the `search_succeeded` webhook event has the results of every term: about
-  45 KB for each term at a depth of `2`, so about 45 MB for a search with 1,000 terms, and more at a depth of `3`. A
+  70 KB for each term at a depth of `2` and about 250 KB at a depth of `3`, so about 70 MB or 250 MB for a search with
+  1,000 terms. A
   webhook endpoint that rejects a large body never receives that webhook event. Check the limit of your web server,
   your framework, and any proxy in front of them. See [Webhook request](./webhooks.md#webhook-request).
 - Return a `2xx` status code quickly, and process the body after you respond. AlsoAsked waits a maximum of 30 seconds.
