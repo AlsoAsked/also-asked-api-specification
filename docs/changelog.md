@@ -10,6 +10,8 @@ This page lists the changes to the AlsoAsked API. The newest changes are first.
 
 ## 2026-12-04
 
+- A request to a path or with a method that the AlsoAsked API doesn't have now gets the error body, with the error type `unknown_endpoint` (`404 Not Found`) or `method_not_allowed` (`405 Method Not Allowed`), whatever the `Accept` header. Before this change, the body was `{"message": "..."}` or an HTML page. A search that isn't in your search history still gets the error type `not_found`. See [Error types](./errors.md#error-types).
+- AlsoAsked no longer sends a webhook event whose search no longer exists. The webhook event fails and isn't sent again. Before this change, AlsoAsked sent such a webhook event with an empty body. See [Retries of failed webhook events](./webhooks.md#retries-of-failed-webhook-events).
 - The body of a webhook event for a search that you perform on the AlsoAsked website now uses the `v1.1` format, with the `event_id` field, per-query `status` fields, and `position` fields, and without child results repeated at the top level. Before this change, it used the older `v1` format. Webhook events for searches that you perform with API `v1` still use the `v1` format. See [Webhook events for website searches](./webhooks.md#webhook-events-for-website-searches).
 - Every response from the AlsoAsked API now has the `X-Request-Id` header, which holds the ID of the request, for example `req_80fa637e588666a81d5034fc4a2470e0`. Error responses have the header too. When you contact AlsoAsked support about a request, give the request ID. See [Request IDs](./errors.md#request-ids).
 

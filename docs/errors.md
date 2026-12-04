@@ -44,6 +44,8 @@ field in the error body.
 | `404 Not Found` | `not_found` | The search isn't in your search history: it doesn't exist, it belongs to another account, or it's older than the history limit of your plan. `DELETE /v1.1/search/{searchId}` also returns this error for a search that you already deleted. | Check the `searchId` path parameter, and use an API key of the account that performed the search. See [Manage your search history](./search-history.md). |
 | `409 Conflict` | `idempotency_key_in_progress` | An earlier `POST /v1.1/search` request with the same `Idempotency-Key` header is still creating the search. | Wait until the time in the `Retry-After` header, then send the same request with the same idempotency key again. See [Retry a search safely](./retry-a-search-safely.md). |
 | `422 Unprocessable Content` | `validation` | A field, a parameter, or a header of the request isn't valid. The `errors` field names it. | Correct the field, parameter, or header that the `errors` field names, then send the request again. See [Validation errors](#validation-errors). |
+| `404 Not Found` | `unknown_endpoint` | The AlsoAsked API has no endpoint at the path of the request, for example `GET /v2/search` or `GET /search` without the version. | Check the URL and the version in the URL, for example `https://alsoaskedapi.com/v1.1/search`. |
+| `405 Method Not Allowed` | `method_not_allowed` | The endpoint at the path doesn't accept the HTTP method of the request, for example `PUT /v1.1/search`. The `Allow` header lists the methods that the endpoint accepts. | Use a method from the `Allow` header. |
 | `422 Unprocessable Content` | `idempotency_key_mismatch` | An earlier `POST /v1.1/search` request used the same `Idempotency-Key` header for a different search in the last 24 hours. AlsoAsked doesn't charge credits for the request. | Use a new idempotency key for each search. See [What counts as the same request](./retry-a-search-safely.md#what-counts-as-the-same-request). |
 | `429 Too Many Requests` | `rate_limit_exceeded` | You sent more requests than the rate limit allows. | Wait until the time in the `Retry-After` header, then send the request again. See [Rate limits](./rate-limits.md). |
 | `500 Internal Server Error` | `internal_server` | An error happened in AlsoAsked. | Send the request again later. If the `POST /v1.1/search` endpoint returns this error, AlsoAsked refunded the credits of every term that isn't complete, so you don't pay twice. See [Internal server errors](#internal-server-errors). |
@@ -103,8 +105,6 @@ These requests also get a `validation` error:
 Some responses don't come from the endpoints of the AlsoAsked API, so they don't have the body that the
 [Error body](#error-body) section describes:
 
-- **A path or method that the AlsoAsked API doesn't have:** for example, `GET /v2/search` or `PUT /v1.1/search`. The
-  status code is `404 Not Found` or `405 Method Not Allowed`. Check the URL, the version in the URL, and the method.
 - **An unexpected error in AlsoAsked:** the status code is `500 Internal Server Error`. Send the request again later.
   If the request was `POST /v1.1/search`, AlsoAsked may have recorded the search. Send the request again with the same
   `Idempotency-Key` header, or check your search history first if you didn't send one. See
@@ -112,8 +112,9 @@ Some responses don't come from the endpoints of the AlsoAsked API, so they don't
 - **A request body larger than 8 MB:** the status code is `413 Content Too Large`, and the body is an HTML page. A
   search with 1,000 terms of normal length is much smaller than this limit.
 
-For an unknown path or method and for an unexpected error, the body is `{"message": "..."}` if the request has the
-`Accept: application/json` header, and an HTML page otherwise. Send the `Accept: application/json` header with every
+For an unexpected error, the body is `{"message": "..."}` if the request has the `Accept: application/json` header,
+and an HTML page otherwise. A path or method that the AlsoAsked API doesn't have gets the error body with the error
+type `unknown_endpoint` or `method_not_allowed`. Send the `Accept: application/json` header with every
 request, and handle a response without the `status` field as an error that you identify by its status code.
 
 ## Request IDs

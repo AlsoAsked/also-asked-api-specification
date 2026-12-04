@@ -478,6 +478,8 @@ components:
             - api_access_disabled
             - idempotency_key_mismatch
             - idempotency_key_in_progress
+            - unknown_endpoint
+            - method_not_allowed
           example: missing_api_key
           pattern: ^missing_api_key$
         message:
@@ -514,6 +516,8 @@ components:
             - api_access_disabled
             - idempotency_key_mismatch
             - idempotency_key_in_progress
+            - unknown_endpoint
+            - method_not_allowed
           example: api_access_disabled
           pattern: ^api_access_disabled$
         message:
@@ -562,6 +566,8 @@ components:
             - api_access_disabled
             - idempotency_key_mismatch
             - idempotency_key_in_progress
+            - unknown_endpoint
+            - method_not_allowed
           example: internal_server
         message:
           type: string
@@ -597,6 +603,8 @@ components:
             - api_access_disabled
             - idempotency_key_mismatch
             - idempotency_key_in_progress
+            - unknown_endpoint
+            - method_not_allowed
           example: invalid_api_key
           pattern: ^invalid_api_key$
         message:
@@ -1216,6 +1224,8 @@ components:
             - api_access_disabled
             - idempotency_key_mismatch
             - idempotency_key_in_progress
+            - unknown_endpoint
+            - method_not_allowed
           example: validation
           pattern: ^validation$
         message:
@@ -2844,6 +2854,8 @@ components:
             - api_access_disabled
             - idempotency_key_mismatch
             - idempotency_key_in_progress
+            - unknown_endpoint
+            - method_not_allowed
           example: insufficient_plan
           pattern: ^insufficient_plan$
         message:
@@ -2881,6 +2893,8 @@ components:
             - api_access_disabled
             - idempotency_key_mismatch
             - idempotency_key_in_progress
+            - unknown_endpoint
+            - method_not_allowed
           example: insufficient_credits
           pattern: ^insufficient_credits$
         message:
@@ -2931,6 +2945,8 @@ components:
             - api_access_disabled
             - idempotency_key_mismatch
             - idempotency_key_in_progress
+            - unknown_endpoint
+            - method_not_allowed
           example: idempotency_key_in_progress
           pattern: ^idempotency_key_in_progress$
         message:
@@ -2968,6 +2984,8 @@ components:
             - api_access_disabled
             - idempotency_key_mismatch
             - idempotency_key_in_progress
+            - unknown_endpoint
+            - method_not_allowed
           example: idempotency_key_mismatch
           pattern: ^idempotency_key_mismatch$
         message:

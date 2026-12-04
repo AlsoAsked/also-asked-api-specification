@@ -148,8 +148,9 @@ with the error type `insufficient_credits`. The header isn't in these responses:
 - `402 Payment Required` with the error type `insufficient_plan`.
 - `429 Too Many Requests` from the rate limit, and `500 Internal Server Error` when the check of the rate limit itself
   fails.
-- `404 Not Found` or `405 Method Not Allowed` for a path or method that the API doesn't have, and
-  `413 Content Too Large`. See [Responses in other formats](./errors.md#responses-in-other-formats).
+- `404 Not Found` with the error type `unknown_endpoint` and `405 Method Not Allowed` with the error type
+  `method_not_allowed`, for a path or method that the API doesn't have. See [Error types](./errors.md#error-types).
+- `413 Content Too Large`. See [Responses in other formats](./errors.md#responses-in-other-formats).
 
 For details about the account fields, see [Account details](./account.md).
 

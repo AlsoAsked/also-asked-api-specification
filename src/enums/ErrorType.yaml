@@ -10,3 +10,5 @@
 - api_access_disabled
 - idempotency_key_mismatch
 - idempotency_key_in_progress
+- unknown_endpoint
+- method_not_allowed

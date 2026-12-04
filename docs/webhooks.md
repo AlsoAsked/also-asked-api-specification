@@ -244,6 +244,7 @@ In these cases, the attempt fails and AlsoAsked doesn't try again:
   page, the error of the webhook event says to generate a webhook signing key.
 - The webhook endpoint is for the live API, and your account doesn't have a Pro plan.
 - You deleted the webhook endpoint.
+- The search of the webhook event no longer exists, for example because the account that performed it was deleted.
 
 After AlsoAsked stops, you can't ask AlsoAsked to send the webhook event again. To get the result of the search, send a
 request to the `GET /v1.1/search/{searchId}` endpoint.
