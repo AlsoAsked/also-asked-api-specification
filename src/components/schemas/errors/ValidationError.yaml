@@ -41,5 +41,12 @@ properties:
           description: |
             A description of the problem for people to read. The text can change, so don't use it in your code.
           example: value 101 must be less or equal to 100.
+      required:
+        - field
+        - message
 example:
   $ref: ../../../examples/errors/ValidationError.yaml
+required:
+  - status
+  - message
+  - errors

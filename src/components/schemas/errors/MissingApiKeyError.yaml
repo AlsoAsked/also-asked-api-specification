@@ -20,3 +20,6 @@ properties:
     example: No API key has been specified.
 example:
   $ref: ../../../examples/errors/MissingApiKeyError.yaml
+required:
+  - status
+  - message

@@ -85,3 +85,7 @@ properties:
     example: 1
 example:
   $ref: ../../../examples/search/PaginatedSearchRequests.yaml
+required:
+- results
+- total
+- page

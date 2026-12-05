@@ -220,3 +220,17 @@ properties:
       results: null
 example:
   $ref: ../../../examples/search/SearchRequestResults.yaml
+required:
+- id
+- language
+- region
+- latitude
+- longitude
+- status
+- deleted
+- depth
+- cached
+- created_at
+- updated_at
+- cached_at
+- queries

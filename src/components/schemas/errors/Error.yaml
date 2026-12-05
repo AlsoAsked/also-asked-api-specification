@@ -18,3 +18,6 @@ properties:
       `message` field in your code.
 example:
   $ref: ../../../examples/errors/InternalServerError.yaml
+required:
+  - status
+  - message

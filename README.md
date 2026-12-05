@@ -21,3 +21,8 @@ This repository is the source of the AlsoAsked API documentation:
 | `npm run lint` | Checks the generated files, the YAML, the OpenAPI file, the prose (Vale), and the links between the guides. |
 
 The pre-commit hook runs `npm run lint` and `npm run bundle`.
+
+## Licence
+
+The OpenAPI files in `src/` and `openapi/` are licensed under the MIT License, so you can use them to generate or test
+API clients. The other files aren't covered by the licence. See [LICENSE](LICENSE).

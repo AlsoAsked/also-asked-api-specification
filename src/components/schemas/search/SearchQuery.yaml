@@ -142,3 +142,9 @@ properties:
         results: []
 example:
   $ref: ../../../examples/search/SearchQuery.yaml
+required:
+- term
+- status
+- language_fallback
+- region_fallback
+- results

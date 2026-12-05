@@ -22,3 +22,6 @@ properties:
     example: You don't have enough credits to perform this request.
 example:
   $ref: ../../../examples/errors/InsufficientCreditsError.yaml
+required:
+  - status
+  - message

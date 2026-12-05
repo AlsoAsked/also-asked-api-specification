@@ -22,3 +22,6 @@ properties:
     example: The API key provided is invalid.
 example:
   $ref: ../../../examples/errors/InvalidApiKeyError.yaml
+required:
+  - status
+  - message

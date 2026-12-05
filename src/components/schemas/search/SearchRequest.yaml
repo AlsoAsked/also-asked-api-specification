@@ -112,3 +112,17 @@ properties:
       - When to harvest broad beans?
 example:
   $ref: ../../../examples/search/SearchRequest.yaml
+required:
+  - id
+  - language
+  - region
+  - latitude
+  - longitude
+  - status
+  - deleted
+  - depth
+  - cached
+  - created_at
+  - updated_at
+  - cached_at
+  - terms

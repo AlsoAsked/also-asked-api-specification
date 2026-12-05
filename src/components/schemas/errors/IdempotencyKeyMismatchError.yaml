@@ -24,3 +24,6 @@ properties:
       different search.
 example:
   $ref: ../../../examples/errors/IdempotencyKeyMismatchError.yaml
+required:
+  - status
+  - message

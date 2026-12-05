@@ -454,6 +454,16 @@ components:
         api_credits: 10
         credits_reset_at: '2023-02-01T00:00:00+00:00'
         registered_at: '2023-01-01T00:00:00+00:00'
+      required:
+        - id
+        - name
+        - email
+        - plan_type
+        - credits
+        - web_credits
+        - api_credits
+        - credits_reset_at
+        - registered_at
     MissingApiKeyError:
       title: Missing API key error
       type: object
@@ -491,6 +501,9 @@ components:
       example:
         status: missing_api_key
         message: No API key has been specified.
+      required:
+        - status
+        - message
     ApiAccessDisabledError:
       title: '`api_access_disabled` error'
       type: object
@@ -529,6 +542,9 @@ components:
       example:
         status: api_access_disabled
         message: Your API access has been disabled. Please contact us through live chat or email support@alsoasked.com for more information.
+      required:
+        - status
+        - message
     UnauthorizedError:
       title: Unauthorized error
       type: object
@@ -577,6 +593,9 @@ components:
       example:
         status: internal_server
         message: An internal server error has occurred.
+      required:
+        - status
+        - message
     InvalidApiKeyError:
       title: Invalid API key error
       type: object
@@ -616,6 +635,9 @@ components:
       example:
         status: invalid_api_key
         message: The API key provided is invalid.
+      required:
+        - status
+        - message
     ForbiddenError:
       title: Forbidden error
       type: object
@@ -1049,6 +1071,20 @@ components:
           - When to plant out broad beans?
           - How to grow broad beans?
           - When to harvest broad beans?
+      required:
+        - id
+        - language
+        - region
+        - latitude
+        - longitude
+        - status
+        - deleted
+        - depth
+        - cached
+        - created_at
+        - updated_at
+        - cached_at
+        - terms
     PaginatedSearchRequests:
       title: Page of searches
       type: object
@@ -1198,6 +1234,10 @@ components:
               - When to harvest broad beans?
         total: 32
         page: 1
+      required:
+        - results
+        - total
+        - page
     ValidationError:
       title: Validation error
       type: object
@@ -1257,12 +1297,19 @@ components:
                 description: |
                   A description of the problem for people to read. The text can change, so don't use it in your code.
                 example: value 101 must be less or equal to 100.
+            required:
+              - field
+              - message
       example:
         status: validation
         message: Value "101" for argument "count" is invalid for Request [get /search].
         errors:
           - field: count
             message: value 101 must be less or equal to 100.
+      required:
+        - status
+        - message
+        - errors
     SearchRequestOptions:
       title: New search
       type: object
@@ -1927,6 +1974,15 @@ components:
               - Drying kidney beans - GreenThumb Academy
               - Drying lima beans - PlantPro Digest
             results: []
+      required:
+        - question
+        - position
+        - answer_excerpt
+        - answer_href
+        - answer_page_title
+        - ai_overview
+        - ai_overview_hrefs
+        - ai_overview_page_titles
     SearchQuery:
       title: Query
       type: object
@@ -2183,6 +2239,12 @@ components:
                   - Drying kidney beans - GreenThumb Academy
                   - Drying lima beans - PlantPro Digest
                 results: []
+      required:
+        - term
+        - status
+        - language_fallback
+        - region_fallback
+        - results
     SearchRequestResults:
       title: Search with results
       type: object
@@ -2829,6 +2891,20 @@ components:
             language_fallback: null
             region_fallback: null
             results: null
+      required:
+        - id
+        - language
+        - region
+        - latitude
+        - longitude
+        - status
+        - deleted
+        - depth
+        - cached
+        - created_at
+        - updated_at
+        - cached_at
+        - queries
     InsufficientPlanError:
       title: Insufficient plan error
       type: object
@@ -2867,6 +2943,9 @@ components:
       example:
         status: insufficient_plan
         message: You must upgrade your account to a Pro plan to access the live API.
+      required:
+        - status
+        - message
     InsufficientCreditsError:
       title: Insufficient credits error
       type: object
@@ -2906,6 +2985,9 @@ components:
       example:
         status: insufficient_credits
         message: You don't have enough credits to perform this request.
+      required:
+        - status
+        - message
     PaymentRequiredError:
       title: Payment required error
       type: object
@@ -2958,6 +3040,9 @@ components:
       example:
         status: idempotency_key_in_progress
         message: Another request with the same Idempotency-Key header is still creating the search. Wait until the time in the Retry-After header, then send the request again.
+      required:
+        - status
+        - message
     IdempotencyKeyMismatchError:
       title: '`idempotency_key_mismatch` error'
       type: object
@@ -2997,6 +3082,9 @@ components:
       example:
         status: idempotency_key_mismatch
         message: The Idempotency-Key header was already used for a search with a different request body. Send a new key for a different search.
+      required:
+        - status
+        - message
     PerformSearchUnprocessableError:
       title: Perform a search unprocessable error
       type: object

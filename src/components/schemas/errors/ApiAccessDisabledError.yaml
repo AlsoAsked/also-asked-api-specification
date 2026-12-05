@@ -23,3 +23,6 @@ properties:
       more information.
 example:
   $ref: ../../../examples/errors/ApiAccessDisabledError.yaml
+required:
+  - status
+  - message

@@ -156,3 +156,12 @@ properties:
       results: []
 example:
   $ref: ../../../examples/search/SearchResult.yaml
+required:
+- question
+- position
+- answer_excerpt
+- answer_href
+- answer_page_title
+- ai_overview
+- ai_overview_hrefs
+- ai_overview_page_titles

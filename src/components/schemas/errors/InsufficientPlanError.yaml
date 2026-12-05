@@ -21,3 +21,6 @@ properties:
     example: You must upgrade your account to a Pro plan to access the live API.
 example:
   $ref: ../../../examples/errors/InsufficientPlanError.yaml
+required:
+  - status
+  - message

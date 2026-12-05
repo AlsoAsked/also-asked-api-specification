@@ -72,3 +72,13 @@ properties:
     example: '2023-01-01T00:00:00+00:00'
 example:
   $ref: ../../../examples/account/Account.yaml
+required:
+  - id
+  - name
+  - email
+  - plan_type
+  - credits
+  - web_credits
+  - api_credits
+  - credits_reset_at
+  - registered_at

@@ -24,3 +24,6 @@ properties:
       Retry-After header, then send the request again.
 example:
   $ref: ../../../examples/errors/IdempotencyKeyInProgressError.yaml
+required:
+  - status
+  - message
