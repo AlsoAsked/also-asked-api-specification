@@ -66,7 +66,8 @@ status code and ignore the body. Very rarely, AlsoAsked creates the same webhook
 `event_id` values, so also make your processing safe to repeat: base it on the `id` and `status` fields of the search.
 
 Take these values from the body, not from the headers. The signature covers the body and the `X-AlsoAsked-Timestamp`
-header, but no other header.
+header, but no other header. For the same reason, use the `event_type` and `environment` fields of the body, not the
+`X-AlsoAsked-Webhook-Event` and `X-AlsoAsked-Environment` headers, which have the same values.
 
 ## When AlsoAsked sends webhook events
 
@@ -99,8 +100,13 @@ The webhook request has these headers:
 | `X-AlsoAsked-Api-Version` | The version of the webhook request format. The current version is `1.0`. This isn't the version of the AlsoAsked API, such as `v1.1`. |
 | `User-Agent` | `AlsoAsked/1.0` |
 
-The body of the webhook request starts with the `event_id` field, which holds the ID of the webhook event: 32 letters
-and digits. The other fields are the search object, the same as the response body of the
+The body of the webhook request starts with these fields:
+
+- `event_id`: the ID of the webhook event, which has 32 letters and digits.
+- `event_type`: the webhook event type, for example `search_succeeded`.
+- `environment`: the environment of the webhook event, `live` or `sandbox`.
+
+The other fields are the search object, the same as the response body of the
 `GET /v1.1/search/{searchId}` endpoint for the search when AlsoAsked sends the request. The results are always in the
 `tree` results format. The `queries` field is `null` until the search is complete. For the fields of the search object,
 see [Search results](./search-results.md).
@@ -109,7 +115,7 @@ The body uses the format of the API version of the search. This page describes t
 with API `v1.1` or on the AlsoAsked website. For a search that you perform with API `v1`, the body has the older `v1`
 format, which differs from the `v1.1` format in these ways:
 
-- The body has no `event_id` field.
+- The body has no `event_id`, `event_type`, or `environment` field.
 - A query has no `status` field, and a result has no `position` field.
 - Child results also appear at the top level of the `results` field.
 - The `queries` field is `null` unless the status of the search is `success`.
@@ -153,6 +159,8 @@ shortened: it has 1 result, 1 AI overview source, and no child results.
 ```json
 {
   "event_id": "4Jk2mQ9xVb7NzR1cT8yHp3LdWs6FgE0a",
+  "event_type": "search_succeeded",
+  "environment": "live",
   "id": "9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba",
   "language": "en",
   "region": "gb",

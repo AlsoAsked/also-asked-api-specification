@@ -108,7 +108,9 @@ Some responses don't come from the endpoints of the AlsoAsked API, so they don't
 - **An unexpected error in AlsoAsked:** the status code is `500 Internal Server Error`. Send the request again later.
   If the request was `POST /v1.1/search`, AlsoAsked may have recorded the search. Send the request again with the same
   `Idempotency-Key` header, or check your search history first if you didn't send one. See
-  [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response).
+  [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response). To test how your
+  code handles this response, use the `[unexpected_error]` test term of the sandbox API. See
+  [Sandbox API](./sandbox.md#test-terms).
 - **A request body larger than 8 MB:** the status code is `413 Content Too Large`, and the body is an HTML page. A
   search with 1,000 terms of normal length is much smaller than this limit.
 

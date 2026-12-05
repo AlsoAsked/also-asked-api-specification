@@ -1,10 +1,10 @@
 title: Webhook event body
 description: |
-  The body of a webhook request: the ID of the webhook event, followed by every field of the search, as the
-  `GET /v1.1/search/{searchId}` endpoint returns it when AlsoAsked sends the request.
+  The body of a webhook request: the ID, type, and environment of the webhook event, followed by every field of the
+  search, as the `GET /v1.1/search/{searchId}` endpoint returns it when AlsoAsked sends the request.
 allOf:
 - type: object
-  required: [event_id]
+  required: [event_id, event_type, environment]
   properties:
     event_id:
       type: string
@@ -14,4 +14,21 @@ allOf:
         of the signed body. If your webhook endpoint receives an ID that it already processed, it can ignore the
         request.
       example: 4Jk2mQ9xVb7NzR1cT8yHp3LdWs6FgE0a
+    event_type:
+      type: string
+      enum:
+        $ref: ../../../enums/WebhookEventType.yaml
+      description: |
+        The type of the webhook event, the same as the `X-AlsoAsked-Webhook-Event` header. Unlike the header, the
+        `event_type` field is part of the signed body.
+      example: search_succeeded
+    environment:
+      type: string
+      enum:
+        $ref: ../../../enums/Environment.yaml
+      description: |
+        The API that the webhook event comes from: `live` for the live API, or `sandbox` for the sandbox API. The value
+        is the same as the `X-AlsoAsked-Environment` header. Unlike the header, the `environment` field is part of the
+        signed body.
+      example: live
 - $ref: ./SearchRequestResults.yaml

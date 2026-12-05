@@ -9,6 +9,9 @@ type: reference
 This page lists the changes to the AlsoAsked API. The newest changes are first.
 
 ## 2026-12-04
+- The body of a webhook event now has the `event_type` and `environment` fields after the `event_id` field, with the same values as the `X-AlsoAsked-Webhook-Event` and `X-AlsoAsked-Environment` headers. The signature covers the body, so you can trust these fields. This change applies to the `v1.1` format only. See [Webhook request](./webhooks.md#webhook-request).
+- A request whose body isn't valid JSON now gets a `400 Bad Request` response with the error type `invalid_body`. Before this change, the body was `{"message": "Bad request."}`, without the `status` field. See [Error types](./errors.md#error-types).
+- The sandbox API has a new test term: `[unexpected_error]` returns a `500 Internal Server Error` response without the `status` field, the same as an unexpected error in AlsoAsked. A request with `[unexpected_error]` costs no sandbox credits. See [Sandbox API](./sandbox.md#test-terms).
 
 - A request to a path or with a method that the AlsoAsked API doesn't have now gets the error body, with the error type `unknown_endpoint` (`404 Not Found`) or `method_not_allowed` (`405 Method Not Allowed`), whatever the `Accept` header. Before this change, the body was `{"message": "..."}` or an HTML page. A search that isn't in your search history still gets the error type `not_found`. See [Error types](./errors.md#error-types).
 - AlsoAsked no longer sends a webhook event whose search no longer exists. The webhook event fails and isn't sent again. Before this change, AlsoAsked sent such a webhook event with an empty body. See [Retries of failed webhook events](./webhooks.md#retries-of-failed-webhook-events).

@@ -67,7 +67,7 @@ Use version `v1.1` for a new integration. Version `v1` differs from version `v1.
 - A result has no `position` field, and child results also appear at the top level of the `results` field.
 - The `GET /v1/search/{searchId}` endpoint ignores the `results_format` query parameter.
 - A `422 Unprocessable Content` validation error has no `errors` field.
-- The body of a webhook event has no `event_id` field.
+- The body of a webhook event has no `event_id`, `event_type`, or `environment` field.
 
 ## Next steps
 

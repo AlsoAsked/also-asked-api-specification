@@ -108,9 +108,10 @@ the search, doesn't charge sandbox credits, and doesn't send webhook events:
 | Term | Response |
 | --- | --- |
 | `[server_error]` | `500 Internal Server Error` with the error type `internal_server`. |
+| `[unexpected_error]` | `500 Internal Server Error` without the `status` field, the same as an unexpected error in AlsoAsked. See [Responses in other formats](./errors.md#responses-in-other-formats). |
 | `[rate_limit]` | `429 Too Many Requests` with the error type `rate_limit_exceeded`, and a `Retry-After` header with a time 10 seconds after the request. |
 
-A request with `[server_error]` or `[rate_limit]` doesn't use the idempotency key in its `Idempotency-Key` header, so a
+A request with `[server_error]`, `[unexpected_error]`, or `[rate_limit]` doesn't use the idempotency key in its `Idempotency-Key` header, so a
 repeated request with the same idempotency key gets the same error again. See
 [Retry a search safely](./retry-a-search-safely.md).
 
@@ -142,8 +143,8 @@ in its `results`, `language_fallback`, and `region_fallback` fields.
 
 ## Sandbox credits for test terms
 
-Every term costs sandbox credits, including test terms, except in a request that has `[server_error]` or
-`[rate_limit]`. When the search is complete, AlsoAsked refunds the sandbox credits of the terms with the status
+Every term costs sandbox credits, including test terms, except in a request that has `[server_error]`,
+`[unexpected_error]`, or `[rate_limit]`. When the search is complete, AlsoAsked refunds the sandbox credits of the terms with the status
 `error` or `no_results`. If the status of the whole search is `error` or `no_results`, AlsoAsked refunds the sandbox
 credits of every term.
 

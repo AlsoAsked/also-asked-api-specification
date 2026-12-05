@@ -119,6 +119,7 @@ key:
 | A search that isn't complete when a synchronous search returns | `[timeout]` |
 | A `429 Too Many Requests` response | `[rate_limit]` |
 | A `500 Internal Server Error` response | `[server_error]` |
+| A `500 Internal Server Error` response without the `status` field | `[unexpected_error]` |
 
 For details, see [Sandbox API](./sandbox.md).
 
