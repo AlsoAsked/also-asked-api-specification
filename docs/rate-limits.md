@@ -22,9 +22,10 @@ so all IPv6 addresses in one /64 network share one count.
 
 - Each IP address has one count for the live API and the sandbox API together. A request to the sandbox API takes one
   of the requests that you could send to the live API from the same IP address.
-- Every request counts, except a request that AlsoAsked refuses with `429 Too Many Requests`. A request that gets
+- Every request counts, except a request that the rate limit refuses with `429 Too Many Requests`. A request that gets
   another error also counts, for example `401 Unauthorized` for a missing API key or `403 Forbidden` for an API key
-  that isn't valid.
+  that isn't valid. The `429 Too Many Requests` response of the `[rate_limit]` test term of the sandbox API also
+  counts, because the sandbox API sends it after the rate limit has counted the request.
 - AlsoAsked counts by the value of the `X-Api-Key` header, even if the value isn't a valid API key. A request without
   the `X-Api-Key` header, or with an empty `X-Api-Key` header, counts only for its IP address.
 

@@ -62,7 +62,7 @@ has the status `success` immediately:
 | `pending` | AlsoAsked started the term, and the term waits for its turn to get results from Google. |
 | `running` | AlsoAsked is getting the results for the term from Google. |
 | `fetching` | The results from Google are ready, and AlsoAsked is storing them. |
-| `success` | The term has results. |
+| `success` | The term succeeded. |
 | `no_results` | Google has no results for the term. AlsoAsked refunds the credits of the term. |
 | `error` | The term failed. AlsoAsked refunds the credits of the term. |
 
@@ -108,8 +108,15 @@ Each query in the `queries` field of the search object has these fields:
 | `region_fallback` | boolean or `null` | `true` if AlsoAsked found no results in the region of the search, and searched in the default region of the language instead. |
 | `results` | array or `null` | The results for the term. For the fields, see [Result fields](#result-fields). |
 
-If the status of a query is `no_results` or `error`, the `language_fallback` field, the `region_fallback` field, and the
-`results` field of the query are `null`.
+If the term of a query has no stored results, the `language_fallback` field, the `region_fallback` field, and the
+`results` field of the query are `null`. This is always the case for a query with the status `no_results`, and usually
+for a query with the status `error`. The status of a query and its `results` field are separate:
+
+- A query with the status `success` can have the value `null` in the `results` field, if it belongs to an older search
+  whose stored results AlsoAsked lost.
+- A query with the status `error` can have results.
+
+To find out whether a query has results, check its `results` field, not its `status` field.
 
 ## Result fields
 

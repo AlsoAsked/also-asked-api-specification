@@ -3,7 +3,8 @@ tags:
   - Search
 summary: Delete a search
 description: |
-  Delete a search from your search history. The API returns `204 No Content` with no body.
+  Delete a search from your search history. The API returns `204 No Content` with no body. If you already deleted
+  the search, the API returns `404 Not Found` with the error type `not_found`.
 
   A deleted search stays in the `GET /v1.1/search` list and in the `GET /v1.1/search/{searchId}` response. The
   `deleted` field is `true`. The `id` and `created_at` fields keep their values, the `updated_at` field has the time

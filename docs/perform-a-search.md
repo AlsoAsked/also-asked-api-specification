@@ -95,7 +95,10 @@ case-sensitive: `How to brew coffee` and `how to brew coffee` are different term
 for both.
 
 AlsoAsked removes whitespace (spaces, tabs, and line breaks) and invisible characters, such as a zero-width space, at
-the start and at the end of each term. If 2 terms are the same only after that, AlsoAsked searches the term once and
+the start and at the end of each term. These are the characters that AlsoAsked removes: U+0000, U+0009 to U+000D,
+U+0020, U+0085, U+00A0, U+00AD, U+034F, U+061C, U+115F, U+1160, U+1680, U+17B4, U+17B5, U+180E, U+2000 to U+200F,
+U+2028, U+2029, U+202F, U+205F to U+2065, U+206A to U+206F, U+2800, U+3000, U+3164, U+FEFF, U+FFA0, U+1D159,
+U+1D173 to U+1D17A, and U+E0020. If 2 terms are the same only after that, AlsoAsked searches the term once and
 charges for the term once. For example, `how to brew coffee` and the same text with a space before it or after
 it count as one term. The search then has one query for both terms, so it has fewer queries than the `terms` field of
 your request. The API checks the length of a term, and whether 2 terms are exactly the same, before AlsoAsked removes

@@ -217,7 +217,9 @@ The `GET /v1.1/search`, `GET /v1.1/search/{searchId}`, and `DELETE /v1.1/search/
 searches in your search history. Which searches are in your search history depends on the API and on your role:
 
 - On the live API, the history limit of your plan sets how old a search in your search history can be. For a Pro plan,
-  the history limit is 1 year.
+  the history limit is 1 year: a search is in your search history if AlsoAsked created it on or after the same
+  calendar date 1 year earlier, in Coordinated Universal Time (UTC). For example, on December 6, 2026, at any time of
+  day, your search history has the searches created from December 6, 2025, at 00:00 UTC.
 - On the live API, in a team, the history limit of the team owner's plan applies. The team owner sees all the searches
   of the team. A team administrator, which is a team member with the administrator role, sees the searches of the team
   members, but not the searches of the team owner. Any other team member sees only the searches

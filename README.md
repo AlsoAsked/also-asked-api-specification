@@ -6,7 +6,10 @@ This repository is the source of the AlsoAsked API documentation:
 - `openapi/openapi.yaml`: the bundled OpenAPI file. `npm run bundle` generates it, and the pre-commit hook bundles it
   for each commit. Don't edit it by hand.
 - `openapi/openapi-v1.yaml`: the OpenAPI file of API v1. It has no source in `src/`. The AlsoAsked API uses it to check
-  requests to API v1.
+  requests to API v1. It is frozen on purpose: it doesn't get the newer behaviour that API v1 shares with
+  API v1.1 (the `Idempotency-Key` header, the error types `unknown_endpoint` and `method_not_allowed`), and it still
+  lists `under_maintenance`. Change it only for a request rule that both versions check, such as the list of regions,
+  and then by hand.
 - `docs/`: the guide pages, in Markdown. `tools/navigation.json` sets their order.
 - `style/`: the style guide (`style/README.md`) and the termbase (`style/termbase.yaml`). `npm run style` generates the
   Vale term rule, `docs/glossary.md`, and `llms.txt` from them.

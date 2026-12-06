@@ -3,6 +3,10 @@ description: |
   this error, AlsoAsked refunds the credits of every term that isn't complete, so you can send the request again. If
   AlsoAsked already recorded the search, those terms get the status `error`. If the check of the rate limit itself
   fails, the response has no rate limit headers and no `X-AlsoAsked-Credits` header.
+  An unexpected error returns a body without the `status` field instead: a JSON body such as
+  `{"message": "Server Error"}`, or an HTML page. After such an error, AlsoAsked may already have recorded and charged
+  the search, so send the request again with the same idempotency key. See
+  [Internal server errors](../docs/errors.md#internal-server-errors).
 headers:
   X-Request-Id:
     $ref: ../../headers/request-id/X-Request-Id.yaml

@@ -239,7 +239,7 @@ AlsoAsked counts an attempt to send a webhook event as failed in these cases:
 - The webhook endpoint returns a status code that isn't `2xx`, including a redirect (`3xx`).
 - The webhook endpoint doesn't respond within the timeout. The timeout is 30 seconds.
 - The response body is larger than 1 MB.
-- AlsoAsked can't connect to the webhook endpoint.
+- AlsoAsked can't connect to the webhook endpoint, or the certificate of an `https://` webhook endpoint isn't valid.
 
 AlsoAsked tries to send each webhook event a maximum of 10 times. After a failed attempt, AlsoAsked waits 1 minute for
 each attempt made so far, and then tries again: 1 minute after the first failed attempt, 2 minutes after the second,
@@ -301,6 +301,8 @@ The URL of a webhook endpoint must follow these rules:
 - The URL has no port.
 - The host has an A record, directly or through a canonical name (CNAME) record, and every A record is a public IPv4
   address. AlsoAsked ignores AAAA records.
+- For an `https://` URL, the server has a valid certificate from a public certificate authority, and sends the full
+  certificate chain. If the certificate is self-signed or expired, or the chain is incomplete, every attempt fails.
 
 AlsoAsked checks the IP address of the host again each time it sends a webhook event to the webhook endpoint.
 AlsoAsked connects to the webhook endpoint over IPv4 only.

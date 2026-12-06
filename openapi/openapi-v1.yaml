@@ -34,6 +34,14 @@ info:
     ## Support
 
     If you have questions, issues, or feedback, please contact us at [help@alsoasked.com](mailto:help@alsoasked.com).
+
+    ## A frozen specification
+
+    This specification of API v1 doesn't change any more. Use API v1.1 for a new integration. This file doesn't
+    describe the newer behaviour that API v1 shares with API v1.1, such as the `Idempotency-Key` header and the error
+    types `unknown_endpoint` and `method_not_allowed`, and it still lists the error type `under_maintenance`, which the
+    API doesn't return. Only a rule for request values that both versions check, such as the list of regions, changes
+    here.
   license:
     name: Proprietary
     url: https://alsoasked.com/eula

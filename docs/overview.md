@@ -69,6 +69,21 @@ Use version `v1.1` for a new integration. Version `v1` differs from version `v1.
 - A `422 Unprocessable Content` validation error has no `errors` field.
 - The body of a webhook event has no `event_id`, `event_type`, or `environment` field.
 
+The OpenAPI specification of version `v1` doesn't change any more, so it doesn't describe the newer behaviour that
+version `v1` shares with version `v1.1`, such as the `Idempotency-Key` header and the error types `unknown_endpoint` and
+`method_not_allowed`. It still lists the error type `under_maintenance`, which the AlsoAsked API doesn't return. Only a
+rule for request values that both versions check, such as the list of regions, changes in it.
+
+## Compression
+
+The AlsoAsked API compresses a response with the status code `200 OK`, `403 Forbidden`, or `404 Not Found` if the
+`Accept-Encoding` header of the request allows it. The API supports the encodings `gzip`, `br`, and `zstd`, and
+the `Content-Encoding` header of the response names the encoding. A search response can be large, so send the
+`Accept-Encoding` header when you get searches with many terms or a depth of 3. Most HTTP clients send the header and
+decompress the response for you.
+
+Don't compress the request body. The AlsoAsked API doesn't decompress request bodies.
+
 ## Next steps
 
 - [Quickstart](./quickstart.md): perform your first search.
