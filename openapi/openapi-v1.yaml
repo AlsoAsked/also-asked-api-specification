@@ -613,7 +613,6 @@ components:
                 - cr
                 - ci
                 - hr
-                - cu
                 - cy
                 - cz
                 - dk
@@ -669,7 +668,6 @@ components:
                 - kz
                 - ke
                 - ki
-                - kp
                 - kr
                 - kw
                 - kg
@@ -1171,7 +1169,6 @@ components:
             - cr
             - ci
             - hr
-            - cu
             - cy
             - cz
             - dk
@@ -1227,7 +1224,6 @@ components:
             - kz
             - ke
             - ki
-            - kp
             - kr
             - kw
             - kg
@@ -2128,7 +2124,6 @@ components:
             - cr
             - ci
             - hr
-            - cu
             - cy
             - cz
             - dk
@@ -2184,7 +2179,6 @@ components:
             - kz
             - ke
             - ki
-            - kp
             - kr
             - kw
             - kg

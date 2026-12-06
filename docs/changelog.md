@@ -8,6 +8,10 @@ type: reference
 
 This page lists the changes to the AlsoAsked API. The newest changes are first.
 
+## 2026-12-06
+
+- The `region` field no longer accepts `cu` (Cuba) or `kp` (North Korea), on API `v1` and `v1.1`, the same as the AlsoAsked website. A search with either region now gets a `422 Unprocessable Content` response with the error type `validation`, and AlsoAsked doesn't charge credits. Before this change, AlsoAsked charged for and performed the search. A search in your search history that has either region still shows it. See [Location](./perform-a-search.md#location).
+
 ## 2026-12-04
 - The body of a webhook event now has the `event_type` and `environment` fields after the `event_id` field, with the same values as the `X-AlsoAsked-Webhook-Event` and `X-AlsoAsked-Environment` headers. The signature covers the body, so you can trust these fields. This change applies to the `v1.1` format only. See [Webhook request](./webhooks.md#webhook-request).
 - A request whose body isn't valid JSON now gets a `400 Bad Request` response with the error type `invalid_body`. Before this change, the body was `{"message": "Bad request."}`, without the `status` field. See [Error types](./errors.md#error-types).
