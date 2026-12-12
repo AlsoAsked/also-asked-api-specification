@@ -70,9 +70,11 @@ example, so your editor shows how to call it.
 
 ## Versions and support
 
-Each SDK follows semantic versioning: only a new major version has breaking changes. The current major version of each
-SDK calls version v1.1 of the AlsoAsked API, and only the current major version gets fixes. To find what changed in a
-version, see the changelog in the repository of the SDK.
+Each SDK follows semantic versioning: a breaking change comes only in a new major version. A minor version can stop
+supporting a version of your language that has reached its end of life. A name that an SDK deprecates stays until a
+later major version, and for at least 6 months. The current major version of each SDK calls version v1.1 of the
+AlsoAsked API, and only the current major version gets fixes. To find what changed in a version, see the changelog in
+the repository of the SDK.
 
 ## Related
 
