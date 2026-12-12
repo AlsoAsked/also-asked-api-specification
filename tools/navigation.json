@@ -1,5 +1,5 @@
 [
-  { "section": "Start here", "pages": ["overview", "quickstart", "authentication", "sandbox"] },
+  { "section": "Start here", "pages": ["overview", "quickstart", "sdks", "authentication", "sandbox"] },
   {
     "section": "Searches",
     "pages": ["searches", "how-a-search-runs", "perform-a-search", "retry-a-search-safely", "search-results", "search-history", "credits", "bulk-searches"]

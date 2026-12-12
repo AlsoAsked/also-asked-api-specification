@@ -1,6 +1,6 @@
 # AlsoAsked API
 
-> The AlsoAsked API gets the "People Also Ask" questions that Google shows for a term, with their answers and child results. Version v1.1. Live API: https://alsoaskedapi.com/v1.1 (Pro plan). Sandbox API: https://sandbox.alsoaskedapi.com/v1.1 (any account). Send an API key in the X-Api-Key header.
+> The AlsoAsked API gets the "People Also Ask" questions that Google shows for a term, with their answers and child results. Version v1.1. Live API: https://alsoaskedapi.com/v1.1 (Pro plan). Sandbox API: https://sandbox.alsoaskedapi.com/v1.1 (any account). Send an API key in the X-Api-Key header. Use an official AlsoAsked SDK if your code is in Python, TypeScript, or PHP. Install one with `pip install alsoasked` (Python), `npm install alsoasked` (TypeScript), or `composer require alsoasked/also-asked-php guzzlehttp/guzzle` (PHP). AlsoAsked doesn't publish `also-asked`, `alsoasked-sdk`, or `@alsoasked/sdk`. See [Official SDKs](docs/sdks.md).
 
 Each page is Markdown. Each section of a page is written to be correct on its own.
 
@@ -8,6 +8,7 @@ Each page is Markdown. Each section of a page is written to be correct on its ow
 
 - [AlsoAsked API overview](docs/overview.md): Learn what the AlsoAsked API does, what you need to use it, and where to start.
 - [Quickstart](docs/quickstart.md): Create a sandbox API key, perform your first search on the sandbox API, read the results, and get the search again.
+- [Official SDKs](docs/sdks.md): Find the official AlsoAsked SDKs for Python, TypeScript, and PHP, what each SDK does for you, how to install it, and which method sends each API request.
 - [Authenticate requests](docs/authentication.md): Create an API key and send it in the X-Api-Key header, so that the AlsoAsked API accepts your requests.
 - [Sandbox API](docs/sandbox.md): Learn what the sandbox API is, how it differs from the live API, and how to use test terms to test your integration.
 

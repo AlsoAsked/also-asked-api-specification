@@ -1,0 +1,40 @@
+{
+  "snippets": [
+    {
+      "kind": "table",
+      "language": "all",
+      "page": "docs/sdks.md",
+      "region": "lookalikes",
+      "contract": "contract-v1.1.20",
+      "commit": "22ff107f3065e7ffd637f204e7fec9e783ce0c64",
+      "sha256": "796c26c2ca6e24cbc4848600616406dbc19daa0f38340387081cdda310c44a68"
+    },
+    {
+      "kind": "table",
+      "language": "all",
+      "page": "docs/sdks.md",
+      "region": "methods",
+      "contract": "contract-v1.1.20",
+      "commit": "22ff107f3065e7ffd637f204e7fec9e783ce0c64",
+      "sha256": "a4c03f0b484a1cd5ac3964301d3152162505060f3b9926e478f58e722bf183cc"
+    },
+    {
+      "kind": "table",
+      "language": "all",
+      "page": "docs/sdks.md",
+      "region": "packages",
+      "contract": "contract-v1.1.20",
+      "commit": "22ff107f3065e7ffd637f204e7fec9e783ce0c64",
+      "sha256": "72cf8eb92c40327187193d707ff1c7367dd1c1c69554cb6a03645e2b84fcb624"
+    },
+    {
+      "kind": "file",
+      "language": "all",
+      "page": "tools/sdks.json",
+      "region": "sdks",
+      "contract": "contract-v1.1.20",
+      "commit": "22ff107f3065e7ffd637f204e7fec9e783ce0c64",
+      "sha256": "4fbb17b59fbf5cc808e5e0e89190cfcf86758c95d25e9839d77175d37178643d"
+    }
+  ]
+}

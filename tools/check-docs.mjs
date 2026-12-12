@@ -169,7 +169,10 @@ for (const file of docs) {
     const heading = /^(#{1,6}) (.+)$/.exec(line);
     if (!heading) return;
     const [, hashes, text] = heading;
-    if (/\b(?:sdk|python sdk|typescript sdk|php sdk)$/i.test(text) && !/(?:Python|TypeScript|PHP) SDK$/.test(text) && !/^SDKs?$/.test(text) && !/\bSDKs$/.test(text)) {
+    // "Install an SDK" is a plain heading; "Install the python sdk" or "with the TS SDK" is a misspelled language one.
+    const wrongCase = /\bsdks?$/i.test(text) && !/SDKs?$/.test(text);
+    const wrongName = /\b(?:python|typescript|php|javascript|js|ts|node(?:\.js)?)[ -]?sdk$/i.test(text) && !/(?:Python|TypeScript|PHP) SDK$/.test(text);
+    if (wrongCase || wrongName) {
       errors.push(`${file}:${index + 1}: a language heading ends with "Python SDK", "TypeScript SDK" or "PHP SDK", spelled so: ${text}`);
     }
     if (/\bwith https?$/i.test(text) && !/ with HTTP$/.test(text)) {

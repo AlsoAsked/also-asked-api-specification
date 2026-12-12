@@ -134,6 +134,7 @@ const config: Config = {
       },
       items: [
         { type: 'docSidebar', sidebarId: 'guides', label: 'Guides', position: 'left' },
+        { to: '/docs/sdks', label: 'SDKs', position: 'left' },
         {
           type: 'docSidebar',
           sidebarId: 'api',
@@ -152,6 +153,7 @@ const config: Config = {
           title: 'Documentation',
           items: [
             { label: 'Quickstart', to: '/docs/quickstart' },
+            { label: 'SDKs', to: '/docs/sdks' },
             { label: 'API reference', to: '/api' },
             { label: 'Changelog', to: '/docs/changelog' },
           ],

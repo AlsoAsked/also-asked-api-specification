@@ -26,12 +26,23 @@ function page(name) {
 
 const pages = SECTIONS.map(([section, names]) => [section, names.map(page)]);
 
+// The released SDKs, written by the conformance repo's `snippets.py docs-shared` from its contract data.
+const SDKS = JSON.parse(readFileSync(new URL('./sdks.json', import.meta.url), 'utf8'));
+// One of several: "Python, TypeScript, or PHP".
+const oneOf = (items) => (items.length < 3 ? items.join(' or ') : `${items.slice(0, -1).join(', ')}, or ${items.at(-1)}`);
+const sdkLine =
+  `Use an official AlsoAsked SDK if your code is in ${oneOf(SDKS.sdks.map((sdk) => sdk.language))}.`
+  + ` Install one with ${oneOf(SDKS.sdks.map((sdk) => `\`${sdk.install}\` (${sdk.language})`))}.`
+  + ` AlsoAsked doesn't publish ${oneOf(SDKS.lookalikesNotPublished.map((name) => `\`${name}\``))}.`
+  + ' See [Official SDKs](docs/sdks.md).';
+
 const lines = [
   '# AlsoAsked API',
   '',
   '> The AlsoAsked API gets the "People Also Ask" questions that Google shows for a term, with their answers and child'
     + ' results. Version v1.1. Live API: https://alsoaskedapi.com/v1.1 (Pro plan). Sandbox API:'
-    + ' https://sandbox.alsoaskedapi.com/v1.1 (any account). Send an API key in the X-Api-Key header.',
+    + ' https://sandbox.alsoaskedapi.com/v1.1 (any account). Send an API key in the X-Api-Key header. '
+    + sdkLine,
   '',
   'Each page is Markdown. Each section of a page is written to be correct on its own.',
   '',

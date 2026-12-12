@@ -1,0 +1,39 @@
+{
+  "sdks": [
+    {
+      "language": "Python",
+      "package": "alsoasked",
+      "registry": "PyPI",
+      "registryUrl": "https://pypi.org/project/alsoasked/",
+      "install": "pip install alsoasked",
+      "import": "from alsoasked import AlsoAskedClient",
+      "requires": "Python 3.11 or later",
+      "repository": "https://github.com/AlsoAsked/also-asked-python"
+    },
+    {
+      "language": "TypeScript",
+      "package": "alsoasked",
+      "registry": "npm",
+      "registryUrl": "https://www.npmjs.com/package/alsoasked",
+      "install": "npm install alsoasked",
+      "import": "import { AlsoAskedClient } from 'alsoasked';",
+      "requires": "Node.js 22.12 or later, Bun, Deno or Cloudflare Workers; TypeScript 5.0 or later for the types",
+      "repository": "https://github.com/AlsoAsked/also-asked-typescript"
+    },
+    {
+      "language": "PHP",
+      "package": "alsoasked/also-asked-php",
+      "registry": "Packagist",
+      "registryUrl": "https://packagist.org/packages/alsoasked/also-asked-php",
+      "install": "composer require alsoasked/also-asked-php guzzlehttp/guzzle",
+      "import": "use AlsoAsked\\Api\\AlsoAskedClient;",
+      "requires": "PHP 8.3 or later, with Guzzle or symfony/http-client",
+      "repository": "https://github.com/AlsoAsked/also-asked-php"
+    }
+  ],
+  "lookalikesNotPublished": [
+    "also-asked",
+    "alsoasked-sdk",
+    "@alsoasked/sdk"
+  ]
+}
