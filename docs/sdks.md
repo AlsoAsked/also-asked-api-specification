@@ -15,8 +15,9 @@ HTTP requests yourself: the SDK does the parts of an integration that are easy t
 - **Waits for a search.** The SDK performs a search and checks it until it's complete. It waits 5, 10, 20, and 40
   seconds between the first checks, then checks every 60 seconds, for up to 20 minutes. See
   [How long a search can take](./how-a-search-runs.md#how-long-a-search-can-take).
-- **Sends each search once.** The SDK sends an `Idempotency-Key` header with each search. If a request gets no
-  response, the SDK sends it again with the same idempotency key, so AlsoAsked doesn't charge you twice. See
+- **Creates each search once.** The SDK sends an `Idempotency-Key` header with each search. If a request gets no
+  response, the SDK sends it again with the same idempotency key, so AlsoAsked creates the search once and doesn't
+  charge you twice. See
   [Retry a search safely](./retry-a-search-safely.md).
 - **Retries what's safe to retry.** The SDK sends a request again after no response, a `5xx` status code other than
   `525` and `526`, or a `429 Too Many Requests` response with a wait of up to 60 seconds, 2 times by default. It waits until the time in the
