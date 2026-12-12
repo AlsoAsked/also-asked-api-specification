@@ -441,10 +441,9 @@ with httpx2.Client() as http_client, AlsoAskedClient.from_env(http_client=http_c
   `HTTP_PROXY`, and `NO_PROXY` environment variables, and the `SSL_CERT_FILE` environment variable for certificate
   authorities.
 - **Compression:** httpx2 sends the `Accept-Encoding` header, and the SDK decompresses the response. It supports
-  `gzip` and `deflate`, `br` if the `brotli` or `brotlicffi` package is installed, and `zstd` on Python 3.14 or later.
-  On Python 3.11 to 3.13, don't install the `backports.zstd` package (for example with `httpx2[zstd]`) without the
-  `zstandard` package: httpx2 then asks for `zstd`, and the SDK can't decompress the response. See
-  [Compression](./overview.md#compression).
+  `gzip` and `deflate`, `br` if the `brotli` or `brotlicffi` package is installed, and `zstd` on Python 3.14 or later,
+  or on Python 3.11 to 3.13 if the `backports.zstd` package is installed, for example with `httpx2[zstd]`. Before
+  version 1.0.1, the SDK can't decompress `zstd` with `backports.zstd`. See [Compression](./overview.md#compression).
 - **Request size:** the API refuses a request body larger than 8 MB with `413 Content Too Large`, which raises
   `APIError`. See [Responses in other formats](./errors.md#responses-in-other-formats).
 - **Logging:** the SDK doesn't log. httpx2 logs the method, the URL, and the status code of each request at the
