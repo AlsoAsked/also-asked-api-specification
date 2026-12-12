@@ -105,9 +105,11 @@ to call a method. `verifyWebhook()` is a function that the `alsoasked` package e
   on the same schedule. A `429 Too Many Requests` response to a check makes the SDK wait until the time in the
   `Retry-After` header, within `waitTimeout`: `maxRetryWait` and `maxRetries` don't apply to the
   `429 Too Many Requests` responses of checks.
-- It stops after `waitTimeout`, 1,200,000 milliseconds (20 minutes) by default, and throws `SearchWaitTimeoutError`.
-  The search keeps running: to wait again, call `waitForSearch()` with the `searchId` of the error. If `waitTimeout`
-  ends before AlsoAsked returns the search, it throws `SearchOutcomeUnknownError` instead.
+- It stops after `waitTimeout`, 1,200,000 milliseconds (20 minutes) by default, and throws `SearchWaitTimeoutError`. The
+  search keeps running: to wait again, call `waitForSearch()` with the `searchId` of the error. If `waitTimeout` ends
+  before AlsoAsked returns the search, it throws `SearchOutcomeUnknownError` if no response showed whether AlsoAsked
+  created the search, `RateLimitError` during a wait after a `429 Too Many Requests` response, or `APITimeoutError`
+  otherwise.
 - If the search is deleted while the SDK waits, it throws `SearchDeletedError`, or `NotFoundError` if a check gets a
   `404 Not Found` response.
 

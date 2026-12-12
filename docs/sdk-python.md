@@ -104,9 +104,11 @@ call a method. `verify_webhook()` is a function of the `alsoasked` module, not a
   on the same schedule. A `429 Too Many Requests` response to a check makes the SDK wait until the time in the
   `Retry-After` header, within `wait_timeout`: `max_retry_wait` and `max_retries` don't apply to the
   `429 Too Many Requests` responses of checks.
-- It stops after `wait_timeout`, 1,200 seconds (20 minutes) by default, and raises `SearchWaitTimeoutError`. The
-  search keeps running: to wait again, call `wait_for_search()` with the `search_id` of the error. If `wait_timeout`
-  ends before AlsoAsked returns the search, it raises `SearchOutcomeUnknownError` instead.
+- It stops after `wait_timeout`, 1,200 seconds (20 minutes) by default, and raises `SearchWaitTimeoutError`. The search
+  keeps running: to wait again, call `wait_for_search()` with the `search_id` of the error. If `wait_timeout` ends
+  before AlsoAsked returns the search, it raises `SearchOutcomeUnknownError` if no response showed whether AlsoAsked
+  created the search, `RateLimitError` during a wait after a `429 Too Many Requests` response, or `APITimeoutError`
+  otherwise.
 - If the search is deleted while the SDK waits, it raises `SearchDeletedError`, or `NotFoundError` if a check gets a
   `404 Not Found` response.
 
@@ -159,11 +161,11 @@ a retry of a search can't create a second search. If an earlier request with the
 creating the search, the SDK waits and sends the search again until the earlier request finishes. If that takes too
 long, it raises `SearchOutcomeUnknownError`. See [Retry a search safely](./retry-a-search-safely.md).
 
-You set the client options when you create the client, and the other options on a call. Each method of
-`AlsoAskedClient` that calls the API takes `deadline`. For `iterate_searches()`, `deadline` limits the request for each
-page, not the whole loop. When `deadline` ends a call, the error depends on how far the call got: for example
-`SearchWaitTimeoutError` if the search exists, or `SearchOutcomeUnknownError` if the SDK sent a search and got no
-response.
+You set the client options when you create the client, and the other options on a call. Each method of `AlsoAskedClient`
+that calls the API takes `deadline`. For `iterate_searches()`, `deadline` limits the request for each page, not the
+whole loop. When `deadline` ends a call, the error depends on how far the call got: for example `SearchWaitTimeoutError`
+if the search exists, or `SearchOutcomeUnknownError` if the SDK sent a search and no response showed whether AlsoAsked
+created it.
 
 `AsyncAlsoAskedClient` has no `deadline` option: to stop an asynchronous call, use `asyncio.timeout()` or cancel its
 task. The SDK can't see an `asyncio.timeout()` around a call, so a search with one term still sends a synchronous
