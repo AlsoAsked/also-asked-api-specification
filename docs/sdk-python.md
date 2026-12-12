@@ -102,10 +102,13 @@ call a method. `verify_webhook()` is a function of the `alsoasked` module, not a
 - If the search isn't complete, the SDK checks it with `GET /v1.1/search/{searchId}`. It waits 5, 10, 20, and 40
   seconds between the first checks, then checks every 60 seconds. `wait_for_search()` checks once at the start, then
   on the same schedule. A `429 Too Many Requests` response to a check makes the SDK wait until the time in the
-  `Retry-After` header, within `wait_timeout`: `max_retry_wait` and `max_retries` don't apply to checks.
+  `Retry-After` header, within `wait_timeout`: `max_retry_wait` and `max_retries` don't apply to the
+  `429 Too Many Requests` responses of checks.
 - It stops after `wait_timeout`, 1,200 seconds (20 minutes) by default, and raises `SearchWaitTimeoutError`. The
-  search keeps running: to wait again, call `wait_for_search()` with the `search_id` of the error.
-- If the search is deleted while the SDK waits, it raises `SearchDeletedError`.
+  search keeps running: to wait again, call `wait_for_search()` with the `search_id` of the error. If `wait_timeout`
+  ends before AlsoAsked returns the search, it raises `SearchOutcomeUnknownError` instead.
+- If the search is deleted while the SDK waits, it raises `SearchDeletedError`, or `NotFoundError` if a check gets a
+  `404 Not Found` response.
 
 `perform_search()` doesn't raise an error for a search with the status `error` or `no_results`, or for terms that
 failed. Check the `status` of the search and the `is_success` property of each query. See
@@ -148,7 +151,8 @@ with AlsoAskedClient.from_env() as client:
 ## Retries, timeouts, and deadlines
 
 The SDK sends a request again after no response, a `5xx` status code other than `525` and `526`, or a
-`429 Too Many Requests` response whose `Retry-After` time is within `max_retry_wait`. After a `429 Too Many Requests`
+`429 Too Many Requests` response whose `Retry-After` time is within `max_retry_wait` or that has no `Retry-After`
+header. After a `429 Too Many Requests`
 response, it waits until the time in the `Retry-After` header. Otherwise, it waits up to 1 second before the first
 retry and up to 2 seconds before the second. The SDK sends each search with an `Idempotency-Key` header, so
 a retry of a search can't create a second search. If an earlier request with the same idempotency key is still
@@ -287,8 +291,9 @@ except alsoasked.AlsoAskedError as error:
 
 <!-- contract:end -->
 
-Each error has the `retryable` property, and each error from a response has `request_id`. Send the request ID to
-support with a question about a request. An error response without an error type, for example an HTML page from a
+Each error has the `retryable` property. An error from a response has `request_id` if the response had an
+`X-Request-Id` header, and `request_ids` lists the request ID of each attempt. Send the request ID to support with a
+question about a request. An error response without an error type, for example an HTML page from a
 proxy, raises `APIError` with its status code in `status_code`, or `RateLimitError` for a `429 Too Many Requests`
 response. A `3xx` response raises `UnexpectedResponseError`. For each error type, see [Errors](./errors.md). The
 [error handling example](https://github.com/AlsoAsked/also-asked-python/blob/main/examples/core/handle_errors.py)
@@ -296,7 +301,8 @@ handles each error class.
 
 These errors need a decision in your code:
 
-- **`SearchOutcomeUnknownError`:** the SDK sent a search, but got no response, so the search can exist. Send the same
+- **`SearchOutcomeUnknownError`:** the SDK sent a search, but no response showed whether AlsoAsked created it, so the
+  search can exist. Send the same
   search again, with the `idempotency_key` and the `search_inputs` of the error, before the time in `retry_before`.
   AlsoAsked then returns the search without a second charge. See
   [Retry a search safely](./retry-a-search-safely.md).
@@ -313,8 +319,10 @@ read, so the body limit is the limit of your framework.
 refuses a webhook event that is more than 5 minutes older or newer than the clock of your server, and returns the
 event with its search. A refused webhook event raises `WebhookVerificationError`, with the cause in `reason`: answer
 it with `401 Unauthorized`. A webhook event with a valid signature but a body that the SDK can't read raises
-`WebhookMalformedBodyError`: answer it with a `2xx` status code, so AlsoAsked doesn't send it again. Answer each
-webhook event within 30 seconds, and do the work in a queued job. See
+`WebhookMalformedBodyError`: answer it with a `2xx` status code, so AlsoAsked doesn't send it again. One signing key
+signs the events of both APIs, so compare `event.environment` with the environment of your app, and answer an event of
+the other API with a `2xx` status code without using it. A webhook event in the v1 format has an `environment` of
+`None`. Answer each webhook event within 30 seconds, and do the work in a queued job. See
 [Verify webhook signatures](./verify-webhook-signatures.md).
 
 <!-- snippet: python/verify_webhook -->
