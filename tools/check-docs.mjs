@@ -70,28 +70,58 @@ for (const file of docs) {
   }
 }
 
-// SDK snippets. `snippets.py docs` in the conformance repo copies each SDK's example regions into the blocks that
-// follow `<!-- snippet: <language>/<region> -->` markers, and records each copy in tools/sdk-snippets.json. This is
-// its `verify-record` check, so the spec repo needs neither Python nor the SDK repos: a copied block edited by hand,
-// a marker the script didn't fill, or a recorded marker that is gone, fails. So does a code block in an SDK section
-// (a section whose heading ends "Python SDK", "TypeScript SDK" or "PHP SDK") without a marker: the SDK code in the
-// docs is code that an SDK's CI runs. A `text` block (program output) needs no marker.
+// SDK snippets and contract tables. `snippets.py` in the conformance repo copies each SDK's example regions into the
+// code blocks that follow `<!-- snippet: <language>/<region> -->` markers, fills the tables between
+// `<!-- contract: <scope>/<name> -->` and `<!-- contract:end -->` from the contract data, writes tools/sdks.json, and
+// records each one in tools/sdk-snippets.json. This is its `verify-record` check, so the spec repo needs neither
+// Python nor the SDK repos: a block edited by hand, a marker the script didn't fill, or a recorded marker that is
+// gone, fails. So does a code block in an SDK section (a section whose heading ends "Python SDK", "TypeScript SDK"
+// or "PHP SDK") outside a marked block: the SDK code in the docs is code that an SDK's CI runs. A `text` block
+// (program output) needs no marker.
 const RECORD = 'tools/sdk-snippets.json';
 const MARKER = /^<!-- snippet: ([a-z0-9_/-]+) -->$/;
+const TABLE_START = /^<!-- contract: ([a-z0-9_-]+\/[a-z0-9_-]+) -->$/;
+const TABLE_END = '<!-- contract:end -->';
 const FENCE = /^(```+|~~~+)(.*)$/;
 const SDK_HEADING = /^(#{1,6}) .*(?:Python|TypeScript|PHP) SDK$/;
 const recorded = new Map();
 for (const entry of existsSync(RECORD) ? JSON.parse(readFileSync(RECORD, 'utf8')).snippets : []) {
-  recorded.set(`${entry.page} ${entry.language}/${entry.region}`, entry);
+  recorded.set(`${entry.page} ${entry.kind ?? 'snippet'} ${entry.language}/${entry.region}`, entry);
 }
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 const seen = new Set();
 let snippets = 0;
 
+function checkRecorded(page, kind, name, text) {
+  const key = `${page} ${kind} ${name}`;
+  const entry = recorded.get(key);
+  snippets++;
+  if (!entry) {
+    errors.push(`${page}: the ${kind} marker ${name} isn't in ${RECORD}; run the snippet script`);
+    return;
+  }
+  seen.add(key);
+  if (sha256(text) !== entry.sha256) {
+    const source = entry.contract ?? `${entry.repo} ${entry.commit.slice(0, 12)}`;
+    errors.push(`${page}: ${name} differs from ${source}; re-run the snippet script, don't edit it by hand`);
+  }
+}
+
 for (const file of docs) {
   const lines = readFileSync(file, 'utf8').split('\n');
   let sdkDepth = 0;
   for (let index = 0; index < lines.length; index++) {
+    const table = TABLE_START.exec(lines[index]);
+    if (table) {
+      const end = lines.indexOf(TABLE_END, index + 1);
+      if (end === -1) {
+        errors.push(`${file}:${index + 1}: the marker ${table[1]} has no ${TABLE_END} after it`);
+        continue;
+      }
+      checkRecorded(file, 'table', table[1], lines.slice(index + 1, end).join('\n'));
+      index = end;
+      continue;
+    }
     const fence = FENCE.exec(lines[index]);
     if (!fence) {
       const heading = /^(#{1,6}) /.exec(lines[index]);
@@ -104,21 +134,16 @@ for (const file of docs) {
     while (end < lines.length && !lines[end].startsWith(fence[1])) end++;
     const marker = MARKER.exec(lines[index - 1] ?? '');
     if (marker && marker[1].includes('/')) {
-      const key = `${file} ${marker[1]}`;
-      const entry = recorded.get(key);
-      snippets++;
-      if (!entry) {
-        errors.push(`${file}: the marker ${marker[1]} isn't in ${RECORD}; run the snippet script`);
-      } else {
-        seen.add(key);
-        if (sha256(lines.slice(index + 1, end).join('\n')) !== entry.sha256) {
-          errors.push(`${file}: ${marker[1]} differs from ${entry.repo} ${entry.commit.slice(0, 12)}; re-run the snippet script, don't edit the block`);
-        }
-      }
+      checkRecorded(file, 'snippet', marker[1], lines.slice(index + 1, end).join('\n'));
     } else if (sdkDepth && fence[2].trim() !== 'text') {
       errors.push(`${file}:${index + 1}: a code block in an SDK section has no snippet marker; copy it from an SDK example with the snippet script`);
     }
     index = end;
+  }
+}
+for (const entry of recorded.values()) {
+  if (entry.kind === 'file' && existsSync(entry.page)) {
+    checkRecorded(entry.page, 'file', `${entry.language}/${entry.region}`, readFileSync(entry.page, 'utf8'));
   }
 }
 // Language sections (style/README.md). site/src/remark/language-tabs.ts shows a run of sections whose headings end
@@ -164,7 +189,7 @@ for (const file of docs) {
 }
 
 for (const [key, entry] of recorded) {
-  if (!seen.has(key)) errors.push(`${entry.page}: the marker ${entry.language}/${entry.region} is gone; re-run the snippet script`);
+  if (!seen.has(key)) errors.push(`${entry.page}: the ${entry.kind ?? 'snippet'} marker ${entry.language}/${entry.region} is gone; re-run the snippet script`);
 }
 
 if (errors.length) {
@@ -172,4 +197,4 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`Links and anchors resolve. ${bodies} request bodies match the schema. ${snippets} SDK snippets match ${RECORD}.`);
+console.log(`Links and anchors resolve. ${bodies} request bodies match the schema. ${snippets} SDK snippets, tables and files match ${RECORD}.`);
