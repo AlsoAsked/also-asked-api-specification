@@ -26,6 +26,8 @@ so all IPv6 addresses in one /64 network share one count.
   another error also counts, for example `401 Unauthorized` for a missing API key or `403 Forbidden` for an API key
   that isn't valid. The `429 Too Many Requests` response of the `[rate_limit]` test term of the sandbox API also
   counts, because the sandbox API sends it after the rate limit has counted the request.
+- Each request to check a search counts, for example a `GET /v1.1/search/{searchId}` request that you send until the
+  search is complete. To check fewer times, wait for [webhook events](./webhooks.md) instead.
 - AlsoAsked counts by the value of the `X-Api-Key` header, even if the value isn't a valid API key. A request without
   the `X-Api-Key` header, or with an empty `X-Api-Key` header, counts only for its IP address.
 

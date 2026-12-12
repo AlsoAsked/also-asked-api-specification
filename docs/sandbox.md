@@ -194,8 +194,12 @@ The sandbox API doesn't have these behaviors of the live API:
 - **The plan error:** the sandbox API doesn't need a Pro plan, so it never returns `insufficient_plan`.
 - **The real rate limit:** use the `[rate_limit]` test term to test how your code handles a `429 Too Many Requests`
   response.
+- **Waiting for a repeated request:** on the live API, a repeated synchronous `POST /v1.1/search` request with the same
+  `Idempotency-Key` header waits for the search for up to 90 seconds, as the first request does. On the sandbox API, it
+  waits for at most 10 seconds, then returns the search with its current status. See
+  [Retry a search safely](./retry-a-search-safely.md).
 - **Long searches:** a search on the sandbox API finishes within seconds, or 2 minutes with the `[timeout]` test term.
-  On the live API, a search can take about 15 minutes in the worst case. See
+  On the live API, a search can take 16 to 17 minutes in the worst case. See
   [How long a search can take](./how-a-search-runs.md#how-long-a-search-can-take).
 
 ## Webhook events from the sandbox API

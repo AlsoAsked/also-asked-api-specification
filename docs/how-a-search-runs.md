@@ -53,9 +53,10 @@ times your code tries a term again.
 A search typically completes in 15 to 30 seconds. To see the latest search times, go to the
 [AlsoAsked status page](https://alsoaskedstatus.com/).
 
-In the worst case, a term takes 15 minutes. Each term has a deadline of 15 minutes from when you perform the search,
-in a search of any size. The deadline includes the time that the term waits for its turn. A term that isn't complete by
-its deadline fails with the status `error`, and AlsoAsked refunds its credits. If many terms of a large search fail
+Each term has a deadline of 15 minutes from when you perform the search, in a search of any size. The deadline includes
+the time that the term waits for its turn. A term that isn't complete by its deadline fails with the status `error`
+about 1 to 2 minutes later, so in the worst case a term fails 16 to 17 minutes after you perform the search. AlsoAsked
+refunds the credits of a term that fails. If many terms of a large search fail
 with the status `error`, perform smaller searches.
 
 ## Related

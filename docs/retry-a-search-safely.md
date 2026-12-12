@@ -40,8 +40,9 @@ To perform a search that you can send again safely, do the following steps:
      }'
    ```
 
-3. If you get no response, a `500 Internal Server Error` response, or a `409 Conflict` response, send the same request
-   again with the same idempotency key. Send the same request body. You can change the `async` field.
+3. If you get no response, or a `409 Conflict`, `500 Internal Server Error`, `502 Bad Gateway`,
+   `503 Service Unavailable`, or `504 Gateway Timeout` response, send the same request again with the same idempotency
+   key. Send the same request body. You can change the `async` field.
 4. For the next search, make a new idempotency key. Don't use an idempotency key for more than one search.
 
 ## Result
@@ -86,6 +87,9 @@ An idempotency key belongs to the account of the API key, and to the API that yo
 AlsoAsked keeps an idempotency key for 24 hours after the first request that used the idempotency key. After 24 hours,
 a request with the same idempotency key creates a new search and charges credits for the new search.
 
+If the first request stopped before AlsoAsked created the search, a later request with the same idempotency key
+performs the search, and the 24 hours start again from that later request.
+
 ## What counts as the same request
 
 A repeated request must ask for the same search as the first request. AlsoAsked compares these parts of the request:
@@ -127,7 +131,7 @@ always returns that search, until AlsoAsked deletes the idempotency key after 24
 
 | Problem | Cause | What to do |
 | --- | --- | --- |
-| Status code `409 Conflict`, error type `idempotency_key_in_progress` | An earlier request with the same idempotency key is still creating the search. This usually takes less than a second. If the earlier request stopped before it created the search, the idempotency key stays in use for up to 6 minutes. | Wait until the time in the `Retry-After` header, then send the same request with the same idempotency key again. |
+| Status code `409 Conflict`, error type `idempotency_key_in_progress` | An earlier request with the same idempotency key is still creating the search. This usually takes less than a second. If the earlier request stopped before it created the search, the idempotency key stays in use for up to 6 minutes. | Wait until the time in the `Retry-After` header, then send the same request with the same idempotency key again. The `Retry-After` header is always 1 second after the response, however long the idempotency key stays in use, so you can get `409 Conflict` again. Repeat until you get another response. |
 | Status code `422 Unprocessable Content`, error type `idempotency_key_mismatch` | An earlier request in the last 24 hours used the same idempotency key for a different search. See [What counts as the same request](#what-counts-as-the-same-request). | Use a new idempotency key for each search. |
 | Status code `422 Unprocessable Content`, error type `validation`, `field` is `Idempotency-Key` | The value of the `Idempotency-Key` header isn't valid, or the request has more than one `Idempotency-Key` header. See [Idempotency key format](#idempotency-key-format). | Send one `Idempotency-Key` header with 1 to 255 allowed characters. |
 | A repeated request returns a search with the status `error` | Every term of the search that the first request created failed. AlsoAsked refunded the credits of every term. | To perform the search again, send the request with a new idempotency key. |

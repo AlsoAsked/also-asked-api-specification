@@ -652,7 +652,7 @@ components:
         mapping:
           invalid_api_key: '#/components/schemas/InvalidApiKeyError'
     SearchRequest:
-      title: Search
+      title: Search summary
       type: object
       description: |
         A search in your search history, without its results. The `GET /v1.1/search` endpoint returns a list of searches. To

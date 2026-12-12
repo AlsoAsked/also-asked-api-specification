@@ -97,6 +97,10 @@ To get the results later, send a request to the `GET /v1.1/search/{searchId}` en
 response. Check the `status` field until the search is complete, for example every 60 seconds. You can also wait for
 webhook events instead.
 
+The AlsoAsked SDKs wait 5, 10, 20, and 40 seconds between the first checks, then check every 60 seconds, so they find a
+typical search sooner. If you check yourself, every 60 seconds is a safe default. Every check counts toward your
+[rate limit](./rate-limits.md).
+
 ## Stored results, statuses, and deadlines
 
 Both modes follow the same rules for how a search runs:
@@ -106,7 +110,7 @@ Both modes follow the same rules for how a search runs:
 - The status of a search comes from the statuses of its terms, and a search is complete only when every term is
   complete.
 - A search typically completes in 15 to 30 seconds. In the worst case, every term is complete, or fails with the status
-  `error`, within about 15 minutes of when you perform the search.
+  `error`, within about 16 to 17 minutes of when you perform the search.
 
 For details, see [How a search runs](./how-a-search-runs.md).
 

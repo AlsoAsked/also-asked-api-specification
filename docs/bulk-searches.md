@@ -71,7 +71,7 @@ that runs without a person watching it.
    [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response).
 6. **Wait for each search to complete.** A search is complete when its `status` field is `success`, `no_results`, or
    `error`. A search typically completes in seconds. In the worst case, a term that isn't complete 15 minutes after you
-   perform the search fails with the status `error`. If many terms fail with the status `error`, perform smaller
+   perform the search fails with the status `error` 16 to 17 minutes after you perform the search. If many terms fail with the status `error`, perform smaller
    searches. See [How long a search can take](./how-a-search-runs.md#how-long-a-search-can-take).
 
    Use one of these ways to know when a search is complete:
@@ -79,7 +79,9 @@ that runs without a person watching it.
      webhook event. The `queries` field of the body has the status of each term, and the results of the terms that
      succeeded. Then you don't need to send requests to check the search.
    - **Repeated requests:** send a request to the `GET /v1.1/search/{searchId}` endpoint for each search that isn't
-     complete, for example every 60 seconds. Stop when the search is complete.
+     complete, for example every 60 seconds. Stop when the search is complete. The AlsoAsked SDKs wait 5, 10, 20,
+     and 40 seconds between the first checks, then check every 60 seconds. If you check yourself, every 60 seconds is
+     a safe default. Every check counts toward your [rate limit](./rate-limits.md).
 7. **Read the result of each term.** When the search is complete, the `queries` field has one query for each unique
    term. Read the `status` field of each query:
    - `success`: the `results` field has the results.
