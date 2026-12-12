@@ -15,6 +15,7 @@ Each page is Markdown. Each section of a page is written to be correct on its ow
 ## SDKs
 
 - [Python SDK](docs/sdk-python.md): Install the AlsoAsked Python SDK, create a client, and find its methods, options, errors, webhook settings, and network behavior.
+- [TypeScript SDK](docs/sdk-typescript.md): Install the AlsoAsked TypeScript SDK, create a client, and find its methods, options, errors, webhook settings, and network behavior.
 
 ## Searches
 
