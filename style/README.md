@@ -43,7 +43,7 @@ The team chose this basis after a pilot that compared it with a Simplified Techn
 - Use the approved term from `style/termbase.yaml` for each concept, every time. Don't use a synonym to avoid repetition. The glossary (`docs/glossary.md`) lists every term.
 - Use each word in one meaning. `Request` always means an HTTP request, so don't use it as a verb.
 - Prefer the common word: `use`, not `utilize`; `start`, not `commence`; `get`, not `obtain`.
-- Write an abbreviation in full the first time on each page: `Coordinated Universal Time (UTC)`. You don't need to do this for `API`, `HTTP`, `JSON`, and `URL`.
+- Write an abbreviation in full the first time on each page: `Coordinated Universal Time (UTC)`. You don't need to do this for `API`, `HTTP`, `JSON`, `SDK`, and `URL`.
 
 ## Code and API names
 
@@ -74,6 +74,30 @@ An LLM often gets one section without the page around it. Each section must be c
 - **Use headings that say what the section contains.** Write `Rate limit headers`, not `More information`.
 - **Don't add facts that the code doesn't support.** Before you write a page, list its facts from the code.
 
+## Language sections
+
+The AlsoAsked SDKs for Python, TypeScript, and PHP are the first way the docs show to use the API. HTTP comes after
+them, for every other language.
+
+- **Give each language its own section.** A section that shows how to do something in code has one heading for each
+  SDK and one for HTTP, at the same level, in this order: Python, TypeScript, PHP, HTTP. Each heading names the task
+  and the tool, so a section that an LLM gets alone still says both: `Perform a search with the Python SDK`,
+  `Perform a search with the TypeScript SDK`, `Perform a search with the PHP SDK`, `Perform a search with HTTP`.
+- **End the headings exactly so.** The site shows a run of these sections as tabs, and finds them by the end of the
+  heading: `Python SDK`, `TypeScript SDK`, `PHP SDK`, or `with HTTP`. `npm run check:docs` fails on a misspelled
+  ending, on the wrong order, and on a run of sections that name different tasks.
+- **Write the facts about the API once.** Fields, limits, and costs go outside the language sections. A language
+  section has a one-line lead-in that names the package, one code block, and a link to the SDK's page.
+- **Copy SDK code from the SDK examples.** Every code block in an SDK section is a copy of an example that the SDK's
+  CI runs. Put `<!-- snippet: python/<region> -->` on the line before an empty code block, then run the snippet
+  script from the conformance repo, which fills the block and records the copy in `tools/sdk-snippets.json` (the
+  conformance repo's `CONTRACT.md`, "Docs pages"). `npm run check:docs` fails on a copy that was edited by hand and
+  on an SDK code block without a marker. A `text` block, such as program output, needs no marker.
+- **Keep the steps of a task page language-neutral.** The numbered steps say what to do. After them, one `###`
+  section for each language holds the code (`style/templates/task.md`).
+- **Don't add code to concept pages.** A concept page that names an SDK feature has a table with the name in each
+  SDK.
+
 ## Page types
 
 Each page has one type. Use the template for the type.
@@ -94,7 +118,7 @@ The docs don't depend on one platform.
 - Use CommonMark with GitHub tables and fenced code blocks. Give each code block a language: `json`, `bash`, `php`.
 - Start each page with front matter: `title`, `description` (one sentence), and `type` (`quickstart`, `task`, `reference`, or `concept`).
 - Use GitHub alerts for notes and warnings: `> [!NOTE]`, `> [!WARNING]`. Use them only for information that the reader must not miss.
-- Don't use tabs. Write the live API example and the sandbox API example as two sections.
+- Don't write tabs. Write the live API example and the sandbox API example as two sections. The site shows a run of language sections as tabs ("Language sections"), and the Markdown keeps them as sections.
 - Use relative links to Markdown files: `./rate-limits.md#rate-limit-headers`.
 - Link to a page of the AlsoAsked website with a real link, not a URL in code font: `[**API keys** page](https://alsoasked.com/developer/keys)`. Use code font for a URL that the reader sends a request to, such as a base URL.
 - Use sentence case for headings: `Verify a webhook signature`.

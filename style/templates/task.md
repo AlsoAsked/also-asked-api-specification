@@ -21,6 +21,18 @@ type: task
 
 3. <One instruction.>
 
+<Optional, for a task done in code: one section for each language, in this order. Each has a one-line lead-in that
+names the package, one code block copied by the snippet script, and a link to the SDK's page. See "Language
+sections" in style/README.md.>
+
+### <Verb> <object> with the Python SDK
+
+### <Verb> <object> with the TypeScript SDK
+
+### <Verb> <object> with the PHP SDK
+
+### <Verb> <object> with HTTP
+
 ## Result
 
 <What the reader sees when the task is successful. Give the response or the value.>

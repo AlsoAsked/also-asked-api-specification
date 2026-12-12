@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // Checks the guide pages against the bundled specification:
 // - every relative link and #anchor in docs/*.md and in the OpenAPI text resolves;
-// - every JSON body sent to POST /search in a curl example is valid against the request schema.
+// - every JSON body sent to POST /search in a curl example is valid against the request schema;
+// - every SDK code block is the copy of an SDK example that tools/sdk-snippets.json records (see "SDK snippets").
 // Run after npm run bundle.
 
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import GithubSlugger from 'github-slugger';
 import { parse } from 'yaml';
 import Ajv2020 from 'ajv/dist/2020.js';
 
@@ -13,12 +16,13 @@ const errors = [];
 const docs = readdirSync('docs').filter((file) => file.endsWith('.md')).map((file) => join('docs', file));
 const withoutCode = (text) => text.replace(/```[\s\S]*?```/g, '');
 
-// GitHub-style heading anchors.
-const slug = (heading) => heading.trim().toLowerCase().replace(/`/g, '').replace(/[^\w\- ]/g, '').replace(/ /g, '-');
-const anchors = new Map(docs.map((file) => [
-  resolve(file),
-  new Set([...withoutCode(readFileSync(file, 'utf8')).matchAll(/^#{1,6} (.+)$/gm)].map((match) => slug(match[1]))),
-]));
+// Heading anchors, as Docusaurus makes them: github-slugger, with a repeated heading numbered in page order
+// ("handle-errors", "handle-errors-1").
+function headingAnchors(text) {
+  const slugger = new GithubSlugger();
+  return new Set([...withoutCode(text).matchAll(/^#{1,6} (.+)$/gm)].map((match) => slugger.slug(match[1].trim().replace(/`/g, ''))));
+}
+const anchors = new Map(docs.map((file) => [resolve(file), headingAnchors(readFileSync(file, 'utf8'))]));
 
 function checkLink(source, base, link) {
   if (/^(https?:|mailto:)/.test(link)) return;
@@ -66,9 +70,106 @@ for (const file of docs) {
   }
 }
 
+// SDK snippets. `snippets.py docs` in the conformance repo copies each SDK's example regions into the blocks that
+// follow `<!-- snippet: <language>/<region> -->` markers, and records each copy in tools/sdk-snippets.json. This is
+// its `verify-record` check, so the spec repo needs neither Python nor the SDK repos: a copied block edited by hand,
+// a marker the script didn't fill, or a recorded marker that is gone, fails. So does a code block in an SDK section
+// (a section whose heading ends "Python SDK", "TypeScript SDK" or "PHP SDK") without a marker: the SDK code in the
+// docs is code that an SDK's CI runs. A `text` block (program output) needs no marker.
+const RECORD = 'tools/sdk-snippets.json';
+const MARKER = /^<!-- snippet: ([a-z0-9_/-]+) -->$/;
+const FENCE = /^(```+|~~~+)(.*)$/;
+const SDK_HEADING = /^(#{1,6}) .*(?:Python|TypeScript|PHP) SDK$/;
+const recorded = new Map();
+for (const entry of existsSync(RECORD) ? JSON.parse(readFileSync(RECORD, 'utf8')).snippets : []) {
+  recorded.set(`${entry.page} ${entry.language}/${entry.region}`, entry);
+}
+const sha256 = (text) => createHash('sha256').update(text).digest('hex');
+const seen = new Set();
+let snippets = 0;
+
+for (const file of docs) {
+  const lines = readFileSync(file, 'utf8').split('\n');
+  let sdkDepth = 0;
+  for (let index = 0; index < lines.length; index++) {
+    const fence = FENCE.exec(lines[index]);
+    if (!fence) {
+      const heading = /^(#{1,6}) /.exec(lines[index]);
+      if (heading && sdkDepth && heading[1].length <= sdkDepth) sdkDepth = 0;
+      const sdk = SDK_HEADING.exec(lines[index]);
+      if (sdk) sdkDepth = sdk[1].length;
+      continue;
+    }
+    let end = index + 1;
+    while (end < lines.length && !lines[end].startsWith(fence[1])) end++;
+    const marker = MARKER.exec(lines[index - 1] ?? '');
+    if (marker && marker[1].includes('/')) {
+      const key = `${file} ${marker[1]}`;
+      const entry = recorded.get(key);
+      snippets++;
+      if (!entry) {
+        errors.push(`${file}: the marker ${marker[1]} isn't in ${RECORD}; run the snippet script`);
+      } else {
+        seen.add(key);
+        if (sha256(lines.slice(index + 1, end).join('\n')) !== entry.sha256) {
+          errors.push(`${file}: ${marker[1]} differs from ${entry.repo} ${entry.commit.slice(0, 12)}; re-run the snippet script, don't edit the block`);
+        }
+      }
+    } else if (sdkDepth && fence[2].trim() !== 'text') {
+      errors.push(`${file}:${index + 1}: a code block in an SDK section has no snippet marker; copy it from an SDK example with the snippet script`);
+    }
+    index = end;
+  }
+}
+// Language sections (style/README.md). site/src/remark/language-tabs.ts shows a run of sections whose headings end
+// "<task> with the Python SDK", "... TypeScript SDK", "... PHP SDK" and "<task> with HTTP" as tabs, so a heading that
+// nearly matches would silently stay out of its group. Check the spelling of the endings, and that a run of them
+// is one task, in the fixed order.
+const LANGUAGE_ORDER = ['Python SDK', 'TypeScript SDK', 'PHP SDK', 'HTTP'];
+const languageHeading = (text) => /^(.*?) ?(?:with the |with |)(Python SDK|TypeScript SDK|PHP SDK)$|^(.*) with (HTTP)$/.exec(text);
+for (const file of docs) {
+  let run = [];
+  const close = () => {
+    if (run.length > 1) {
+      const tasks = new Set(run.map((heading) => heading.task));
+      const order = run.map((heading) => LANGUAGE_ORDER.indexOf(heading.language));
+      if (tasks.size > 1) errors.push(`${file}:${run[0].line}: the language sections in a row name different tasks (${[...tasks].join(' / ')}); give them one task`);
+      if (order.some((position, index) => index > 0 && position <= order[index - 1])) {
+        errors.push(`${file}:${run[0].line}: put the language sections in the order ${LANGUAGE_ORDER.join(', ')}`);
+      }
+    }
+    run = [];
+  };
+  withoutCode(readFileSync(file, 'utf8')).split('\n').forEach((line, index) => {
+    const heading = /^(#{1,6}) (.+)$/.exec(line);
+    if (!heading) return;
+    const [, hashes, text] = heading;
+    if (/\b(?:sdk|python sdk|typescript sdk|php sdk)$/i.test(text) && !/(?:Python|TypeScript|PHP) SDK$/.test(text) && !/^SDKs?$/.test(text) && !/\bSDKs$/.test(text)) {
+      errors.push(`${file}:${index + 1}: a language heading ends with "Python SDK", "TypeScript SDK" or "PHP SDK", spelled so: ${text}`);
+    }
+    if (/\bwith https?$/i.test(text) && !/ with HTTP$/.test(text)) {
+      errors.push(`${file}:${index + 1}: an HTTP language heading ends with "with HTTP", spelled so: ${text}`);
+    }
+    const match = languageHeading(text);
+    if (!match) {
+      // A subheading inside a language section doesn't end the run.
+      if (!run.length || hashes.length <= run[0].depth) close();
+      return;
+    }
+    const entry = { line: index + 1, depth: hashes.length, task: (match[1] ?? match[3]).trim(), language: match[2] ?? match[4] };
+    if (run.length && (run[0].depth !== entry.depth || run.some((other) => other.language === entry.language))) close();
+    run.push(entry);
+  });
+  close();
+}
+
+for (const [key, entry] of recorded) {
+  if (!seen.has(key)) errors.push(`${entry.page}: the marker ${entry.language}/${entry.region} is gone; re-run the snippet script`);
+}
+
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
 
-console.log(`Links and anchors resolve. ${bodies} request bodies match the schema.`);
+console.log(`Links and anchors resolve. ${bodies} request bodies match the schema. ${snippets} SDK snippets match ${RECORD}.`);

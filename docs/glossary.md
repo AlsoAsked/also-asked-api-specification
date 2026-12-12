@@ -46,6 +46,7 @@ This page lists the terms that the AlsoAsked API documentation uses, with the me
 | return | To give a response to a request. The AlsoAsked API returns a response. | The API returns the status code `404` if the search doesn't exist. |
 | sandbox API | The AlsoAsked API for testing. It returns test results and uses separate sandbox credits, not the credits of your plan. Its host is `sandbox.alsoaskedapi.com`. | Use the sandbox API while you develop your integration. |
 | sandbox credits | The credits that the sandbox API uses. Each account has 1,000 sandbox credits, which reset 24 hours after the last reset. | A sandbox search costs sandbox credits, not the credits of your plan. |
+| SDK | An official AlsoAsked library that calls the AlsoAsked API for you in one programming language. There's an SDK for Python, for TypeScript, and for PHP. | Install the Python SDK with pip. |
 | search | A set of 1 or more terms that you send to the AlsoAsked API in one request. Each search has an ID, a status, and a depth. | The search has 3 terms and a depth of 2. |
 | search history | The searches that you can list, get, and delete with the AlsoAsked API. On the live API, the history limit of your plan sets how old a search in it can be. | A deleted search stays in your search history. |
 | search object | The JSON object that describes one search in a response body or in the body of a webhook event, with fields such as `id`, `status`, and `queries`. | The response body of the `GET /v1.1/search/{searchId}` endpoint is the search object. |

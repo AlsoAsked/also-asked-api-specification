@@ -25,6 +25,8 @@ swap:
   'flags?': 'field (for example, "the `async` field")'
   'payloads?': 'body'
   '(?:HTTP|response) codes?': 'status code'
+  'client librar(?:y|ies)': 'SDK'
+  '(?:API )?wrappers?': 'SDK'
   '(?:access|API|auth|bearer) tokens?': 'API key'
   'production (?:API|environment)': 'live API'
   '(?:test|staging) (?:API|environment)': 'sandbox API'

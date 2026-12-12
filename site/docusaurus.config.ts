@@ -5,6 +5,7 @@ import type * as OpenApiPlugin from 'docusaurus-plugin-openapi-docs';
 import { themes as prismThemes } from 'prism-react-renderer';
 import remarkApiReferenceLinks from './src/remark/api-reference-links';
 import remarkGithubAlerts from './src/remark/github-alerts';
+import remarkLanguageTabs from './src/remark/language-tabs';
 
 const SITE_URL = 'https://developers.alsoasked.com';
 
@@ -54,6 +55,7 @@ const config: Config = {
           beforeDefaultRemarkPlugins: [
             [remarkApiReferenceLinks, { operationRoutesFile: OPERATION_ROUTES_FILE }],
             remarkGithubAlerts,
+            remarkLanguageTabs,
           ],
           // From the Git history, so CI needs a full clone (fetch-depth: 0). The sitemap uses the
           // same dates for lastmod.
@@ -118,6 +120,8 @@ const config: Config = {
       },
     ],
   ],
+  // Opens the language tab that holds a linked heading (src/remark/language-tabs.ts).
+  clientModules: ['./src/client/tab-anchor.ts'],
   themeConfig: {
     image: 'img/social-card.png',
     navbar: {
@@ -176,7 +180,7 @@ const config: Config = {
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.dracula,
-      additionalLanguages: ['bash', 'json', 'http', 'php', 'python'],
+      additionalLanguages: ['bash', 'ini', 'json', 'http', 'php', 'python'],
     },
     languageTabs: [
       { highlight: 'bash', language: 'curl', logoClass: 'curl' },

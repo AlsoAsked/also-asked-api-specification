@@ -10,3 +10,6 @@ web_credits
 api_credits
 LLMs?
 [Tt]ermbase
+Fastify
+Hono
+Packagist

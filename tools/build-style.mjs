@@ -59,6 +59,21 @@ const ruleLines = [
 ];
 write(RULE, ruleLines.join('\n'));
 
+// The SDK variant, for docs/sdk-*.md (.vale.ini): the same rule without the swaps for words that name language
+// constructs on those pages. The SDK repos use the same variant, made by the conformance repo's tools/spec.py.
+const SDK_RULE = 'vale/AlsoAskedSDK/Terms.yml';
+const SDK_DROPPED = ['propert(?:y|ies)', 'attributes?', 'keywords?', 'flags?'];
+for (const phrase of SDK_DROPPED) {
+  if (!swap[phrase]) fail(`the SDK term rule drops "${phrase}", which is no longer an error-level reject; update SDK_DROPPED.`);
+}
+write(
+  SDK_RULE,
+  [
+    `# ${HEADER} The rule in ${RULE} without the swaps for ${SDK_DROPPED.join(', ')}.`,
+    ...ruleLines.slice(1).filter((line) => !SDK_DROPPED.some((phrase) => line.startsWith(`  '${phrase}':`))),
+  ].join('\n'),
+);
+
 // Glossary, sorted by term.
 const sorted = [...terms].sort((a, b) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' }));
 const glossary = [

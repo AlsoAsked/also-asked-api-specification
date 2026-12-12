@@ -384,6 +384,23 @@ terms:
     example: The status code `429` tells you that you sent too many requests.
     status: approved
 
+  - term: SDK
+    pos: noun
+    definition: >-
+      An official AlsoAsked library that calls the AlsoAsked API for you in one programming language. There's an SDK
+      for Python, for TypeScript, and for PHP.
+    matches:
+      - "package: alsoasked (PyPI), alsoasked (npm), alsoasked/also-asked-php (Packagist)"
+    reject:
+      - phrase: 'client librar(?:y|ies)'
+        level: error
+        use: SDK
+      - phrase: '(?:API )?wrappers?'
+        level: error
+        use: SDK
+    example: Install the Python SDK with pip.
+    status: draft
+
   # --- Account, keys and environments -----------------------------------------
 
   - term: API key

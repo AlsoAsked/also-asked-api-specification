@@ -5,6 +5,7 @@
     "@redocly/cli": "1.34.24",
     "@stoplight/spectral-cli": "^6.17.1",
     "ajv": "^8.20.0",
+    "github-slugger": "1.5.0",
     "husky": "^9.1.7",
     "yaml": "2.9.1"
   },
@@ -16,7 +17,7 @@
     "lint:prose": "./tools/lint-prose.sh",
     "bundle": "./tools/bundle.sh",
     "style": "node tools/build-style.mjs && node tools/build-llms.mjs",
-    "style:check": "npm run style && git diff --exit-code -- vale/AlsoAsked/Terms.yml docs/glossary.md llms.txt",
+    "style:check": "npm run style && git diff --exit-code -- vale/AlsoAsked/Terms.yml vale/AlsoAskedSDK/Terms.yml docs/glossary.md llms.txt",
     "check:release": "./tools/check-release.sh",
     "check:docs": "node tools/check-docs.mjs"
   }
