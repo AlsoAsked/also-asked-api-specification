@@ -1,6 +1,6 @@
 [
   { "section": "Start here", "pages": ["overview", "quickstart", "sdks", "authentication", "sandbox"] },
-  { "section": "SDKs", "pages": ["sdk-python", "sdk-typescript"] },
+  { "section": "SDKs", "pages": ["sdk-python", "sdk-typescript", "sdk-php"] },
   {
     "section": "Searches",
     "pages": ["searches", "how-a-search-runs", "perform-a-search", "retry-a-search-safely", "search-results", "search-history", "credits", "bulk-searches"]
