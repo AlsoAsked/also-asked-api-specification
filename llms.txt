@@ -12,6 +12,10 @@ Each page is Markdown. Each section of a page is written to be correct on its ow
 - [Authenticate requests](docs/authentication.md): Create an API key and send it in the X-Api-Key header, so that the AlsoAsked API accepts your requests.
 - [Sandbox API](docs/sandbox.md): Learn what the sandbox API is, how it differs from the live API, and how to use test terms to test your integration.
 
+## SDKs
+
+- [Python SDK](docs/sdk-python.md): Install the AlsoAsked Python SDK, create a client, and find its methods, options, errors, webhook settings, and network behavior.
+
 ## Searches
 
 - [Synchronous and asynchronous searches](docs/searches.md): Learn how synchronous and asynchronous searches work, and how to choose the right mode for your integration.

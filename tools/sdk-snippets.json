@@ -1,6 +1,151 @@
 {
   "snippets": [
     {
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "catch_errors",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.0",
+      "commit": "f216340c2928967b3bca1773f7f8ae66bd4d5db8",
+      "path": "examples/core/catch_errors.py",
+      "sha256": "58ece52fbc3eb163f7d946add7d6932f2681d259757224c6709cb62629df9733"
+    },
+    {
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "custom_http_client",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.0",
+      "commit": "f216340c2928967b3bca1773f7f8ae66bd4d5db8",
+      "path": "examples/core/custom_http_client.py",
+      "sha256": "3d37c3aca2b1790c5e1a7bb904cd40538f3dbb8f8fc9d18ed1f9367a6c7f7974"
+    },
+    {
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "queue_job",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.0",
+      "commit": "f216340c2928967b3bca1773f7f8ae66bd4d5db8",
+      "path": "examples/jobs/celery_job.py",
+      "sha256": "418a7fe95a1d769a790ba896b234dbef6add1ac39ceb76594add360f22bea217"
+    },
+    {
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "quickstart",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.0",
+      "commit": "f216340c2928967b3bca1773f7f8ae66bd4d5db8",
+      "path": "examples/core/quickstart.py",
+      "sha256": "db15a5e80cf7ef33862b9eaf8e68616f78f1fa9ad041e05e621fc43a4a2978de"
+    },
+    {
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "serverless",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.0",
+      "commit": "f216340c2928967b3bca1773f7f8ae66bd4d5db8",
+      "path": "examples/serverless/lambda_handler.py",
+      "sha256": "2af0a08e9c3c4a1155e3c8048986df71aa1f0909f04adcc77989d0350144c95b"
+    },
+    {
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "start_and_wait",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.0",
+      "commit": "f216340c2928967b3bca1773f7f8ae66bd4d5db8",
+      "path": "examples/core/start_and_wait.py",
+      "sha256": "f86693bc8d56120cadf65ac7a1f90fd78ad109a15cca340e9e8ce94b38f2d645"
+    },
+    {
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "testing",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.0",
+      "commit": "f216340c2928967b3bca1773f7f8ae66bd4d5db8",
+      "path": "examples/testing_example.py",
+      "sha256": "b86e542fcca3bb9b022e08a62d4c0cd322de07aeb95c00fe5d12f5c265d827e5"
+    },
+    {
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "timeouts_and_cancellation",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.0",
+      "commit": "f216340c2928967b3bca1773f7f8ae66bd4d5db8",
+      "path": "examples/core/timeouts_and_cancellation.py",
+      "sha256": "572a8edb64c18553ba71b12ecfc21f5648151770b262f442548374da610210b0"
+    },
+    {
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "verify_webhook",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.0",
+      "commit": "f216340c2928967b3bca1773f7f8ae66bd4d5db8",
+      "path": "examples/core/verify_webhook.py",
+      "sha256": "2c3194b56118bcbf43ad2dc9134abfeb60755eb66991f352e5f79479f4c70eff"
+    },
+    {
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "wait_timeout",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.0",
+      "commit": "f216340c2928967b3bca1773f7f8ae66bd4d5db8",
+      "path": "examples/core/wait_timeout.py",
+      "sha256": "16a4e9f7fa6ef15277f46b8a8a1a19b60fb01ad9ecc9d770eb8c0af8f000fbde"
+    },
+    {
+      "kind": "table",
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "blocking",
+      "contract": "contract-v1.1.21",
+      "commit": "42b250d8b4d1210b3a07521a8640e1a937a52c5d",
+      "sha256": "0c6433ed12fc88c3eb71def85e8827325654cb0c82456237c6a26249d0b4286a"
+    },
+    {
+      "kind": "table",
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "errors",
+      "contract": "contract-v1.1.21",
+      "commit": "42b250d8b4d1210b3a07521a8640e1a937a52c5d",
+      "sha256": "22029cae4aaadb9dc03a4369964fb0ff661530689bd644d1e0a4c322840774ae"
+    },
+    {
+      "kind": "table",
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "install",
+      "contract": "contract-v1.1.21",
+      "commit": "42b250d8b4d1210b3a07521a8640e1a937a52c5d",
+      "sha256": "ac79cff97f266e0d5fd26ebb083867cf23f94e803f49c3fe3f31d28945d09ce0"
+    },
+    {
+      "kind": "table",
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "methods",
+      "contract": "contract-v1.1.21",
+      "commit": "42b250d8b4d1210b3a07521a8640e1a937a52c5d",
+      "sha256": "86c860921e87dcbb229f7d0c81b72f8f26a56c10339ecd7cb55d626427253d69"
+    },
+    {
+      "kind": "table",
+      "language": "python",
+      "page": "docs/sdk-python.md",
+      "region": "options",
+      "contract": "contract-v1.1.21",
+      "commit": "42b250d8b4d1210b3a07521a8640e1a937a52c5d",
+      "sha256": "3ca5f33223e58b353d52ce331d6b68a1d9fdc85fbfac061c0d65c1bab31d1019"
+    },
+    {
       "kind": "table",
       "language": "all",
       "page": "docs/sdks.md",

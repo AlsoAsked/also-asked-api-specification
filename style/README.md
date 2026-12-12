@@ -109,6 +109,9 @@ Each page has one type. Use the template for the type.
 | Reference | The reader finds one fact: a field, a header, an error. | `style/templates/reference.md` |
 | Concept | The reader learns how something works and when to use it. | `style/templates/concept.md` |
 
+An SDK page (`docs/sdk-<language>.md`) is a reference page with a fixed list of sections, the same for each language.
+Use `style/templates/sdk.md`.
+
 OpenAPI `description` fields are reference text. Keep them short and factual.
 
 ## Markdown format
