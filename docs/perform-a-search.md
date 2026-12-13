@@ -336,6 +336,9 @@ response. See
 If the AlsoAsked API can't perform the search, the API returns an error response. The `status` field of the error body
 contains the error type.
 
+With an SDK, the SDK raises an error class for each error type in this table, and sends the request again itself
+for the rows that are safe to retry. See [Error classes in the SDKs](./errors.md#error-classes-in-the-sdks).
+
 | Problem | Cause | What to do |
 | --- | --- | --- |
 | Status code `400 Bad Request`, error type `invalid_body` | The request body isn't valid JSON. | Send a request body that's valid JSON. A body that's valid JSON but has the wrong fields or types gets the error type `validation` instead. |

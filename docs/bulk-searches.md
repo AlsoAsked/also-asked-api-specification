@@ -233,6 +233,9 @@ For details, see [Sandbox API](./sandbox.md).
 
 ## If there is a problem
 
+With an SDK, the SDK raises an error class for each error type in this table, and sends the request again itself
+for the rows that are safe to retry. See [Error classes in the SDKs](./errors.md#error-classes-in-the-sdks).
+
 | Problem | Cause | What to do |
 | --- | --- | --- |
 | Status code `402 Payment Required`, error type `insufficient_credits` | Your account doesn't have enough credits for the whole search. | Wait for your plan credits to renew, buy pay-as-you-go credits, or perform a smaller search. AlsoAsked searched for none of the terms. |

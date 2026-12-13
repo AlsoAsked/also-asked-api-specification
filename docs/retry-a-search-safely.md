@@ -312,6 +312,9 @@ always returns that search, until AlsoAsked deletes the idempotency key after 24
 
 ## If there is a problem
 
+With an SDK, the SDK raises an error class for each error type in this table, and sends the request again itself
+for the rows that are safe to retry. See [Error classes in the SDKs](./errors.md#error-classes-in-the-sdks).
+
 | Problem | Cause | What to do |
 | --- | --- | --- |
 | Status code `409 Conflict`, error type `idempotency_key_in_progress` | An earlier request with the same idempotency key is still creating the search. This usually takes less than a second. If the earlier request stopped before it created the search, the idempotency key stays in use for up to 6 minutes. | Wait until the time in the `Retry-After` header, then send the same request with the same idempotency key again. The `Retry-After` header is always 1 second after the response, however long the idempotency key stays in use, so you can get `409 Conflict` again. Repeat until you get another response. |

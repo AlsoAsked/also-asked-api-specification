@@ -578,6 +578,9 @@ If you perform the search again instead, the result depends on the first search:
 If the AlsoAsked API can't complete a request for your search history, the API returns an error response. The `status`
 field in the error response body has the error type.
 
+With an SDK, the SDK raises an error class for each error type in this table, and sends the request again itself
+for the rows that are safe to retry. See [Error classes in the SDKs](./errors.md#error-classes-in-the-sdks).
+
 | Problem | Cause | What to do |
 | --- | --- | --- |
 | Status code `422 Unprocessable Content`, error type `validation`, from `GET /v1.1/search` | The `page` query parameter is less than `1`, or the `count` query parameter isn't `1` to `100`. The `errors` field names the query parameter, for example `count`. | Set the `page` query parameter to `1` or more, and the `count` query parameter to `1` to `100`. |

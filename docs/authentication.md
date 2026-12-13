@@ -155,6 +155,9 @@ has 2 fields:
 | `status` | The error type, for example `missing_api_key`. Use the `status` field in your code. |
 | `message` | Text for people. The text can change, so don't use the `message` field in your code. |
 
+With an SDK, the SDK raises an error class for each error type in this table, and sends the request again itself
+for the rows that are safe to retry. See [Error classes in the SDKs](./errors.md#error-classes-in-the-sdks).
+
 The following table shows the authentication errors:
 
 | Problem | Cause | What to do |
