@@ -14,6 +14,11 @@ them, and how to add a webhook endpoint.
 To receive webhook events, you need a webhook endpoint: a URL on your server that you add on the AlsoAsked website. See
 [Add a webhook endpoint](#add-a-webhook-endpoint).
 
+Each AlsoAsked SDK has a function that verifies the signature of a webhook event, refuses an old webhook event, and
+returns the event as an object with its search. In the SDKs, the `event_type` field of the body is the `type` field of
+the event. For a handler in each SDK, see
+[Verify a signature with an SDK](./verify-webhook-signatures.md#verify-a-signature-with-an-sdk).
+
 ## Webhook event types
 
 AlsoAsked has 4 webhook event types:

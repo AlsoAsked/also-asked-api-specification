@@ -25,6 +25,19 @@ levels:
 The search object has no `terms` field. To find the terms of a search, read the `term` field of each query in the
 `queries` field.
 
+### Field names in the SDKs
+
+The SDKs return the same 4 levels as objects. Each SDK names the fields in the casing of its language. The Python SDK
+uses the names of the API, and the TypeScript SDK and the PHP SDK join the words with a capital letter. For example,
+the `answer_excerpt` field is `answer_excerpt` in Python and `answerExcerpt` in TypeScript and PHP. Every SDK puts the
+`latitude` and `longitude` fields of a search together in one `coordinates` field.
+
+Each SDK also has helpers for the tree of results. The depth-first helper of a search, a query, or a result visits each
+result before its child results, so one loop reads every result: `results_depth_first()` in Python, and
+`resultsDepthFirst()` in TypeScript and PHP. A query has a helper that says whether its status is `success`, and a
+search has helpers that say whether it's complete and whether it's deleted. For the names of the helpers in each SDK,
+see [Python SDK](./sdk-python.md), [TypeScript SDK](./sdk-typescript.md), or [PHP SDK](./sdk-php.md).
+
 ## Search fields
 
 The response body of the `POST /v1.1/search` endpoint and the `GET /v1.1/search/{searchId}` endpoint is a search object
@@ -159,6 +172,10 @@ The `position` field has the same value in the `tree` results format and the `fl
 
 The `results_format` query parameter sets how the `GET /v1.1/search/{searchId}` endpoint lists the results of each
 query. Only the `GET /v1.1/search/{searchId}` endpoint has the `results_format` query parameter.
+
+The SDKs always get the `tree` results format. To read the results of a query in depth-first order, as the `flat`
+results format lists them, use the depth-first helper of the SDK. See
+[Field names in the SDKs](#field-names-in-the-sdks).
 
 | Value | Description |
 | --- | --- |

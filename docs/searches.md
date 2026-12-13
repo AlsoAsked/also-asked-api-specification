@@ -50,6 +50,21 @@ curl --request POST 'https://alsoaskedapi.com/v1.1/search' \
   }'
 ```
 
+### The modes in the SDKs
+
+The SDKs have no option for the `async` field. Each SDK has a method that waits until the search is complete, and a
+method that returns as soon as AlsoAsked creates the search:
+
+| What the method does | Python SDK | TypeScript SDK | PHP SDK |
+| --- | --- | --- | --- |
+| Performs a search and returns it when it's complete. With 1 term, the SDK usually sends a synchronous search, and with more terms, an asynchronous search. If the search isn't complete, the SDK checks it until it is. | `perform_search()` | `performSearch()` | `performSearch()` |
+| Performs an asynchronous search and returns it immediately. | `start_search()` | `startSearch()` | `startSearch()` |
+| Checks a search until it's complete. | `wait_for_search()` | `waitForSearch()` | `waitForSearch()` |
+
+For when each SDK sends a synchronous or an asynchronous search, and how long it waits, see the "Wait for a search"
+section of [Python SDK](./sdk-python.md#wait-for-a-search), [TypeScript SDK](./sdk-typescript.md#wait-for-a-search),
+or [PHP SDK](./sdk-php.md#wait-for-a-search).
+
 ## What a synchronous search returns
 
 In a synchronous search, the API waits until the search is complete. A search is complete when its status is

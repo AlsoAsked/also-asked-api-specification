@@ -91,6 +91,15 @@
       "sha256": "7ac7d57a0fe175cdbd80236ac347959b5cbc37e2fe6b3097078a2aecd10af6ff"
     },
     {
+      "kind": "table",
+      "language": "all",
+      "page": "docs/errors.md",
+      "region": "errors",
+      "contract": "contract-v1.1.23",
+      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
+      "sha256": "fa0832bf9541da2d640ce235b3f60dc9c80e2f34a5c9fa2fab3db766570fc0f6"
+    },
+    {
       "language": "php",
       "page": "docs/perform-a-search.md",
       "region": "perform_search",
@@ -707,8 +716,8 @@
       "language": "all",
       "page": "docs/sdks.md",
       "region": "lookalikes",
-      "contract": "contract-v1.1.20",
-      "commit": "22ff107f3065e7ffd637f204e7fec9e783ce0c64",
+      "contract": "contract-v1.1.23",
+      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
       "sha256": "796c26c2ca6e24cbc4848600616406dbc19daa0f38340387081cdda310c44a68"
     },
     {
@@ -716,8 +725,8 @@
       "language": "all",
       "page": "docs/sdks.md",
       "region": "methods",
-      "contract": "contract-v1.1.20",
-      "commit": "22ff107f3065e7ffd637f204e7fec9e783ce0c64",
+      "contract": "contract-v1.1.23",
+      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
       "sha256": "a4c03f0b484a1cd5ac3964301d3152162505060f3b9926e478f58e722bf183cc"
     },
     {
@@ -725,8 +734,8 @@
       "language": "all",
       "page": "docs/sdks.md",
       "region": "packages",
-      "contract": "contract-v1.1.20",
-      "commit": "22ff107f3065e7ffd637f204e7fec9e783ce0c64",
+      "contract": "contract-v1.1.23",
+      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
       "sha256": "72cf8eb92c40327187193d707ff1c7367dd1c1c69554cb6a03645e2b84fcb624"
     },
     {
@@ -884,8 +893,8 @@
       "language": "all",
       "page": "tools/sdks.json",
       "region": "sdks",
-      "contract": "contract-v1.1.20",
-      "commit": "22ff107f3065e7ffd637f204e7fec9e783ce0c64",
+      "contract": "contract-v1.1.23",
+      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
       "sha256": "4fbb17b59fbf5cc808e5e0e89190cfcf86758c95d25e9839d77175d37178643d"
     }
   ]

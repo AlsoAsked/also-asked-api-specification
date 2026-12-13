@@ -139,6 +139,10 @@ for searches on the AlsoAsked API. Pay-as-you-go credits now also pay for search
 names stay the same for backward compatibility: the `web_credits` field has your plan credits, and the `api_credits`
 field has your pay-as-you-go credits.
 
+The SDKs use the newer names: the `web_credits` field is `plan_credits` in Python and `planCredits` in TypeScript and
+PHP, and the `api_credits` field is `pay_as_you_go_credits` in Python and `payAsYouGoCredits` in TypeScript and PHP. To
+get the account details with an SDK, see [Account details](./account.md#get-the-account-details).
+
 Responses from the AlsoAsked API also have the `X-AlsoAsked-Credits` header, not only the `GET /v1.1/account` response.
 On the live API, the `X-AlsoAsked-Credits` header contains the plan credits plus the pay-as-you-go credits that remain,
 after the request. The header is in successful responses and in most error responses, including `402 Payment Required`
@@ -151,6 +155,11 @@ with the error type `insufficient_credits`. The header isn't in these responses:
 - `404 Not Found` with the error type `unknown_endpoint` and `405 Method Not Allowed` with the error type
   `method_not_allowed`, for a path or method that the API doesn't have. See [Error types](./errors.md#error-types).
 - `413 Content Too Large`. See [Responses in other formats](./errors.md#responses-in-other-formats).
+
+In the SDKs, the response metadata of each call has the value of the `X-AlsoAsked-Credits` header in its `credits`
+field, or no value when the response doesn't have the header. The metadata is in the `meta` field of the object that
+the method returns. For example, after a search, read the
+`credits` field of the search's `meta` field.
 
 For details about the account fields, see [Account details](./account.md).
 

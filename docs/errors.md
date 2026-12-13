@@ -50,6 +50,40 @@ field in the error body.
 | `429 Too Many Requests` | `rate_limit_exceeded` | You sent more requests than the rate limit allows. | Wait until the time in the `Retry-After` header, then send the request again. See [Rate limits](./rate-limits.md). |
 | `500 Internal Server Error` | `internal_server` | An error happened in AlsoAsked. | Send the request again later. If the `POST /v1.1/search` endpoint returns this error, AlsoAsked refunded the credits of every term that isn't complete, so you don't pay twice. See [Internal server errors](#internal-server-errors). |
 
+## Error classes in the SDKs
+
+Each SDK raises an error class for each error type. Every error says whether you can send the request again, and an
+error from a response has the request ID of the failed request, which you can send to support. The following table
+lists the class for each error type:
+
+<!-- contract: all/errors -->
+
+| Error type | Python | TypeScript | PHP |
+|---|---|---|---|
+| `missing_api_key` | `AuthenticationError` | `AuthenticationError` | `AuthenticationException` |
+| `api_access_disabled` | `AuthenticationError` | `AuthenticationError` | `AuthenticationException` |
+| `invalid_api_key` | `AuthenticationError` | `AuthenticationError` | `AuthenticationException` |
+| `insufficient_plan` | `InsufficientPlanError` | `InsufficientPlanError` | `InsufficientPlanException` |
+| `insufficient_credits` | `InsufficientCreditsError` | `InsufficientCreditsError` | `InsufficientCreditsException` |
+| `invalid_body` | `BadRequestError` | `BadRequestError` | `BadRequestException` |
+| `not_found` | `NotFoundError` | `NotFoundError` | `NotFoundException` |
+| `unknown_endpoint` | `UnknownEndpointError` | `UnknownEndpointError` | `UnknownEndpointException` |
+| `method_not_allowed` | `MethodNotAllowedError` | `MethodNotAllowedError` | `MethodNotAllowedException` |
+| `validation` | `ValidationError` | `ValidationError` | `ValidationException` |
+| `idempotency_key_mismatch` | `IdempotencyKeyMismatchError` | `IdempotencyKeyMismatchError` | `IdempotencyKeyMismatchException` |
+| `rate_limit_exceeded` | `RateLimitError` | `RateLimitError` | `RateLimitException` |
+| `internal_server` | `ServerError` | `ServerError` | `ServerException` |
+| `idempotency_key_in_progress` | Retried; then `SearchOutcomeUnknownError` | Retried; then `SearchOutcomeUnknownError` | Retried; then `SearchOutcomeUnknownException` |
+
+<!-- contract:end -->
+
+The SDKs send a request again for you after no response, a `5xx` status code other than `525` and `526`, or a
+`429 Too Many Requests` response with a wait of up to 60 seconds, 2 times by default. They wait until the time in the
+`Retry-After` header when the response has one. They raise the error class only when the request still fails. For the
+other error classes of each SDK, such as the errors for a timeout or a search that's still running, see the Errors
+section of [Python SDK](./sdk-python.md#errors), [TypeScript SDK](./sdk-typescript.md#errors), or
+[PHP SDK](./sdk-php.md#errors).
+
 ## Internal server errors
 
 A `500 Internal Server Error` response is safe to send again when its body has the `status` field with the value
