@@ -8,6 +8,12 @@ type: reference
 
 This page lists the changes to the AlsoAsked API. The newest changes are first.
 
+## 2026-12-13
+
+<!-- PENDING: change the date above to the day these docs are published. -->
+
+- AlsoAsked now has official SDKs: `alsoasked` for Python on PyPI, `alsoasked` for TypeScript on npm, and `alsoasked/also-asked-php` for PHP on Packagist. Each SDK waits for a search, creates each search once with an idempotency key, retries what's safe to retry, and verifies webhook events. The guide pages and the API reference now show the code for each SDK first, then the HTTP request. The quickstart now uses an SDK, and the quickstart with `curl` is now [Quickstart with HTTP](./quickstart-http.md). See [Official SDKs](./sdks.md).
+
 ## 2026-12-06
 
 - The `region` field no longer accepts `cu` (Cuba) or `kp` (North Korea), on API `v1` and `v1.1`, the same as the AlsoAsked website. A search with either region now gets a `422 Unprocessable Content` response with the error type `validation`, and AlsoAsked doesn't charge credits. Before this change, AlsoAsked charged for and performed the search. A search in your search history that has either region still shows it. See [Location](./perform-a-search.md#location).
