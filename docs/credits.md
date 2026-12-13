@@ -158,8 +158,8 @@ with the error type `insufficient_credits`. The header isn't in these responses:
 
 In the SDKs, the response metadata of each call has the value of the `X-AlsoAsked-Credits` header in its `credits`
 field, or no value when the response doesn't have the header. The metadata is in the `meta` field of the object that
-the method returns. For example, after a search, read the
-`credits` field of the search's `meta` field.
+the method returns. A method that returns no object, such as the method that deletes a search, returns the metadata
+itself. For example, after a search, read the `credits` field of the search's `meta` field.
 
 For details about the account fields, see [Account details](./account.md).
 
