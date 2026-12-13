@@ -2,6 +2,36 @@
   "snippets": [
     {
       "language": "php",
+      "page": "docs/account.md",
+      "region": "get_account",
+      "repo": "AlsoAsked/also-asked-php",
+      "release": "v2.0.1",
+      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "path": "examples/core/get_account.php",
+      "sha256": "4ba5f8f47ebed17a3e0a6a9007f5a8bb9a3a1ade3743e68ee0879ef3444cb7d1"
+    },
+    {
+      "language": "python",
+      "page": "docs/account.md",
+      "region": "get_account",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.1",
+      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "path": "examples/core/get_account.py",
+      "sha256": "3cd382a558201c1060d49fa1a8ddfe08c2505304097e4a7a8465430843e28a5a"
+    },
+    {
+      "language": "typescript",
+      "page": "docs/account.md",
+      "region": "get_account",
+      "repo": "AlsoAsked/also-asked-typescript",
+      "release": "v1.0.1",
+      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "path": "examples/core/get-account.ts",
+      "sha256": "d81973ed8c3fcd16ce186c71d50d7ab9c45fd9d038655410bf9957bd7b3891e5"
+    },
+    {
+      "language": "php",
       "page": "docs/perform-a-search.md",
       "region": "perform_search",
       "repo": "AlsoAsked/also-asked-php",
@@ -491,6 +521,126 @@
       "contract": "contract-v1.1.20",
       "commit": "22ff107f3065e7ffd637f204e7fec9e783ce0c64",
       "sha256": "72cf8eb92c40327187193d707ff1c7367dd1c1c69554cb6a03645e2b84fcb624"
+    },
+    {
+      "language": "php",
+      "page": "docs/search-history.md",
+      "region": "delete_search",
+      "repo": "AlsoAsked/also-asked-php",
+      "release": "v2.0.1",
+      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "path": "examples/core/delete_search.php",
+      "sha256": "d32a8d34e96f284237215b27173c2b974185ea5fee9c65c864cd0d29551c885d"
+    },
+    {
+      "language": "php",
+      "page": "docs/search-history.md",
+      "region": "get_search",
+      "repo": "AlsoAsked/also-asked-php",
+      "release": "v2.0.1",
+      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "path": "examples/core/get_search.php",
+      "sha256": "4480007ad0071d6a077259b97aa780079f09966607add8383d902dc484022306"
+    },
+    {
+      "language": "php",
+      "page": "docs/search-history.md",
+      "region": "iterate_searches",
+      "repo": "AlsoAsked/also-asked-php",
+      "release": "v2.0.1",
+      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "path": "examples/core/iterate_searches.php",
+      "sha256": "1dd85a38016589d31ef22f92075519da0cbe2a31508235bba2306726cc62d104"
+    },
+    {
+      "language": "php",
+      "page": "docs/search-history.md",
+      "region": "list_searches",
+      "repo": "AlsoAsked/also-asked-php",
+      "release": "v2.0.1",
+      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "path": "examples/core/list_searches.php",
+      "sha256": "54de7a7c91067ad73a5fe8a175814f7149da0a835c17cf94d7aad4cc07eb6ed7"
+    },
+    {
+      "language": "python",
+      "page": "docs/search-history.md",
+      "region": "delete_search",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.1",
+      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "path": "examples/core/delete_search.py",
+      "sha256": "e5a1baa6219ef5950fb86c22a3a3a7c07f23c0f8842e2352596aed1898317d6b"
+    },
+    {
+      "language": "python",
+      "page": "docs/search-history.md",
+      "region": "get_search",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.1",
+      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "path": "examples/core/get_search.py",
+      "sha256": "baac25378aa395ea6dae4303e059b2967bc8b445e3fdb15b3579e161a04be173"
+    },
+    {
+      "language": "python",
+      "page": "docs/search-history.md",
+      "region": "iterate_searches",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.1",
+      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "path": "examples/core/iterate_searches.py",
+      "sha256": "85a05992c0a7d49b778151ae22f813ab78e71e21d64b1b65c82ef42a01239e1f"
+    },
+    {
+      "language": "python",
+      "page": "docs/search-history.md",
+      "region": "list_searches",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.1",
+      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "path": "examples/core/list_searches.py",
+      "sha256": "cd4651bfa5d40d8517b3605d886def3e8728412762d040096009ec7dbb280b6a"
+    },
+    {
+      "language": "typescript",
+      "page": "docs/search-history.md",
+      "region": "delete_search",
+      "repo": "AlsoAsked/also-asked-typescript",
+      "release": "v1.0.1",
+      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "path": "examples/core/delete-search.ts",
+      "sha256": "34984de6422cfb7e33870a64e92268815aecc96e45db30cbaf77277a30adfe58"
+    },
+    {
+      "language": "typescript",
+      "page": "docs/search-history.md",
+      "region": "get_search",
+      "repo": "AlsoAsked/also-asked-typescript",
+      "release": "v1.0.1",
+      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "path": "examples/core/get-search.ts",
+      "sha256": "c7c315ca873ac9817a30577a69c67698e78897bfd7dc23c97efe49ac4a7fc6ac"
+    },
+    {
+      "language": "typescript",
+      "page": "docs/search-history.md",
+      "region": "iterate_searches",
+      "repo": "AlsoAsked/also-asked-typescript",
+      "release": "v1.0.1",
+      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "path": "examples/core/iterate-searches.ts",
+      "sha256": "5f1d4fcfc998f553dc46b0d7e8365031b5d05f0deba407a003dc99f5575eddbe"
+    },
+    {
+      "language": "typescript",
+      "page": "docs/search-history.md",
+      "region": "list_searches",
+      "repo": "AlsoAsked/also-asked-typescript",
+      "release": "v1.0.1",
+      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "path": "examples/core/list-searches.ts",
+      "sha256": "f29e83bc89ae4b88668f53fa53219debb57414572e5ef34df57599de165a2939"
     },
     {
       "kind": "file",

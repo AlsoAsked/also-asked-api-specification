@@ -42,6 +42,18 @@ for searches on the AlsoAsked API. Pay-as-you-go credits now also pay for search
 names stay the same for backward compatibility: the `web_credits` field has your plan credits, and the `api_credits`
 field has your pay-as-you-go credits.
 
+The SDKs give the account fields the names of their language, and name the two credit fields after what they hold:
+
+| Field | Python SDK | TypeScript SDK and PHP SDK |
+| --- | --- | --- |
+| `plan_type` | `plan_type` | `planType` |
+| `web_credits` | `plan_credits` | `planCredits` |
+| `api_credits` | `pay_as_you_go_credits` | `payAsYouGoCredits` |
+| `credits_reset_at` | `credits_reset_at` | `creditsResetAt` |
+| `registered_at` | `registered_at` | `registeredAt` |
+
+The `id`, `name`, `email`, and `credits` fields have the same names in each SDK.
+
 ## Account fields on the sandbox API
 
 The sandbox API has its own credits, which are separate from the credits of your plan. On the sandbox API, the
@@ -69,9 +81,76 @@ Some error responses don't have the header, for example `401 Unauthorized`, `403
 `402 Payment Required` with the error type `insufficient_plan`. For the full list, see
 [Credits](./credits.md#check-your-credits).
 
-## Example
+## Get the account details
 
-The following request gets the account details from the live API:
+The following sections get the account details from the live API and print the plan and the credits.
+
+### Get the account details with the Python SDK
+
+The `alsoasked` package's `get_account` method returns the account. See [Python SDK](./sdk-python.md#methods).
+
+<!-- snippet: python/get_account -->
+```python
+"""Print the account's credits and plan."""
+
+import alsoasked
+
+with alsoasked.AlsoAskedClient.from_env() as client:
+    account = client.get_account()
+print(f"Plan: {account.plan_type}")
+print(
+    f"Credits: {account.credits} (plan {account.plan_credits}, pay as you go {account.pay_as_you_go_credits})"
+)
+if account.meta.rate_limit is not None:
+    print(
+        f"Rate limit: {account.meta.rate_limit.remaining} of {account.meta.rate_limit.limit} left"
+    )
+```
+
+### Get the account details with the TypeScript SDK
+
+The `alsoasked` package's `getAccount` method returns the account. See [TypeScript SDK](./sdk-typescript.md#methods).
+
+<!-- snippet: typescript/get_account -->
+```ts
+import { AlsoAskedClient } from 'alsoasked';
+
+const client = AlsoAskedClient.fromEnv();
+const account = await client.getAccount();
+
+console.log(`Plan: ${account.planType}`);
+console.log(
+  `Credits: ${account.credits} (plan ${account.planCredits}, pay as you go ${account.payAsYouGoCredits})`,
+);
+if (account.meta.rateLimit !== undefined) {
+  console.log(
+    `Rate limit: ${account.meta.rateLimit.remaining} of ${account.meta.rateLimit.limit} left`,
+  );
+}
+```
+
+### Get the account details with the PHP SDK
+
+The `alsoasked/also-asked-php` package's `getAccount` method returns the account. See
+[PHP SDK](./sdk-php.md#methods).
+
+<!-- snippet: php/get_account -->
+```php
+use AlsoAsked\Api\AlsoAskedClient;
+
+$client = AlsoAskedClient::fromEnv();
+$account = $client->getAccount();
+
+echo "Plan: {$account->planType->value}\n";
+echo "Credits: {$account->credits} (plan {$account->planCredits}, pay as you go {$account->payAsYouGoCredits})\n";
+if ($account->meta->rateLimit !== null) {
+    echo "Rate limit: {$account->meta->rateLimit->remaining} of {$account->meta->rateLimit->limit} left\n";
+}
+```
+
+### Get the account details with HTTP
+
+Send a request to the `GET /v1.1/account` endpoint. Replace `YOUR_LIVE_API_KEY` with your live API key:
 
 ```bash
 curl --request GET 'https://alsoaskedapi.com/v1.1/account' \

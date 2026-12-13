@@ -12,8 +12,9 @@ results again.
 
 ## Before you start
 
-- You need an API key in the `X-Api-Key` header of each request: a live API key for the live API, or a sandbox API key
-  for the sandbox API. For details, see [Authenticate requests](./authentication.md).
+- You need an API key: a live API key for the live API, or a sandbox API key for the sandbox API. The SDKs read it from
+  the `ALSOASKED_API_KEY` environment variable. With HTTP, put it in the `X-Api-Key` header of each request. For
+  details, see [Authenticate requests](./authentication.md).
 - To get the ID of a search, perform a search or list your searches. For details, see
   [Perform a search](./perform-a-search.md).
 
@@ -28,12 +29,86 @@ following steps:
    default value is `1`.
 3. Send the request.
 
-   The following request gets the first page of your searches from the live API, with 4 searches on the page:
+The following sections get the first page of your searches from the live API, with 4 searches on the page.
 
-   ```bash
-   curl --request GET 'https://alsoaskedapi.com/v1.1/search?page=1&count=4' \
-     --header 'X-Api-Key: YOUR_LIVE_API_KEY'
-   ```
+### List your searches with the Python SDK
+
+The `alsoasked` package's `list_searches` method returns one page of your search history. See [Python SDK](./sdk-python.md#methods).
+
+<!-- snippet: python/list_searches -->
+```python
+"""List one page of search history and read the rate limit from its response."""
+
+from alsoasked import AlsoAskedClient
+
+with AlsoAskedClient.from_env() as client:
+    page = client.list_searches(page=1, count=4)
+    for summary in page.results:
+        if summary.is_deleted:
+            print(f"{summary.id}: deleted")
+        else:
+            print(f"{summary.id}: {summary.status} {summary.terms}")
+    print(f"Page {page.page} of {page.total} searches")
+    if page.meta.rate_limit is not None:
+        print(f"Rate limit remaining: {page.meta.rate_limit.remaining}")
+```
+
+### List your searches with the TypeScript SDK
+
+The `alsoasked` package's `listSearches` method returns one page of your search history. See [TypeScript SDK](./sdk-typescript.md#methods).
+
+<!-- snippet: typescript/list_searches -->
+```ts
+import { AlsoAskedClient } from 'alsoasked';
+
+const client = AlsoAskedClient.fromEnv();
+const page = await client.listSearches({ page: 1, count: 4 });
+
+for (const summary of page.results) {
+  if (summary.isDeleted) {
+    console.log(`${summary.id}: deleted`);
+  } else {
+    console.log(`${summary.id}: ${summary.status} ${summary.terms.join(', ')}`);
+  }
+}
+console.log(`Page ${page.page} of ${page.total} searches`);
+if (page.meta.rateLimit !== undefined) {
+  console.log(`Rate limit remaining: ${page.meta.rateLimit.remaining}`);
+}
+```
+
+### List your searches with the PHP SDK
+
+The `alsoasked/also-asked-php` package's `listSearches` method returns one page of your search history. See [PHP SDK](./sdk-php.md#methods).
+
+<!-- snippet: php/list_searches -->
+```php
+use AlsoAsked\Api\AlsoAskedClient;
+
+$client = AlsoAskedClient::fromEnv();
+$page = $client->listSearches(page: 1, count: 4);
+
+foreach ($page->results as $summary) {
+    if ($summary->isDeleted()) {
+        echo "{$summary->id}: deleted\n";
+    } else {
+        echo "{$summary->id}: {$summary->status?->value} ", implode(' | ', $summary->terms), "\n";
+    }
+}
+echo "Page {$page->page} of {$page->total} searches\n";
+if ($page->meta->rateLimit !== null) {
+    echo "Rate limit remaining: {$page->meta->rateLimit->remaining}\n";
+}
+```
+
+### List your searches with HTTP
+
+Send a request to the `GET /v1.1/search` endpoint. Replace `YOUR_LIVE_API_KEY` with your live API key:
+
+```bash
+curl --request GET 'https://alsoaskedapi.com/v1.1/search?page=1&count=4' \
+  --header 'X-Api-Key: YOUR_LIVE_API_KEY'
+```
 
 The response body of the `GET /v1.1/search` endpoint has these fields:
 
@@ -136,6 +211,122 @@ The following JSON is an example response body from the `GET /v1.1/search` endpo
 }
 ```
 
+## List every search
+
+To list every search in your search history, get the pages one after another, from page `1`, until a page has no
+searches. Every page is a request, and each request counts toward your rate limit. See [Rate limits](./rate-limits.md).
+
+### List every search with the Python SDK
+
+The `alsoasked` package's `iterate_searches` method gets the pages one after another and returns each search. When the rate limit stops it, the error says the page to start again from. See [Python SDK](./sdk-python.md#methods).
+
+<!-- snippet: python/iterate_searches -->
+```python
+"""Iterate the whole history, sleeping for Retry-After and resuming after a rate-limit error."""
+
+import time
+
+import alsoasked
+from alsoasked import AlsoAskedClient
+
+# Production: leave max_retry_wait at its default; 0 raises at the first rate limit to show
+# the resume below.
+with AlsoAskedClient.from_env(max_retry_wait=0) as client:
+    page = 1
+    seen: set[str] = set()
+    while True:
+        try:
+            for summary in client.iterate_searches(page=page, count=2):
+                if summary.id not in seen:
+                    seen.add(summary.id)
+                    print(f"{summary.id}: {'deleted' if summary.is_deleted else summary.status}")
+            break
+        except alsoasked.RateLimitError as error:
+            print(f"Rate limited; retry after {error.retry_after} seconds")
+            if error.page is None:
+                raise
+            time.sleep(error.retry_after or 1)
+            page = error.page
+```
+
+### List every search with the TypeScript SDK
+
+The `alsoasked` package's `iterateSearches` method gets the pages one after another and returns each search. When the rate limit stops it, the error says the page to start again from. See [TypeScript SDK](./sdk-typescript.md#methods).
+
+<!-- snippet: typescript/iterate_searches -->
+```ts
+import { setTimeout as sleep } from 'node:timers/promises';
+import { AlsoAskedClient, RateLimitError } from 'alsoasked';
+
+// Production: leave `maxRetryWait` at its default; 0 throws at the first rate limit to show
+// the resume below.
+const client = AlsoAskedClient.fromEnv({ maxRetryWait: 0 });
+const seen = new Set<string>();
+let page = 1;
+let finished = false;
+
+while (!finished) {
+  try {
+    for await (const summary of client.iterateSearches({ page, count: 2 })) {
+      if (!seen.has(summary.id)) {
+        seen.add(summary.id);
+        console.log(`${summary.id}: ${summary.isDeleted ? 'deleted' : summary.status}`);
+      }
+    }
+    finished = true;
+  } catch (error) {
+    if (!(error instanceof RateLimitError) || error.page === undefined) {
+      throw error;
+    }
+    console.log(`Rate limited; retry after ${(error.retryAfter ?? 1000) / 1000} seconds`);
+    await sleep(error.retryAfter ?? 1000);
+    ({ page } = error);
+  }
+}
+```
+
+### List every search with the PHP SDK
+
+The `alsoasked/also-asked-php` package's `iterateSearches` method gets the pages one after another and returns each search. When the rate limit stops it, the error says the page to start again from. See [PHP SDK](./sdk-php.md#methods).
+
+<!-- snippet: php/iterate_searches -->
+```php
+use AlsoAsked\Api\AlsoAskedClient;
+use AlsoAsked\Api\Exception\RateLimitException;
+
+// Production: leave maxRetryWait at its default; 0 throws at the first rate limit to show
+// the resume below.
+$client = AlsoAskedClient::fromEnv(maxRetryWait: 0);
+$page = 1;
+$seen = [];
+
+while (true) {
+    try {
+        foreach ($client->iterateSearches(page: $page, count: 2) as $summary) {
+            if (isset($seen[$summary->id])) {
+                continue;
+            }
+            $seen[$summary->id] = true;
+            echo "{$summary->id}: ", $summary->isDeleted() ? 'deleted' : $summary->status?->value, "\n";
+        }
+
+        break;
+    } catch (RateLimitException $e) {
+        echo "Rate limited; retry after {$e->retryAfter} seconds\n";
+        if ($e->page === null) {
+            throw $e;
+        }
+        usleep((int) (($e->retryAfter ?? 1) * 1_000_000));
+        $page = $e->page;
+    }
+}
+```
+
+### List every search with HTTP
+
+Send requests to the `GET /v1.1/search` endpoint with the `page` query parameter `1`, then `2`, and so on, until the
+`results` field of the response is empty.
+
 ## Get one search
 
 The `GET /v1.1/search/{searchId}` endpoint gets one search from your search history, with its results. To get one
@@ -143,15 +334,89 @@ search, do the following steps:
 
 1. Find the ID of the search. The ID is in the `id` field of the search, in the response of `POST /v1.1/search` or
    `GET /v1.1/search`.
-2. Send a request to the `GET /v1.1/search/{searchId}` endpoint. Put the ID of the search in the `searchId` path
-   parameter.
+2. Send a request to the `GET /v1.1/search/{searchId}` endpoint with the ID of the search.
 
-   The following request gets the search with the ID `9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba` from the live API:
+The following sections get the search with the ID `9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba` from the live API.
 
-   ```bash
-   curl --request GET 'https://alsoaskedapi.com/v1.1/search/9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba' \
-     --header 'X-Api-Key: YOUR_LIVE_API_KEY'
-   ```
+### Get one search with the Python SDK
+
+The `alsoasked` package's `get_search` method returns the search with its results. See [Python SDK](./sdk-python.md#methods).
+
+<!-- snippet: python/get_search -->
+```python
+"""Get one search and print every question depth-first."""
+
+from alsoasked import AlsoAskedClient
+
+SEARCH_ID = "9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba"
+
+with AlsoAskedClient.from_env() as client:
+    search = client.get_search(SEARCH_ID)
+for query in search.queries:
+    for result in query.results_depth_first():
+        print(result.question)
+```
+
+### Get one search with the TypeScript SDK
+
+The `alsoasked` package's `getSearch` method returns the search with its results. See [TypeScript SDK](./sdk-typescript.md#methods).
+
+<!-- snippet: typescript/get_search -->
+```ts
+import { AlsoAskedClient } from 'alsoasked';
+
+const client = AlsoAskedClient.fromEnv();
+const search = await client.getSearch('9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba');
+
+if (search.isDeleted) {
+  console.log('The search was deleted');
+}
+for (const result of search.resultsDepthFirst()) {
+  console.log(result.question);
+  // `result.resultsDepthFirst()` yields only that question's descendants.
+}
+```
+
+### Get one search with the PHP SDK
+
+The `alsoasked/also-asked-php` package's `getSearch` method returns the search with its results. See [PHP SDK](./sdk-php.md#methods).
+
+<!-- snippet: php/get_search -->
+```php
+use AlsoAsked\Api\AlsoAskedClient;
+
+$searchId = '9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba';
+
+$client = AlsoAskedClient::fromEnv();
+$search = $client->getSearch($searchId);
+
+if ($search->isDeleted()) {
+    echo "Search {$search->id} was deleted\n";
+
+    return;
+}
+if (!$search->isComplete()) {
+    echo "Search {$search->id} is still running\n";
+
+    return;
+}
+
+foreach ($search->queries as $query) {
+    foreach ($query->resultsDepthFirst() as $result) {
+        echo "{$result->question}\n";
+    }
+}
+```
+
+### Get one search with HTTP
+
+Send a request to the `GET /v1.1/search/{searchId}` endpoint. Put the ID of the search in the `searchId` path
+parameter. Replace `YOUR_LIVE_API_KEY` with your live API key:
+
+```bash
+curl --request GET 'https://alsoaskedapi.com/v1.1/search/9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba' \
+  --header 'X-Api-Key: YOUR_LIVE_API_KEY'
+```
 
 The response body of the `GET /v1.1/search/{searchId}` endpoint is the search object. The search object has the
 `queries` field with the results, and it doesn't have the `terms` field. Each term is in the `term` field of a query in
@@ -166,15 +431,65 @@ following steps:
 
 1. Find the ID of the search. The ID is in the `id` field of the search, in the response of `POST /v1.1/search` or
    `GET /v1.1/search`.
-2. Send a request to the `DELETE /v1.1/search/{searchId}` endpoint. Put the ID of the search in the `searchId` path
-   parameter.
+2. Send a request to the `DELETE /v1.1/search/{searchId}` endpoint with the ID of the search.
 
-   The following request deletes the search with the ID `5S8YdxC3vq9M5zF1Vb4Xh3zylpfZgIba` from the live API:
+The following sections delete a search from the live API.
 
-   ```bash
-   curl --request DELETE 'https://alsoaskedapi.com/v1.1/search/5S8YdxC3vq9M5zF1Vb4Xh3zylpfZgIba' \
-     --header 'X-Api-Key: YOUR_LIVE_API_KEY'
-   ```
+### Delete a search with the Python SDK
+
+The `alsoasked` package's `delete_search` method deletes the search. See [Python SDK](./sdk-python.md#methods).
+
+<!-- snippet: python/delete_search -->
+```python
+"""Delete a search from the history."""
+
+from alsoasked import AlsoAskedClient
+
+SEARCH_ID = "9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba"
+
+with AlsoAskedClient.from_env() as client:
+    meta = client.delete_search(SEARCH_ID)
+print(f"Deleted; request ID {meta.request_id}")
+```
+
+### Delete a search with the TypeScript SDK
+
+The `alsoasked` package's `deleteSearch` method deletes the search. See [TypeScript SDK](./sdk-typescript.md#methods).
+
+<!-- snippet: typescript/delete_search -->
+```ts
+import { AlsoAskedClient } from 'alsoasked';
+
+const client = AlsoAskedClient.fromEnv();
+const meta = await client.deleteSearch('9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba');
+console.log(`Deleted; request ID ${meta.requestId ?? 'none'}`);
+```
+
+### Delete a search with the PHP SDK
+
+The `alsoasked/also-asked-php` package's `deleteSearch` method deletes the search. See [PHP SDK](./sdk-php.md#methods).
+
+<!-- snippet: php/delete_search -->
+```php
+use AlsoAsked\Api\AlsoAskedClient;
+
+$searchId = '9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba';
+
+$client = AlsoAskedClient::fromEnv();
+$meta = $client->deleteSearch($searchId);
+
+echo "Deleted; request ID {$meta->requestId}\n";
+```
+
+### Delete a search with HTTP
+
+Send a request to the `DELETE /v1.1/search/{searchId}` endpoint. Put the ID of the search in the `searchId` path
+parameter. Replace `YOUR_LIVE_API_KEY` with your live API key:
+
+```bash
+curl --request DELETE 'https://alsoaskedapi.com/v1.1/search/5S8YdxC3vq9M5zF1Vb4Xh3zylpfZgIba' \
+  --header 'X-Api-Key: YOUR_LIVE_API_KEY'
+```
 
 If the API deletes the search, the API returns the status code `204 No Content` with no response body.
 
