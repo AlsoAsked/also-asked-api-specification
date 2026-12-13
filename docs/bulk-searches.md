@@ -57,8 +57,9 @@ that runs without a person watching it.
    [Find a search after a lost response](./search-history.md#find-a-search-after-a-lost-response).
 6. **Wait for each search to complete.** A search is complete when its `status` field is `success`, `no_results`, or
    `error`. A search typically completes in seconds. In the worst case, a term that isn't complete 15 minutes after you
-   perform the search fails with the status `error` 16 to 17 minutes after you perform the search. If many terms fail with the status `error`, perform smaller
-   searches. See [How long a search can take](./how-a-search-runs.md#how-long-a-search-can-take).
+   perform the search fails with the status `error` 16 to 17 minutes after you perform the search. If many terms fail
+   with the status `error`, perform smaller searches. See [How long a search can
+   take](./how-a-search-runs.md#how-long-a-search-can-take).
 
    Use one of these ways to know when a search is complete:
    - **Webhook events (recommended):** your webhook endpoint receives the `search_succeeded` or the `search_failed`
@@ -79,8 +80,11 @@ that runs without a person watching it.
 
 The `alsoasked` package's `start_search` method starts each search, and its `wait_for_search` method checks the search
 until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each with checks instead of
-webhook events, and stops at a rate limit that's longer than the SDK waits. See
-[Python SDK](./sdk-python.md#queue-jobs-and-large-searches).
+webhook events, and stops at a rate limit that's longer than the SDK waits. See [Python
+SDK](./sdk-python.md#queue-jobs-and-large-searches). The example stops at the first error. A search of 100 terms can
+take longer than the 300 seconds that the example waits, so in your code, catch `SearchWaitTimeoutError`, keep its
+`search_id`, and call `wait_for_search()` for it again later. If the SDK raises `SearchOutcomeUnknownError`, start the
+same batch again with the `idempotency_key` of the error.
 
 <!-- snippet: python/bulk_search -->
 ```python
@@ -109,8 +113,11 @@ with AlsoAskedClient.from_env() as client:
 
 The `alsoasked` package's `startSearch` method starts each search, and its `waitForSearch` method checks the search
 until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each with checks instead of
-webhook events, and stops at a rate limit that's longer than the SDK waits. See
-[TypeScript SDK](./sdk-typescript.md#queue-jobs-and-large-searches).
+webhook events, and stops at a rate limit that's longer than the SDK waits. See [TypeScript
+SDK](./sdk-typescript.md#queue-jobs-and-large-searches). The example stops at the first error. A search of 100 terms can
+take longer than the 300 seconds that the example waits, so in your code, catch `SearchWaitTimeoutError`, keep its
+`searchId`, and call `waitForSearch()` for it again later. If the SDK throws `SearchOutcomeUnknownError`, start the same
+batch again with the `idempotencyKey` of the error.
 
 <!-- snippet: typescript/bulk_search -->
 ```ts
@@ -143,10 +150,13 @@ for (let start = 0; start < terms.length; start += batchSize) {
 
 ### Search many terms with the PHP SDK
 
-The `alsoasked/also-asked-php` package's `startSearch` method starts each search, and its `waitForSearch` method
-checks the search until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each with
-checks instead of webhook events, and stops at a rate limit that's longer than the SDK waits. See
-[PHP SDK](./sdk-php.md#queue-jobs-and-large-searches).
+The `alsoasked/also-asked-php` package's `startSearch` method starts each search, and its `waitForSearch` method checks
+the search until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each with checks
+instead of webhook events, and stops at a rate limit that's longer than the SDK waits. See [PHP
+SDK](./sdk-php.md#queue-jobs-and-large-searches). The example stops at the first error. A search of 100 terms can take
+longer than the 300 seconds that the example waits, so in your code, catch `SearchWaitTimeoutException`, keep its
+`searchId`, and call `waitForSearch()` for it again later. If the SDK throws `SearchOutcomeUnknownException`, start the
+same batch again with the `idempotencyKey` of the error.
 
 <!-- snippet: php/bulk_search -->
 ```php

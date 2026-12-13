@@ -161,14 +161,14 @@ with AlsoAskedClient.from_env() as client:
 
 ## Retries, timeouts, and deadlines
 
-The SDK sends a request again after no response, a `5xx` status code other than `525` and `526`, or a
-`429 Too Many Requests` response whose `Retry-After` time is within `max_retry_wait` or that has no `Retry-After`
-header. After a `429 Too Many Requests`
-response, it waits until the time in the `Retry-After` header. Otherwise, it waits up to 1 second before the first
-retry and up to 2 seconds before the second. The SDK sends each search with an `Idempotency-Key` header, so
-a retry of a search can't create a second search. If an earlier request with the same idempotency key is still
-creating the search, the SDK waits and sends the search again until the earlier request finishes. If that takes too
-long, it raises `SearchOutcomeUnknownError`. See [Retry a search safely](./retry-a-search-safely.md).
+The SDK sends a request again after no response, a `5xx` status code other than `525` and `526`, or a `429 Too Many
+Requests` response whose `Retry-After` time is within `max_retry_wait` or that has no `Retry-After` header. After a `429
+Too Many Requests` response, it waits until the time in the `Retry-After` header. Otherwise, it waits up to 1 second
+before the first retry and up to 2 seconds before the second. The SDK sends each search with an `Idempotency-Key`
+header, so a retry of a search can't create a second search. If an earlier request with the same idempotency key is
+still creating the search, the SDK waits and sends the search again until the earlier request finishes. If that takes
+too long, it raises `SearchOutcomeUnknownError`. These waits don't count toward `max_retries`, so `max_retries=0`
+doesn't turn them off. See [Retry a search safely](./retry-a-search-safely.md).
 
 You set the client options when you create the client, and the other options on a call. Each method of `AlsoAskedClient`
 that calls the API takes `deadline`. For `iterate_searches()`, `deadline` limits the request for each page, not the
@@ -222,7 +222,9 @@ with AlsoAskedClient.from_env() as client:
 To retry in your own loop instead, with `max_retries=0` and one idempotency key for every attempt, see the
 [retry loop example](https://github.com/AlsoAsked/also-asked-python/blob/v1.0.1/examples/core/retry_loop.py).
 
-With the default options, a call takes at most these times:
+With the default options, a call usually ends within these times. They count the time to the headers of the last
+response, so reading a large body adds time, and so does a `429 Too Many Requests` response that is slow to arrive.
+Only `deadline` limits a whole call, or `asyncio.timeout()` with `AsyncAlsoAskedClient`.
 
 <!-- contract: python/blocking -->
 
@@ -532,6 +534,11 @@ def handler(event: dict[str, object], context: object) -> dict[str, object]:
 if __name__ == "__main__":
     print(handler({}, None))
 ```
+
+The example lets the SDK make the idempotency key, so a caller that sends the request again after a timeout can start a
+second search. In your function, take an idempotency key from the caller and pass it as `idempotency_key`. When the call
+ends with `SearchOutcomeUnknownError`, answer with a status code that asks the caller to send the same request again,
+such as `503 Service Unavailable`.
 
 ## Testing
 

@@ -176,7 +176,8 @@ Too Many Requests` response, it waits until the time in the `Retry-After` header
 before the first retry and up to 2 seconds before the second. The SDK sends each search with an `Idempotency-Key`
 header, so a retry of a search can't create a second search. If an earlier request with the same idempotency key is
 still creating the search, the SDK waits and sends the search again until the earlier request finishes. If that takes
-too long, it throws `SearchOutcomeUnknownError`. See [Retry a search safely](./retry-a-search-safely.md).
+too long, it throws `SearchOutcomeUnknownError`. These waits don't count toward `maxRetries`, so `maxRetries: 0` doesn't
+turn them off. See [Retry a search safely](./retry-a-search-safely.md).
 
 You set the client options when you create the client, and the other options on a call. To limit the total time of a
 call, retries and waits included, pass an `AbortSignal` as `signal`, for example `AbortSignal.timeout(60_000)`. A call
@@ -241,7 +242,9 @@ console.log(`Search ${search.id}: ${search.status}`);
 To retry in your own loop instead, with `maxRetries: 0` and one idempotency key for every attempt, see the
 [retry loop example](https://github.com/AlsoAsked/also-asked-typescript/blob/v1.0.1/examples/core/retry-loop.ts).
 
-With the default options, a call takes at most these times:
+With the default options, a call usually ends within these times. They count the time to the headers of the last
+response, so reading a large body adds time, and so does a `429 Too Many Requests` response that is slow to arrive.
+Only a `signal` limits a whole call.
 
 <!-- contract: typescript/blocking -->
 
@@ -580,6 +583,11 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 ```
+
+The example lets the SDK make the idempotency key, so a caller that sends the request again after a timeout can start a
+second search. In your function, take an idempotency key from the caller and pass it as `idempotencyKey`. When the call
+ends with `SearchOutcomeUnknownError`, answer with a status code that asks the caller to send the same request again,
+such as `503 Service Unavailable`.
 
 ## Testing
 
