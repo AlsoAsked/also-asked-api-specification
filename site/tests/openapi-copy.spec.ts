@@ -4,6 +4,7 @@ import {
   jsonPointer,
   operationRoutes,
   putSandboxServerFirst,
+  requireCodeSamples,
   rewriteGuideLinks,
   withIntroductionAtRoot,
   withIntroductionInfoPath,
@@ -175,5 +176,39 @@ describe('operationRoutes', () => {
 
     expect(Object.keys(routes)).toHaveLength(operations);
     expect(routes['/paths/~1search/post']).toBe('/api/perform-search');
+  });
+});
+
+describe('requireCodeSamples', () => {
+  const operation = (samples: string[]): string =>
+    [
+      'paths:',
+      '  /search:',
+      '    get:',
+      '      operationId: listSearches',
+      ...(samples.length > 0 ? ['      x-codeSamples:'] : []),
+      ...samples.flatMap((lang) => [`        - lang: ${lang}`, '          source: code']),
+    ].join('\n');
+
+  it('counts the operations that have a sample for each SDK, in the order of the tabs', () => {
+    expect(requireCodeSamples(parseDocument(operation(['Python', 'TypeScript', 'PHP'])))).toBe(1);
+  });
+
+  it('fails when an operation lacks a sample', () => {
+    expect(() => requireCodeSamples(parseDocument(operation(['Python', 'PHP'])))).toThrow(
+      'GET /search (listSearches) has the code samples [Python, PHP], not [Python, TypeScript, PHP].',
+    );
+  });
+
+  it('fails when an operation has no samples', () => {
+    expect(() => requireCodeSamples(parseDocument(operation([])))).toThrow(
+      'has the code samples [],',
+    );
+  });
+
+  it('finds a sample for each SDK on every operation of the bundle', () => {
+    expect(requireCodeSamples(parseDocument(readRepositoryFile('openapi', 'openapi.yaml')))).toBe(
+      5,
+    );
   });
 });

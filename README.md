@@ -7,7 +7,8 @@ The repository has these parts:
 
 - `src/`: the OpenAPI 3.1 source of API v1.1, split into files. `src/openapi.yaml` is the entry point.
 - `openapi/openapi.yaml`: the bundled OpenAPI file. `npm run bundle` generates it, and the pre-commit hook bundles it
-  for each commit. Don't edit it by hand.
+  for each commit. Don't edit it by hand. The bundle step also adds each SDK's code sample to each request operation
+  (`x-codeSamples`), copied from the guide pages by `tools/add-code-samples.mjs`.
 - `openapi/openapi-v1.yaml`: the OpenAPI file of API v1. It has no source in `src/`. The AlsoAsked API uses it to check
   requests to API v1. It is frozen on purpose: it doesn't get the newer behaviour that API v1 shares with
   API v1.1 (the `Idempotency-Key` header, the error types `unknown_endpoint` and `method_not_allowed`), and it still

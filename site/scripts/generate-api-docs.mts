@@ -9,6 +9,8 @@
 // - The sandbox server is first, so "Send API request" and the code samples use the sandbox API
 //   until the reader chooses another server. The theme uses the first server by default.
 //
+// It fails if a request operation lacks one of the SDK code samples (`x-codeSamples`) that tools/bundle.sh adds.
+//
 // It also writes .generated/operation-routes.json, which maps the JSON pointer of each operation
 // (for example /paths/~1search/post) to its page, for src/remark/api-reference-links.ts.
 import { execFileSync } from 'node:child_process';
@@ -19,6 +21,7 @@ import { parseDocument } from 'yaml';
 import {
   operationRoutes,
   putSandboxServerFirst,
+  requireCodeSamples,
   rewriteGuideLinks,
   withIntroductionAtRoot,
   withIntroductionInfoPath,
@@ -36,6 +39,7 @@ function updatePage(file: string, change: (page: string) => string): void {
 
 const { text, count: links } = rewriteGuideLinks(readFileSync(BUNDLE, 'utf8'));
 const document = parseDocument(text);
+const samples = requireCodeSamples(document);
 putSandboxServerFirst(document);
 mkdirSync(GENERATED, { recursive: true });
 writeFileSync(join(GENERATED, 'openapi.yaml'), document.toString({ lineWidth: 0 }));
@@ -56,5 +60,5 @@ writeFileSync(join(GENERATED, 'operation-routes.json'), `${JSON.stringify(routes
 
 console.log(
   `API reference generated: ${operations.length} operation pages, ${links} links to guide pages ` +
-    'rewritten, sandbox server first.',
+    `rewritten, sandbox server first, SDK code samples on ${samples} operations.`,
 );

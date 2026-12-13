@@ -95,6 +95,54 @@ paths:
   /account:
     get:
       operationId: getAccount
+      x-codeSamples:
+        - lang: Python
+          label: Python SDK
+          source: |
+            """Print the account's credits and plan."""
+
+            import alsoasked
+
+            with alsoasked.AlsoAskedClient.from_env() as client:
+                account = client.get_account()
+            print(f"Plan: {account.plan_type}")
+            print(
+                f"Credits: {account.credits} (plan {account.plan_credits}, pay as you go {account.pay_as_you_go_credits})"
+            )
+            if account.meta.rate_limit is not None:
+                print(
+                    f"Rate limit: {account.meta.rate_limit.remaining} of {account.meta.rate_limit.limit} left"
+                )
+        - lang: TypeScript
+          label: TypeScript SDK
+          source: |
+            import { AlsoAskedClient } from 'alsoasked';
+
+            const client = AlsoAskedClient.fromEnv();
+            const account = await client.getAccount();
+
+            console.log(`Plan: ${account.planType}`);
+            console.log(
+              `Credits: ${account.credits} (plan ${account.planCredits}, pay as you go ${account.payAsYouGoCredits})`,
+            );
+            if (account.meta.rateLimit !== undefined) {
+              console.log(
+                `Rate limit: ${account.meta.rateLimit.remaining} of ${account.meta.rateLimit.limit} left`,
+              );
+            }
+        - lang: PHP
+          label: PHP SDK
+          source: |
+            use AlsoAsked\Api\AlsoAskedClient;
+
+            $client = AlsoAskedClient::fromEnv();
+            $account = $client->getAccount();
+
+            echo "Plan: {$account->planType->value}\n";
+            echo "Credits: {$account->credits} (plan {$account->planCredits}, pay as you go {$account->payAsYouGoCredits})\n";
+            if ($account->meta->rateLimit !== null) {
+                echo "Rate limit: {$account->meta->rateLimit->remaining} of {$account->meta->rateLimit->limit} left\n";
+            }
       tags:
         - Account
       summary: Get account details
@@ -122,6 +170,62 @@ paths:
   /search:
     get:
       operationId: listSearches
+      x-codeSamples:
+        - lang: Python
+          label: Python SDK
+          source: |
+            """List one page of search history and read the rate limit from its response."""
+
+            from alsoasked import AlsoAskedClient
+
+            with AlsoAskedClient.from_env() as client:
+                page = client.list_searches(page=1, count=4)
+                for summary in page.results:
+                    if summary.is_deleted:
+                        print(f"{summary.id}: deleted")
+                    else:
+                        print(f"{summary.id}: {summary.status} {summary.terms}")
+                print(f"Page {page.page} of {page.total} searches")
+                if page.meta.rate_limit is not None:
+                    print(f"Rate limit remaining: {page.meta.rate_limit.remaining}")
+        - lang: TypeScript
+          label: TypeScript SDK
+          source: |
+            import { AlsoAskedClient } from 'alsoasked';
+
+            const client = AlsoAskedClient.fromEnv();
+            const page = await client.listSearches({ page: 1, count: 4 });
+
+            for (const summary of page.results) {
+              if (summary.isDeleted) {
+                console.log(`${summary.id}: deleted`);
+              } else {
+                console.log(`${summary.id}: ${summary.status} ${summary.terms.join(', ')}`);
+              }
+            }
+            console.log(`Page ${page.page} of ${page.total} searches`);
+            if (page.meta.rateLimit !== undefined) {
+              console.log(`Rate limit remaining: ${page.meta.rateLimit.remaining}`);
+            }
+        - lang: PHP
+          label: PHP SDK
+          source: |
+            use AlsoAsked\Api\AlsoAskedClient;
+
+            $client = AlsoAskedClient::fromEnv();
+            $page = $client->listSearches(page: 1, count: 4);
+
+            foreach ($page->results as $summary) {
+                if ($summary->isDeleted()) {
+                    echo "{$summary->id}: deleted\n";
+                } else {
+                    echo "{$summary->id}: {$summary->status?->value} ", implode(' | ', $summary->terms), "\n";
+                }
+            }
+            echo "Page {$page->page} of {$page->total} searches\n";
+            if ($page->meta->rateLimit !== null) {
+                echo "Rate limit remaining: {$page->meta->rateLimit->remaining}\n";
+            }
       tags:
         - Search
       summary: List searches
@@ -153,6 +257,96 @@ paths:
           $ref: '#/components/responses/InternalServerError'
     post:
       operationId: performSearch
+      x-codeSamples:
+        - lang: Python
+          label: Python SDK
+          source: |
+            """Perform a search with every search input set."""
+
+            from alsoasked import AlsoAskedClient, Coordinates, Language, Region
+
+            with AlsoAskedClient.from_env() as client:
+                search = client.perform_search(
+                    [
+                        "When to plant out broad beans?",
+                        "How to grow broad beans?",
+                        "When to harvest broad beans?",
+                    ],
+                    language=Language.EN,
+                    region=Region.GB,
+                    depth=3,
+                    fresh=False,
+                    notify_webhooks=True,
+                    coordinates=Coordinates(latitude=51.5072, longitude=-0.1276),
+                    idempotency_key=client.new_idempotency_key(),
+                )
+            for query in search.queries:
+                print(f"{query.term}: {query.status}")
+                if query.is_success:
+                    for result in query.results_depth_first():
+                        print(f"  {result.question}")
+        - lang: TypeScript
+          label: TypeScript SDK
+          source: |
+            import { AlsoAskedClient, Language, Region } from 'alsoasked';
+
+            const client = AlsoAskedClient.fromEnv();
+            const search = await client.performSearch(
+              ['When to plant out broad beans?', 'How to grow broad beans?', 'When to harvest broad beans?'],
+              {
+                language: Language.EN,
+                region: Region.GB,
+                depth: 3,
+                fresh: false,
+                notifyWebhooks: true,
+                coordinates: { latitude: 51.5072, longitude: -0.1276 },
+                idempotencyKey: client.newIdempotencyKey(),
+              },
+            );
+
+            for (const query of search.queries) {
+              console.log(`${query.term}: ${query.status}`);
+              if (query.isSuccess) {
+                for (const result of query.resultsDepthFirst()) {
+                  console.log(`  ${result.question}`);
+                }
+              }
+            }
+        - lang: PHP
+          label: PHP SDK
+          source: |
+            use AlsoAsked\Api\AlsoAskedClient;
+            use AlsoAsked\Api\Enum\Language;
+            use AlsoAsked\Api\Enum\Region;
+            use AlsoAsked\Api\Model\Coordinates;
+            use AlsoAsked\Api\SearchOptions;
+
+            $client = AlsoAskedClient::fromEnv();
+            $search = $client->performSearch(
+                [
+                    'When to plant out broad beans?',
+                    'How to grow broad beans?',
+                    'When to harvest broad beans?',
+                ],
+                new SearchOptions(
+                    language: Language::En,
+                    region: Region::Gb,
+                    depth: 3,
+                    fresh: false,
+                    notifyWebhooks: true,
+                    coordinates: new Coordinates(latitude: 51.5072, longitude: -0.1276),
+                    idempotencyKey: $client->newIdempotencyKey(),
+                ),
+            );
+
+            foreach ($search->queries as $query) {
+                echo "{$query->term}: {$query->status->value}\n";
+                if ($query->isSuccess()) {
+                    foreach ($query->resultsDepthFirst() as $result) {
+                        echo "  {$result->question}\n";
+                    }
+                }
+            }
       tags:
         - Search
       summary: Perform a search
@@ -203,6 +397,62 @@ paths:
   /search/{searchId}:
     get:
       operationId: getSearch
+      x-codeSamples:
+        - lang: Python
+          label: Python SDK
+          source: |
+            """Get one search and print every question depth-first."""
+
+            from alsoasked import AlsoAskedClient
+
+            SEARCH_ID = "9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba"
+
+            with AlsoAskedClient.from_env() as client:
+                search = client.get_search(SEARCH_ID)
+            for query in search.queries:
+                for result in query.results_depth_first():
+                    print(result.question)
+        - lang: TypeScript
+          label: TypeScript SDK
+          source: |
+            import { AlsoAskedClient } from 'alsoasked';
+
+            const client = AlsoAskedClient.fromEnv();
+            const search = await client.getSearch('9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba');
+
+            if (search.isDeleted) {
+              console.log('The search was deleted');
+            }
+            for (const result of search.resultsDepthFirst()) {
+              console.log(result.question);
+              // `result.resultsDepthFirst()` yields only that question's descendants.
+            }
+        - lang: PHP
+          label: PHP SDK
+          source: |
+            use AlsoAsked\Api\AlsoAskedClient;
+
+            $searchId = '9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba';
+
+            $client = AlsoAskedClient::fromEnv();
+            $search = $client->getSearch($searchId);
+
+            if ($search->isDeleted()) {
+                echo "Search {$search->id} was deleted\n";
+
+                return;
+            }
+            if (!$search->isComplete()) {
+                echo "Search {$search->id} is still running\n";
+
+                return;
+            }
+
+            foreach ($search->queries as $query) {
+                foreach ($query->resultsDepthFirst() as $result) {
+                    echo "{$result->question}\n";
+                }
+            }
       tags:
         - Search
       summary: Get a search
@@ -242,6 +492,38 @@ paths:
           $ref: '#/components/responses/InternalServerError'
     delete:
       operationId: deleteSearch
+      x-codeSamples:
+        - lang: Python
+          label: Python SDK
+          source: |
+            """Delete a search from the history."""
+
+            from alsoasked import AlsoAskedClient
+
+            SEARCH_ID = "9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba"
+
+            with AlsoAskedClient.from_env() as client:
+                meta = client.delete_search(SEARCH_ID)
+            print(f"Deleted; request ID {meta.request_id}")
+        - lang: TypeScript
+          label: TypeScript SDK
+          source: |
+            import { AlsoAskedClient } from 'alsoasked';
+
+            const client = AlsoAskedClient.fromEnv();
+            const meta = await client.deleteSearch('9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba');
+            console.log(`Deleted; request ID ${meta.requestId ?? 'none'}`);
+        - lang: PHP
+          label: PHP SDK
+          source: |
+            use AlsoAsked\Api\AlsoAskedClient;
+
+            $searchId = '9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba';
+
+            $client = AlsoAskedClient::fromEnv();
+            $meta = $client->deleteSearch($searchId);
+
+            echo "Deleted; request ID {$meta->requestId}\n";
       tags:
         - Search
       summary: Delete a search

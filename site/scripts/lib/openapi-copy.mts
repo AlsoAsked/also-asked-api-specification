@@ -94,3 +94,39 @@ export function operationRoutes(
   }
   return routes;
 }
+
+// The `lang` of each SDK's code samples, in the order of the language tabs in docusaurus.config.ts.
+export const CODE_SAMPLE_LANGUAGES = ['Python', 'TypeScript', 'PHP'];
+
+// Checks that every operation under `paths` has one code sample for each SDK. A language tab without a sample would
+// show the code of the operation that the reader saw before.
+export function requireCodeSamples(document: Document): number {
+  const paths = document.get('paths');
+  if (!isMap(paths)) {
+    throw new Error('The OpenAPI bundle has no paths.');
+  }
+  let count = 0;
+  for (const { key, value } of paths.items) {
+    if (!isMap(value)) {
+      continue;
+    }
+    for (const method of HTTP_METHODS) {
+      const operationId = value.getIn([method, 'operationId']);
+      if (typeof operationId !== 'string') {
+        continue;
+      }
+      const samples = value.getIn([method, 'x-codeSamples']);
+      const languages = isSeq(samples)
+        ? samples.items.map((sample) => (isMap(sample) ? sample.get('lang') : undefined))
+        : [];
+      if (JSON.stringify(languages) !== JSON.stringify(CODE_SAMPLE_LANGUAGES)) {
+        throw new Error(
+          `${method.toUpperCase()} ${String(isScalar(key) ? key.value : key)} (${operationId}) has the code samples ` +
+            `[${languages.join(', ')}], not [${CODE_SAMPLE_LANGUAGES.join(', ')}]. Run npm run bundle.`,
+        );
+      }
+      count++;
+    }
+  }
+  return count;
+}

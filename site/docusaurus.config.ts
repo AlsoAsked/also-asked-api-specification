@@ -184,12 +184,29 @@ const config: Config = {
       darkTheme: prismThemes.dracula,
       additionalLanguages: ['bash', 'ini', 'json', 'http', 'php', 'python'],
     },
+    // The SDK tabs show the `x-codeSamples` that tools/add-code-samples.mjs copies from the guide pages: each tab's
+    // codeSampleLanguage is the `lang` of its samples, and hideGeneratedSnippets hides the plugin's HTTP code for a tab
+    // with samples. The TypeScript tab needs a variant, or a click on it throws in the theme's CodeTabs.
+    // scripts/generate-api-docs.mts fails if a request operation lacks one of the samples.
     languageTabs: [
+      {
+        highlight: 'python',
+        language: 'python',
+        logoClass: 'python',
+        codeSampleLanguage: 'Python',
+      },
+      {
+        highlight: 'typescript',
+        language: 'typescript',
+        logoClass: 'nodejs',
+        codeSampleLanguage: 'TypeScript',
+        variants: ['sdk'],
+        variant: 'sdk',
+      },
+      { highlight: 'php', language: 'php', logoClass: 'php', codeSampleLanguage: 'PHP' },
       { highlight: 'bash', language: 'curl', logoClass: 'curl' },
-      { highlight: 'python', language: 'python', logoClass: 'python' },
-      { highlight: 'javascript', language: 'nodejs', logoClass: 'nodejs' },
-      { highlight: 'php', language: 'php', logoClass: 'php' },
     ],
+    api: { hideGeneratedSnippets: true },
   } satisfies Preset.ThemeConfig,
 };
 
