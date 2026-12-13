@@ -62,6 +62,66 @@
     },
     {
       "language": "php",
+      "page": "docs/retry-a-search-safely.md",
+      "region": "idempotency_key",
+      "repo": "AlsoAsked/also-asked-php",
+      "release": "v2.0.1",
+      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "path": "examples/core/idempotency_key.php",
+      "sha256": "1deb2603d1842f6ea71005d8b893fc4125dd9f6f5fcef7f8fccdb3b96c1ca9e6"
+    },
+    {
+      "language": "php",
+      "page": "docs/retry-a-search-safely.md",
+      "region": "safe_resend",
+      "repo": "AlsoAsked/also-asked-php",
+      "release": "v2.0.1",
+      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "path": "examples/core/safe_resend.php",
+      "sha256": "78d8cac50e77559f3700c3b6cf06f948309ea4bc2ad0d5dd6da04e4815586f9f"
+    },
+    {
+      "language": "python",
+      "page": "docs/retry-a-search-safely.md",
+      "region": "idempotency_key",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.1",
+      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "path": "examples/core/idempotency_key.py",
+      "sha256": "c8101e25495a6b48699ab5a9b335c904987ef52269766f5be191a40d96c6ec34"
+    },
+    {
+      "language": "python",
+      "page": "docs/retry-a-search-safely.md",
+      "region": "safe_resend",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.1",
+      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "path": "examples/core/safe_resend.py",
+      "sha256": "bcca625f27c3428e067866bb578fc2851a476fbd3b6649c6e331d8af617e9d21"
+    },
+    {
+      "language": "typescript",
+      "page": "docs/retry-a-search-safely.md",
+      "region": "idempotency_key",
+      "repo": "AlsoAsked/also-asked-typescript",
+      "release": "v1.0.1",
+      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "path": "examples/core/idempotency-key.ts",
+      "sha256": "49c62efc11a4e45c09b61c26f5a55fecda033cb8ece9704a9b79398b3243d512"
+    },
+    {
+      "language": "typescript",
+      "page": "docs/retry-a-search-safely.md",
+      "region": "safe_resend",
+      "repo": "AlsoAsked/also-asked-typescript",
+      "release": "v1.0.1",
+      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "path": "examples/core/safe-resend.ts",
+      "sha256": "b55b65701ec492ed1de30e3ab474ae35f18fa37c9cdf1c15d320e79069195821"
+    },
+    {
+      "language": "php",
       "page": "docs/sdk-php.md",
       "region": "catch_errors",
       "repo": "AlsoAsked/also-asked-php",

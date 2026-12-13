@@ -15,7 +15,7 @@ credits again.
 
 - You need an API key. See [Authenticate requests](./authentication.md).
 - Your code needs a way to make a random value for each search, for example a version 4 universally unique identifier
-  (UUID). Most programming languages have one.
+  (UUID). Most programming languages have one, and each SDK has a method that makes one.
 
 ## Steps
 
@@ -24,26 +24,209 @@ To perform a search that you can send again safely, do the following steps:
 1. Make a new idempotency key for the search, for example `8e03978e-40d5-43e8-bc93-6894a57f9324`. Store the
    idempotency key with the terms of the search, so you can use the same idempotency key again.
 2. Send the search to `POST https://alsoaskedapi.com/v1.1/search` with the idempotency key in the `Idempotency-Key`
-   header. Replace `YOUR_LIVE_API_KEY` with your live API key:
-
-   ```bash
-   curl --request POST 'https://alsoaskedapi.com/v1.1/search' \
-     --header 'Content-Type: application/json' \
-     --header 'X-Api-Key: YOUR_LIVE_API_KEY' \
-     --header 'Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324' \
-     --data '{
-       "terms": ["how to brew coffee", "how to brew tea"],
-       "language": "en",
-       "region": "us",
-       "depth": 2,
-       "async": true
-     }'
-   ```
-
+   header.
 3. If you get no response, or a `409 Conflict`, `500 Internal Server Error`, `502 Bad Gateway`,
    `503 Service Unavailable`, or `504 Gateway Timeout` response, send the same request again with the same idempotency
    key. Send the same request body. You can change the `async` field.
 4. For the next search, make a new idempotency key. Don't use an idempotency key for more than one search.
+
+The SDKs do steps 1 and 3 for you. Each SDK sends every search with an idempotency key, and when a search gets one of
+these responses or no response, the SDK sends it again with the same idempotency key, up to its retry limit. Make the
+idempotency key yourself only when the search must survive a restart of your program, for example in a queue job: make
+it once, store it with the job, and pass it each time the job runs.
+
+### Store an idempotency key with the Python SDK
+
+The `alsoasked` package's `new_idempotency_key` method makes an idempotency key, and the `idempotency_key` option sends
+it. See [Python SDK](./sdk-python.md#queue-jobs-and-large-searches).
+
+<!-- snippet: python/idempotency_key -->
+```python
+from alsoasked import AlsoAskedClient
+
+terms = ["When to plant out broad beans?"]
+with AlsoAskedClient.from_env() as client:
+    # Once, when you create the job. Store it with the job.
+    key = client.new_idempotency_key()
+
+    # Each time the job runs. A repeat returns the search the key created and doesn't charge again.
+    search = client.perform_search(terms, idempotency_key=key)
+print(f"Search {search.id}: {search.status}")
+```
+
+### Store an idempotency key with the TypeScript SDK
+
+The `alsoasked` package's `newIdempotencyKey` method makes an idempotency key, and the `idempotencyKey` option sends
+it. See [TypeScript SDK](./sdk-typescript.md#queue-jobs-and-large-searches).
+
+<!-- snippet: typescript/idempotency_key -->
+```ts
+import { AlsoAskedClient } from 'alsoasked';
+
+const client = AlsoAskedClient.fromEnv();
+const terms = ['When to plant out broad beans?'];
+
+// Once, when you create the job. Store it with the job.
+const key = client.newIdempotencyKey();
+
+// Each time the job runs. A repeat returns the search the key created and doesn't charge again.
+const search = await client.performSearch(terms, { idempotencyKey: key });
+console.log(`Search ${search.id}: ${search.status}`);
+```
+
+### Store an idempotency key with the PHP SDK
+
+The `alsoasked/also-asked-php` package's `newIdempotencyKey` method makes an idempotency key, and the `idempotencyKey`
+option sends it. See [PHP SDK](./sdk-php.md#queue-jobs-and-large-searches).
+
+<!-- snippet: php/idempotency_key -->
+```php
+use AlsoAsked\Api\AlsoAskedClient;
+use AlsoAsked\Api\SearchOptions;
+
+$client = AlsoAskedClient::fromEnv();
+$terms = ['When to plant out broad beans?'];
+
+// Once, when you create the job. Store it with the job.
+$key = $client->newIdempotencyKey();
+
+// Each time the job runs. A repeat returns the search the key created and doesn't charge again.
+$search = $client->performSearch($terms, new SearchOptions(idempotencyKey: $key));
+echo "Search {$search->id}: {$search->status?->value}\n";
+```
+
+### Store an idempotency key with HTTP
+
+Send the idempotency key in the `Idempotency-Key` header. Replace `YOUR_LIVE_API_KEY` with your live API key:
+
+```bash
+curl --request POST 'https://alsoaskedapi.com/v1.1/search' \
+  --header 'Content-Type: application/json' \
+  --header 'X-Api-Key: YOUR_LIVE_API_KEY' \
+  --header 'Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324' \
+  --data '{
+    "terms": ["how to brew coffee", "how to brew tea"],
+    "language": "en",
+    "region": "us",
+    "depth": 2,
+    "async": true
+  }'
+```
+
+To send the search again, send the same command.
+
+## Send a search again after an unknown outcome
+
+When an SDK uses up its retries and no response showed whether AlsoAsked created the search, it raises an outcome
+unknown error: `SearchOutcomeUnknownError` in Python and TypeScript, and `SearchOutcomeUnknownException` in PHP. The
+error has the idempotency key and the inputs of the search. To get the search without paying twice, send the search
+again with them within 24 hours of the first request. If AlsoAsked created the search, you get that search, and if it
+didn't, AlsoAsked performs it now.
+
+### Send a search again with the Python SDK
+
+The error's `idempotency_key` and `search_inputs` fields hold what to send again. See
+[Python SDK](./sdk-python.md#errors).
+
+<!-- snippet: python/safe_resend -->
+```python
+"""Resend an ambiguous POST with the same key and inputs after SearchOutcomeUnknownError."""
+
+import alsoasked
+from alsoasked import AlsoAskedClient
+
+terms = ["When to plant out broad beans?"]
+# Production: leave max_retries at its default; 0 shows the unknown outcome at once.
+with AlsoAskedClient.from_env(max_retries=0) as client:
+    try:
+        search = client.perform_search(terms)
+    except alsoasked.SearchOutcomeUnknownError as error:
+        print("Outcome unknown; resending with the same key")
+        search = client.perform_search(
+            error.search_inputs.terms,
+            language=error.search_inputs.language,
+            region=error.search_inputs.region,
+            depth=error.search_inputs.depth,
+            fresh=error.search_inputs.fresh,
+            notify_webhooks=error.search_inputs.notify_webhooks,
+            coordinates=error.search_inputs.coordinates,
+            idempotency_key=error.idempotency_key,
+        )
+    print(f"Search {search.id}: {search.status}")
+```
+
+### Send a search again with the TypeScript SDK
+
+The error's `idempotencyKey` and `searchInputs` fields hold what to send again. See
+[TypeScript SDK](./sdk-typescript.md#errors).
+
+<!-- snippet: typescript/safe_resend -->
+```ts
+import { AlsoAskedClient, SearchOutcomeUnknownError } from 'alsoasked';
+
+const terms = ['When to plant out broad beans?'];
+// Production: leave `maxRetries` at its default; 0 shows the unknown outcome at once.
+const client = AlsoAskedClient.fromEnv({ maxRetries: 0 });
+
+let search;
+try {
+  search = await client.performSearch(terms);
+} catch (error) {
+  if (!(error instanceof SearchOutcomeUnknownError)) {
+    throw error;
+  }
+  console.log('Outcome unknown; resending with the same key');
+  // The same terms in the same order, the same options and the key, before `error.retryBefore`.
+  search = await client.performSearch(error.searchInputs.terms, {
+    ...error.searchInputs.options,
+    idempotencyKey: error.idempotencyKey,
+  });
+}
+console.log(`Search ${search.id}: ${search.status}`);
+```
+
+### Send a search again with the PHP SDK
+
+The exception's `idempotencyKey` and `searchInputs` fields hold what to send again. See
+[PHP SDK](./sdk-php.md#errors).
+
+<!-- snippet: php/safe_resend -->
+```php
+use AlsoAsked\Api\AlsoAskedClient;
+use AlsoAsked\Api\Exception\SearchOutcomeUnknownException;
+use AlsoAsked\Api\SearchOptions;
+
+// Production: leave maxRetries at its default; 0 shows the unknown outcome at once.
+$client = AlsoAskedClient::fromEnv(maxRetries: 0);
+
+try {
+    $search = $client->performSearch(['When to plant out broad beans?']);
+} catch (SearchOutcomeUnknownException $e) {
+    // The key replays the search for 24 hours; after that a resend would start, and charge, a new one.
+    if (new DateTimeImmutable() >= $e->retryBefore) {
+        throw $e;
+    }
+    echo "Outcome unknown; resending with the same key\n";
+    $sent = $e->searchInputs->options;
+    $search = $client->performSearch(
+        $e->searchInputs->terms,
+        new SearchOptions(
+            language: $sent?->language,
+            region: $sent?->region,
+            depth: $sent?->depth,
+            fresh: $sent?->fresh,
+            notifyWebhooks: $sent?->notifyWebhooks,
+            coordinates: $sent?->coordinates,
+            idempotencyKey: $e->idempotencyKey,
+        ),
+    );
+}
+echo "Search {$search->id}: {$search->status?->value}\n";
+```
+
+### Send a search again with HTTP
+
+Send the same request to `POST /v1.1/search` again, with the same `Idempotency-Key` header and the same request body.
 
 ## Result
 
