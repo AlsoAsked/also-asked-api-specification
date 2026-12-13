@@ -60,6 +60,9 @@ prefix of the API key: a live API key goes to the live API, and a sandbox API ke
 set the client's environment option to the sandbox: a live API key then makes the client fail before it sends any
 request, so a test can't spend live credits.
 
+The following examples are a test setup: they need a sandbox API key, and they turn the automatic retries off. In your
+app, create the client with no options, and the SDK picks the API from your API key.
+
 ### Send an API key with the Python SDK
 
 The `alsoasked` package's `AlsoAskedClient.from_env` method creates the client. See

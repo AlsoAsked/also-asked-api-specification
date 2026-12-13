@@ -44,7 +44,7 @@ that runs without a person watching it.
    See [Plan credits and pay-as-you-go credits](./credits.md#plan-credits-and-pay-as-you-go-credits).
 4. **Perform each search as an asynchronous search.** Set the `async` field to `true` and the `notify_webhooks` field
    to `true`. Leave the `fresh` field as `false`, so that terms with stored results cost no credits. With an SDK, call
-   its `startSearch` method, which always performs an asynchronous search.
+   its `startSearch` method (`start_search` in Python), which always performs an asynchronous search.
 
    The response body is the search object, usually with a status that isn't complete and `null` in the `queries`
    field. For an example, see
