@@ -77,12 +77,12 @@ lists the class for each error type:
 
 <!-- contract:end -->
 
-The SDKs send a request again for you after no response, a `5xx` status code other than `525` and `526`, or a
-`429 Too Many Requests` response with a wait of up to 60 seconds, 2 times by default. They wait until the time in the
-`Retry-After` header when the response has one. They raise the error class only when the request still fails. For the
-other error classes of each SDK, such as the errors for a timeout or a search that's still running, see the Errors
-section of [Python SDK](./sdk-python.md#errors), [TypeScript SDK](./sdk-typescript.md#errors), or
-[PHP SDK](./sdk-php.md#errors).
+The SDKs send a request again for you after no response, a `5xx` status code other than `525` and `526`, or a `429 Too
+Many Requests` response with a wait of up to 60 seconds, 2 times by default. After a `429 Too Many Requests` response,
+they wait until the time in the `Retry-After` header, and otherwise up to 2 seconds. They raise the error class only
+when the request still fails. For the other error classes of each SDK, such as the errors for a timeout or a search
+that's still running, see the Errors section of [Python SDK](./sdk-python.md#errors), [TypeScript
+SDK](./sdk-typescript.md#errors), or [PHP SDK](./sdk-php.md#errors).
 
 ## Internal server errors
 

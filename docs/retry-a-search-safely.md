@@ -31,7 +31,11 @@ To perform a search that you can send again safely, do the following steps:
 4. For the next search, make a new idempotency key. Don't use an idempotency key for more than one search.
 
 The SDKs do steps 1 and 3 for you. Each SDK sends every search with an idempotency key, and when a search gets one of
-these responses or no response, the SDK sends it again with the same idempotency key, up to its retry limit. Make the
+these responses or no response, the SDK sends it again with the same idempotency key. After no response or a `5xx`
+response, it sends the search again up to its retry limit, 2 times by default. After a `409 Conflict` response, it waits
+for the time in the `Retry-After` header, at least 1 second, and twice as long after each further `409 Conflict`
+response, up to 30 seconds. Then it sends the search again without counting a retry, until the wait for the
+search ends, or for 15 seconds when it starts a search without waiting for it. Make the
 idempotency key yourself only when the search must survive a restart of your program, for example in a queue job: make
 it once, store it with the job, and pass it each time the job runs.
 

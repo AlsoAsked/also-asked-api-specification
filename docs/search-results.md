@@ -34,9 +34,10 @@ the `answer_excerpt` field is `answer_excerpt` in Python and `answerExcerpt` in 
 
 Each SDK also has helpers for the tree of results. The depth-first helper of a search, a query, or a result visits each
 result before its child results, so one loop reads every result: `results_depth_first()` in Python, and
-`resultsDepthFirst()` in TypeScript and PHP. A query has a helper that says whether its status is `success`, and a
-search has helpers that say whether it's complete and whether it's deleted. For the names of the helpers in each SDK,
-see [Python SDK](./sdk-python.md), [TypeScript SDK](./sdk-typescript.md), or [PHP SDK](./sdk-php.md).
+`resultsDepthFirst()` in TypeScript and PHP. A query has a helper that says whether its status is `success`:
+`is_success` in Python, `isSuccess` in TypeScript, and `isSuccess()` in PHP. A search has helpers that say whether it's
+complete and whether it's deleted: `is_complete` and `is_deleted` in Python, `isComplete` and `isDeleted` in TypeScript,
+and `isComplete()` and `isDeleted()` in PHP. A search in a list of your searches has the deleted helper too.
 
 ## Search fields
 

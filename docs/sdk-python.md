@@ -55,10 +55,14 @@ To pass the API key yourself, use `AlsoAskedClient(api_key)`. Both take the clie
 [Retries, timeouts, and deadlines](#retries-timeouts-and-deadlines).
 
 The SDK picks the API from the prefix of the API key: `aa-live-` for the live API, and `aa-sandbox-` for the sandbox
-API. With another prefix, the client needs `base_url`. In tests, pass `environment=Environment.SANDBOX`: a live API
+API. With another prefix, the client needs `base_url`, with the API version in its path, such as
+`https://example.test/v1.1`, over HTTPS or over HTTP to a loopback address. The client's `environment` property is the
+API that it calls: `Environment.LIVE`, `Environment.SANDBOX`, or `None` for another base URL with a key of another
+prefix. In tests, pass `environment=Environment.SANDBOX`: a live API
 key then raises `ConfigurationError` before the client sends any request, so a test can't spend live credits. See
-[Sandbox API](./sandbox.md). For each option in code, see the
-[configuration example](https://github.com/AlsoAsked/also-asked-python/blob/main/examples/core/configuration.py).
+[Sandbox API](./sandbox.md). The
+[configuration example](https://github.com/AlsoAsked/also-asked-python/blob/v1.0.1/examples/core/configuration.py)
+creates a client with options.
 
 A client can't change after you create it, and you can share it between threads. Create one client for each process.
 If your server or task queue forks worker processes, for example Gunicorn or Celery, create the client in each worker
@@ -90,6 +94,11 @@ the client with an `async with` block or `await client.close()`. The SDK support
 
 Each method has a docstring with an example, and each field of each object is documented, so your editor shows how to
 call a method. `verify_webhook()` is a function of the `alsoasked` module, not a method of the client.
+
+A search, a page of searches, and an account have the response metadata in their `meta` field, and `delete_search()`
+returns it: `request_id`, `ray_id`, `credits`, `rate_limit` (with `limit`, `remaining`, and `reset_at`),
+`idempotency_key` for a search, and `replayed`, which is `True` when the API returned the search that an earlier request
+with the same idempotency key created. The searches in a page, and a search from a webhook event, have no metadata.
 
 ## Wait for a search
 
@@ -211,7 +220,7 @@ with AlsoAskedClient.from_env() as client:
 ```
 
 To retry in your own loop instead, with `max_retries=0` and one idempotency key for every attempt, see the
-[retry loop example](https://github.com/AlsoAsked/also-asked-python/blob/main/examples/core/retry_loop.py).
+[retry loop example](https://github.com/AlsoAsked/also-asked-python/blob/v1.0.1/examples/core/retry_loop.py).
 
 With the default options, a call takes at most these times:
 
@@ -293,13 +302,34 @@ except alsoasked.AlsoAskedError as error:
 
 <!-- contract:end -->
 
-Each error has the `retryable` property. An error from a response has `request_id` if the response had an
-`X-Request-Id` header, and `request_ids` lists the request ID of each attempt. Send the request ID to support with a
-question about a request. An error response without an error type, for example an HTML page from a
-proxy, raises `APIError` with its status code in `status_code`, or `RateLimitError` for a `429 Too Many Requests`
-response. A `3xx` response raises `UnexpectedResponseError`. For each error type, see [Errors](./errors.md). The
-[error handling example](https://github.com/AlsoAsked/also-asked-python/blob/main/examples/core/handle_errors.py)
-handles each error class.
+Each error has the `retryable` property. An error from a response has `request_id` if the response had an `X-Request-Id`
+header. `APIError`, `APIConnectionError`, `UnexpectedResponseError`, and `SearchOutcomeUnknownError`, and the classes
+that extend them, also have `request_ids`, which lists the request ID of each response. Send the request ID to support
+with a question about a request. An error response without an error type, for example an HTML page from a proxy, raises
+`APIError` with its status code in `status_code`, or `RateLimitError` for a `429 Too Many Requests` response. A `3xx`
+response raises `UnexpectedResponseError`. For a search whose earlier attempt got no response, a `409 Conflict`
+response, or a `5xx` response other than the error type `internal_server`, the SDK raises `SearchOutcomeUnknownError`
+instead of the error of the last response, unless that response shows that AlsoAsked created no search: the error types
+`invalid_body`, `insufficient_credits`, `validation`, and `idempotency_key_mismatch`. For each error type, see
+[Errors](./errors.md). The [error handling
+example](https://github.com/AlsoAsked/also-asked-python/blob/v1.0.1/examples/core/handle_errors.py) handles each error
+class.
+
+The errors without an API error type are raised in these cases:
+
+- **`ConfigurationError`:** the client's setup or a webhook signing key isn't valid, for example a missing API key,
+  a base URL that the SDK can't use, or an API key for the other environment. The SDK sends nothing.
+- **`InvalidArgumentError`:** an argument of a call fails a check before any request, for example an empty list of
+  terms. The SDK sends nothing.
+- **`APIConnectionError`:** no response arrived after the retries, or a `2xx` body was cut off.
+  `APITimeoutError` extends it, for a time limit that ended with no response.
+- **`UnexpectedResponseError`:** a `3xx` response, or a complete `2xx` body that the SDK can't decode.
+- **`SearchOutcomeUnknownError`, `SearchWaitTimeoutError`, and `SearchDeletedError`:** see the following list and
+  [Wait for a search](#wait-for-a-search).
+- **`WebhookVerificationError` and `WebhookMalformedBodyError`:** see
+  [Webhooks in your framework](#webhooks-in-your-framework).
+- **`WebhookBodyTooLargeError`:** the SDK never raises it. It exists for a handler that limits the body that it reads.
+  See [Webhooks in your framework](#webhooks-in-your-framework).
 
 These errors need a decision in your code:
 
@@ -310,22 +340,25 @@ These errors need a decision in your code:
   [Retry a search safely](./retry-a-search-safely.md).
 - **`SearchWaitTimeoutError`:** the search is still running. Call `wait_for_search()` with the `search_id` of the error.
 - **`RateLimitError`:** the SDK's retries ended, or the `Retry-After` time is later than `max_retry_wait` allows. Wait
-  for `retry_after` seconds if it isn't `None`, then send the request again. See [Rate limits](./rate-limits.md).
+  for `retry_after` seconds if it isn't `None`, then send the request again. An error from `iterate_searches()` has the
+  `page` to continue from. See [Rate limits](./rate-limits.md).
 
 The Python SDK never raises `WebhookBodyTooLargeError`: `verify_webhook()` takes a body that your framework already
 read, so the body limit is the limit of your framework.
 
 ## Webhooks in your framework
 
-`alsoasked.verify_webhook()` takes the raw body, the headers, and your webhook signing key. It verifies the signature,
-refuses a webhook event that is more than 5 minutes older or newer than the clock of your server, and returns the
-event with its search. A refused webhook event raises `WebhookVerificationError`, with the cause in `reason`: answer
-it with `401 Unauthorized`. A webhook event with a valid signature but a body that the SDK can't read raises
-`WebhookMalformedBodyError`: answer it with a `2xx` status code, so AlsoAsked doesn't send it again. One signing key
-signs the events of both APIs, so compare `event.environment` with the environment of your app, and answer an event of
-the other API with a `2xx` status code without using it. A webhook event in the v1 format has an `environment` of
-`None`. Answer each webhook event within 30 seconds, and do the work in a queued job. See
-[Verify webhook signatures](./verify-webhook-signatures.md).
+`alsoasked.verify_webhook()` takes the raw body, the headers, and your webhook signing key. An empty signing key, or one
+with spaces around it, raises `ConfigurationError`, so set the key before your server receives a webhook event. It
+verifies the signature, refuses a webhook event that is more than 5 minutes older or newer than the clock of your
+server, and returns the event with its search. A refused webhook event raises `WebhookVerificationError`, with the cause
+in `reason`: answer it with `401 Unauthorized`. A webhook event with a valid signature but a body that the SDK can't
+read raises `WebhookMalformedBodyError`: answer it with a `2xx` status code, so AlsoAsked doesn't send it again. One
+signing key signs the events of both APIs, so compare `event.environment` with the `environment` property of your
+client, and answer an event of the other API with a `2xx` status code without using it. A webhook event in the v1
+format, for a search that you performed with API `v1`, has an `environment` of `None`: use it only for a search that
+your app performed. Answer each webhook event within 30 seconds, and do the work in a queued job. See [Verify webhook
+signatures](./verify-webhook-signatures.md).
 
 <!-- snippet: python/verify_webhook -->
 ```python
@@ -377,9 +410,9 @@ perform large searches with `notify_webhooks=False` and get them with `get_searc
 | FastAPI | `await request.body()` | None. With `max_body_size`, a larger body gets `413 Content Too Large`. | If you set `max_body_size`, set it to more than your largest webhook event. |
 
 The SDK repository has a complete handler for
-[Django](https://github.com/AlsoAsked/also-asked-python/tree/main/examples/webhooks/django),
-[Flask](https://github.com/AlsoAsked/also-asked-python/tree/main/examples/webhooks/flask), and
-[FastAPI](https://github.com/AlsoAsked/also-asked-python/tree/main/examples/webhooks/fastapi).
+[Django](https://github.com/AlsoAsked/also-asked-python/tree/v1.0.1/examples/webhooks/django),
+[Flask](https://github.com/AlsoAsked/also-asked-python/tree/v1.0.1/examples/webhooks/flask), and
+[FastAPI](https://github.com/AlsoAsked/also-asked-python/tree/v1.0.1/examples/webhooks/fastapi).
 
 ## Queue jobs and large searches
 
@@ -424,8 +457,8 @@ if __name__ == "__main__":
 ```
 
 A search with 1,000 terms at a depth of 3 has a body of about 250 MB. On Python 3.11, decoding that body into objects
-took about 1.3 seconds, and the process used about 3.4 times the size of the body in memory at its peak. The SDK needs
-no setting for it, only enough memory for the process.
+took under 2 seconds when AlsoAsked measured it, and the process used about 3.4 times the size of the body in memory at
+its peak. The SDK needs no setting for it, only enough memory for the process.
 
 ## HTTP client and network
 
@@ -574,8 +607,8 @@ To get the error at once, pass `max_retries=0`.
 
 The SDK follows semantic versioning, from version 1.0.0, and version 1 calls version v1.1 of the AlsoAsked API. A minor
 version can stop supporting a version of Python that has reached its end of life: the SDK supports Python 3.11 until
-2027-10-31. Because `http_client` takes httpx2 types, support for httpx2 3 comes in a new major version. Only the
-current major version gets fixes.
+2027-10-31. Because `http_client` takes httpx2 types, support for httpx2 3 comes in a new major version. A deprecated
+name keeps working for at least 6 months, and a major version removes it. Only the current major version gets fixes.
 
 - [Source code](https://github.com/AlsoAsked/also-asked-python)
 - [Examples](https://github.com/AlsoAsked/also-asked-python/tree/main/examples)

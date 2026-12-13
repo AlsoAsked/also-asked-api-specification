@@ -20,10 +20,11 @@ HTTP requests yourself: the SDK does the parts of an integration that are easy t
   charge you twice. See
   [Retry a search safely](./retry-a-search-safely.md).
 - **Retries what's safe to retry.** The SDK sends a request again after no response, a `5xx` status code other than
-  `525` and `526`, or a `429 Too Many Requests` response with a wait of up to 60 seconds, 2 times by default. It waits until the time in the
-  `Retry-After` header. See [Rate limits](./rate-limits.md).
-- **Has an error class for each error type.** Each error has the request ID for support, and says whether you can
-  send the request again. See [Errors](./errors.md).
+  `525` and `526`, or a `429 Too Many Requests` response with a wait of up to 60 seconds, 2 times by default. After a
+  `429 Too Many Requests` response, it waits until the time in the `Retry-After` header, and otherwise it waits up to 2
+  seconds. See [Rate limits](./rate-limits.md).
+- **Has an error class for each error type.** Each error says whether you can send the request again, and an error from
+  a response has the request ID for support. See [Errors](./errors.md).
 - **Verifies webhook events.** The SDK verifies the signature of a webhook event, refuses an old webhook event, and
   returns the event as an object. See [Verify webhook signatures](./verify-webhook-signatures.md).
 - **Picks the API from the API key.** A live API key goes to the live API, and a sandbox API key goes to the sandbox

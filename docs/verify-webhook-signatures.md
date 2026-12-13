@@ -47,8 +47,17 @@ returns the event with its search. Answer each result in this way:
   Answer with a `2xx` status code, so that AlsoAsked doesn't send the same body again.
 - **A webhook event of the other API:** one webhook signing key signs the webhook events of the live API and the sandbox
   API. Compare the environment of the event with the environment of your app, and answer an event of the other API
-  with a `2xx` status code without using it. An event in the v1 format has no environment.
+  with a `2xx` status code without using it. The client has the environment of your app: `environment` in Python
+  and TypeScript, and `environment()` in PHP. In PHP, compare with the `is()` method of the event's environment,
+  because `===` with an `Environment` case is always `false`.
+- **A webhook event in the v1 format:** AlsoAsked sends a webhook event in the v1 format for a search that you
+  performed with API `v1`. It has no environment. Use it only for a search that your app performed, as the following
+  handlers do, and otherwise answer it with a `2xx` status code without using it.
 - **Any other webhook event:** answer within 30 seconds, and do the work in a queued job.
+
+Set your webhook signing key, for example in the `ALSOASKED_WEBHOOK_SIGNING_KEY` environment variable, before your
+server receives a webhook event. An empty signing key makes the verify function raise its configuration error, so a
+handler that reads a missing variable as an empty string answers every webhook event with `500 Internal Server Error`.
 
 The following handlers come from the SDK repositories, which also have handlers for other frameworks.
 
@@ -256,7 +265,8 @@ endpoint:
 
 The following `verify` function in Python uses only the standard library and needs Python 3.10 or later. The function
 returns `True` if the signature is correct and the timestamp is recent. Otherwise, the function returns `False`, also
-when a header is missing.
+when a header is missing. If the signing key is empty, the function raises an error instead: anyone can make a signature
+with an empty key, so an empty key is a setup mistake, not a webhook event to answer.
 
 ```python
 import hashlib
@@ -274,7 +284,12 @@ def verify(signing_key: str, raw_body: bytes, timestamp: str | None, signature: 
         raw_body: The request body as bytes, exactly as your server received it.
         timestamp: The value of the X-AlsoAsked-Timestamp header, or None if the header is missing.
         signature: The value of the X-AlsoAsked-Signature header, or None if the header is missing.
+
+    Raises:
+        ValueError: If the signing key is empty.
     """
+    if not signing_key:
+        raise ValueError("The webhook signing key is empty.")
     if timestamp is None or signature is None:
         return False
     # A Unix time in seconds has about 10 digits. The length check also keeps int() from failing on a huge value.
@@ -321,7 +336,9 @@ def alsoasked_webhook():
 ### Verify a signature in Node.js
 
 The following `verify` function in Node.js uses the `crypto` module. The function returns `true` if the signature is
-correct and the timestamp is recent. Otherwise, the function returns `false`, also when a header is missing.
+correct and the timestamp is recent. Otherwise, the function returns `false`, also when a header is missing. If the
+signing key is empty, the function throws an error instead: anyone can make a signature with an empty key, so an empty
+key is a setup mistake, not a webhook event to answer.
 
 ```javascript
 const crypto = require('node:crypto');
@@ -336,8 +353,12 @@ const MAX_AGE_SECONDS = 300; // 5 minutes
  * @param {string | undefined} timestamp The value of the X-AlsoAsked-Timestamp header.
  * @param {string | undefined} signature The value of the X-AlsoAsked-Signature header.
  * @returns {boolean} true if the signature is correct and the timestamp is recent.
+ * @throws {Error} if the signing key is empty.
  */
 function verify(signingKey, rawBody, timestamp, signature) {
+  if (typeof signingKey !== 'string' || signingKey === '') {
+    throw new Error('The webhook signing key is empty.');
+  }
   if (typeof timestamp !== 'string' || typeof signature !== 'string') {
     return false;
   }
@@ -402,7 +423,8 @@ a search with 1,000 terms can be about 250 MB at a depth of `3`. See [Webhook re
 
 The following `verify` function in PHP uses the `hash_hmac` function and the `hash_equals` function. The function
 returns `true` if the signature is correct and the timestamp is recent. Otherwise, the function returns `false`, also
-when a header is missing.
+when a header is missing. If the signing key is empty, the function throws an error instead: anyone can make a signature
+with an empty key, so an empty key is a setup mistake, not a webhook event to answer.
 
 ```php
 <?php
@@ -420,9 +442,14 @@ const MAX_AGE_SECONDS = 300; // 5 minutes
  * @param string|null $signature The value of the X-AlsoAsked-Signature header, or null if the header is missing.
  *
  * @return bool true if the signature is correct and the timestamp is recent.
+ *
+ * @throws InvalidArgumentException if the signing key is empty.
  */
 function verify(string $signingKey, string $rawBody, ?string $timestamp, ?string $signature): bool
 {
+    if ($signingKey === '') {
+        throw new InvalidArgumentException('The webhook signing key is empty.');
+    }
     if ($timestamp === null || $signature === null) {
         return false;
     }
@@ -508,7 +535,7 @@ address doesn't show that AlsoAsked sent a webhook event, so verify the signatur
 | --- | --- | --- |
 | The signature never matches. | Your code makes the signature from different bytes or with a different key. The usual causes are JSON that your code parsed and serialized again, values joined in the wrong order, and an old webhook signing key. | Check each item in [Common mistakes](#common-mistakes). If you lost the webhook signing key, select **Regenerate signing key**. |
 | The signature matches only for some webhook events. | Your server, your proxy, or your web framework changes the request body, for example it trims the request body or changes the character encoding. | Read the raw request body before any middleware changes the request body. |
-| An SDK raises its verification error, or the `verify` function returns `false`, for every webhook event, but the signature is correct. | The clock on your server is wrong, so the timestamp looks older than 5 minutes. | Synchronize the clock on your server, for example with the Network Time Protocol (NTP). |
+| An SDK raises its verification error, or the `verify` function returns `false`, for every webhook event, but the signature is correct. | The clock on your server is wrong, so the timestamp looks more than 5 minutes older or newer than the clock of your server. | Synchronize the clock on your server, for example with the Network Time Protocol (NTP). |
 | Node.js throws `RangeError` from `crypto.timingSafeEqual`. | The 2 buffers have different lengths. | Compare the lengths of the 2 buffers before you call `crypto.timingSafeEqual`, as the Node.js `verify` function does. |
 
 ## Related

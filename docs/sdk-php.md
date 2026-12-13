@@ -25,8 +25,10 @@ The SDK needs PHP 8.3 or later, with Guzzle or symfony/http-client.
 
 The SDK sends its requests with Guzzle 7.17.4 or later, or with `symfony/http-client` 7.4 or later. If your project
 already uses the Symfony HTTP client, leave `guzzlehttp/guzzle` out of the command. The SDK needs the `json` and `hash`
-extensions, and asks for compressed responses if the `zlib` extension is loaded. To move from version 1 of the SDK, see
-the [upgrade guide](https://github.com/AlsoAsked/also-asked-php/blob/main/UPGRADE.md).
+extensions, and asks for compressed responses if the `zlib` extension is loaded. Version 2 needs PHP 8.3 or later,
+and its default depth is 2, where version 1 used API `v1` with a default depth of 3: pass `depth: 3` in `SearchOptions`
+to keep the results of version 1. To move from version 1 of the SDK, see the
+[upgrade guide](https://github.com/AlsoAsked/also-asked-php/blob/v2.0.1/UPGRADE.md).
 
 To perform a first search, set the `ALSOASKED_API_KEY` environment variable to a sandbox API key, then run this code.
 See the [Quickstart](./quickstart.md).
@@ -67,8 +69,10 @@ The SDK picks the API from the prefix of the API key: `aa-live-` for the live AP
 API. With another prefix, the client needs `baseUrl`, with the API version in its path, such as
 `https://example.test/v1.1`, over HTTPS or over HTTP to a loopback address. In tests, pass `environment:
 Environment::Sandbox`: a live API key then throws `ConfigurationException` before the client sends any request, so a
-test can't spend live credits. See [Sandbox API](./sandbox.md). For each option in code, see the [configuration
-example](https://github.com/AlsoAsked/also-asked-php/blob/main/examples/core/configuration.php).
+test can't spend live credits. See [Sandbox API](./sandbox.md). The client's `environment()` method returns the API that
+it calls: `Environment::Live`, `Environment::Sandbox`, or `null` for another base URL with a key of another prefix. The
+[configuration example](https://github.com/AlsoAsked/also-asked-php/blob/v2.0.1/examples/core/configuration.php) creates
+a client with options.
 
 A client can't change after you create it, so you can share one client across your app, for example as a singleton in
 your service container. It needs no closing, because PHP frees the HTTP client that it creates with it: `close()` does
@@ -98,6 +102,11 @@ Each method has a doc comment with an example, and each property of each object 
 to call a method. `Webhooks::verify()` is a static method of the `Webhooks` class, not a method of the client.
 `iterateSearches()` returns an iterable for `foreach`. The search methods take the terms as an array, or one term as a
 string, and the other search inputs as a `SearchOptions` object.
+
+A search, a page of searches, and an account have the response metadata in their `meta` property, and `deleteSearch()`
+returns it: `requestId`, `rayId`, `credits`, `rateLimit` (with `limit`, `remaining`, and `resetAt`), `idempotencyKey`
+for a search, and `replayed`, which is `true` when the API returned the search that an earlier request with the same
+idempotency key created. The searches in a page, and a search from a webhook event, have no metadata.
 
 ## Wait for a search
 
@@ -219,7 +228,7 @@ echo "Search {$search->id}: {$search->status?->value}\n";
 ```
 
 To retry in your own loop instead, with `maxRetries: 0` and one idempotency key for every attempt, see the
-[retry loop example](https://github.com/AlsoAsked/also-asked-php/blob/main/examples/core/retry_loop.php).
+[retry loop example](https://github.com/AlsoAsked/also-asked-php/blob/v2.0.1/examples/core/retry_loop.php).
 
 With the default options, a call takes at most these times:
 
@@ -240,7 +249,8 @@ of any call.
 
 ## Errors
 
-Each exception that the SDK throws extends `AlsoAskedException`, apart from the `LogicException` that `unserialize()`
+Each exception that the SDK throws extends `AlsoAskedException`, apart from two `LogicException`s: the one that
+`Client::create()`, the version 1 client, throws with a link to the upgrade guide, and the one that `unserialize()`
 throws for a client. Catch the exceptions that you handle differently, then `AlsoAskedException`. Import the namespace
 under an alias, as this example does, because Laravel and Symfony have classes with the same names, such as
 `ValidationException` and `AuthenticationException`.
@@ -304,9 +314,29 @@ Each exception has the `retryable` property. An exception from a response has `r
 `SearchOutcomeUnknownException` also have `requestIds`, which lists the request ID of each response. Send the request ID
 to support with a question about a request. An error response without an error type, for example an HTML page from a
 proxy, throws `ApiException` with its status code in `statusCode`, or `RateLimitException` for a `429 Too Many Requests`
-response. A `3xx` response throws `UnexpectedResponseException`. For each error type, see [Errors](./errors.md). The
-[error handling example](https://github.com/AlsoAsked/also-asked-php/blob/main/examples/core/handle_errors.php) handles
-each exception class.
+response. A `3xx` response throws `UnexpectedResponseException`. For a search whose earlier attempt got no response, a
+`409 Conflict` response, or a `5xx` response other than the error type `internal_server`, the SDK throws
+`SearchOutcomeUnknownException` instead of the error of the last response, unless that response shows that AlsoAsked
+created no search: the error types `invalid_body`, `insufficient_credits`, `validation`, and `idempotency_key_mismatch`.
+For each error type, see [Errors](./errors.md). The [error handling
+example](https://github.com/AlsoAsked/also-asked-php/blob/v2.0.1/examples/core/handle_errors.php) handles each exception
+class.
+
+The exceptions without an API error type are thrown in these cases:
+
+- **`ConfigurationException`:** the client's setup or a webhook signing key isn't valid, for example a missing API key,
+  a base URL that the SDK can't use, or an API key for the other environment. The SDK sends nothing.
+- **`InvalidArgumentException`:** an argument of a call fails a check before any request, for example an empty list of
+  terms. The SDK sends nothing.
+- **`ApiConnectionException`:** no response arrived after the retries, or a `2xx` body was cut off.
+  `ApiTimeoutException` extends it, for a time limit that ended with no response.
+- **`UnexpectedResponseException`:** a `3xx` response, or a complete `2xx` body that the SDK can't decode.
+- **`SearchOutcomeUnknownException`, `SearchWaitTimeoutException`, and `SearchDeletedException`:** see the following
+  list and [Wait for a search](#wait-for-a-search).
+- **`WebhookVerificationException` and `WebhookMalformedBodyException`:** see
+  [Webhooks in your framework](#webhooks-in-your-framework).
+- **`WebhookBodyTooLargeException`:** the SDK never throws it. It exists for a handler that limits the body that it
+  reads.
 
 These exceptions need a decision in your code:
 
@@ -330,11 +360,13 @@ and your webhook signing key. The header names can be in any case, and the keys 
 `ConfigurationException`. A refused webhook event throws `WebhookVerificationException`, with the cause in `reason`:
 answer it with `401 Unauthorized`. A webhook event with a valid signature but a body that the SDK can't read throws
 `WebhookMalformedBodyException`: answer it with a `2xx` status code, so AlsoAsked doesn't send it again. One signing key
-signs the events of both APIs, so compare `$event->environment` with the environment of your app, and answer an event of
-the other API with a `2xx` status code without using it. A webhook event in the v1 format has an `environment` of
-`null`. Answer each webhook event within 30 seconds, and do the work in a queued job. See [Verify webhook
-signatures](./verify-webhook-signatures.md), which has a Laravel route. This example verifies a webhook event without
-a framework:
+signs the events of both APIs, so compare the event's environment with the environment of your app, for example with
+`$event->environment?->is(Environment::Live)`, and answer an event of the other API with a `2xx` status code without
+using it. The event's environment is an `EnvironmentValue`, so `===` with an `Environment` case is always `false`. A
+webhook event in the v1 format, for a search that you performed with API `v1`, has an `environment` of `null`: use it
+only for a search that your app performed. Answer each webhook event within 30 seconds, and do the work in a queued job.
+See [Verify webhook signatures](./verify-webhook-signatures.md), which has a Laravel route. This example verifies a
+webhook event without a framework:
 
 <!-- snippet: php/verify_webhook -->
 ```php
@@ -404,22 +436,35 @@ get them with `getSearch()`.
 
 | Framework | Raw body and headers | Body limit | Settings |
 | --- | --- | --- | --- |
-| Laravel | `$request->getContent()` and `$request->headers->all()` | `post_max_size` of PHP, 8 MB by default: the `ValidatePostSize` middleware answers a larger body with `413 Content Too Large`. From Laravel 13, the `TrimStrings` and `ConvertEmptyStringsToNull` middleware decode a JSON body, and answer `413 Content Too Large` when its keys add up to more than 20 MB, which a search with a few hundred terms can reach. | `post_max_size` in `php.ini` or the PHP-FPM pool, more than your largest webhook event. In `bootstrap/app.php`, skip the 2 middleware for the webhook route: `$middleware->trimStrings(except: [$isWebhook])` and `$middleware->convertEmptyStringsToNull(except: [$isWebhook])`, with `$isWebhook = fn (Request $request): bool => $request->is('alsoasked/webhook')`. Put the route in `routes/api.php`, which `php artisan install:api` creates, so that CSRF protection doesn't refuse it. |
+| Laravel | `$request->getContent()` and `$request->headers->all()` | `post_max_size` of PHP, 8 MB by default: the `ValidatePostSize` middleware answers a larger body with `413 Content Too Large`. From Laravel 13, the `TrimStrings` and `ConvertEmptyStringsToNull` middleware decode a JSON body, and answer `413 Content Too Large` when its keys add up to more than 20 MB, which a search with a few hundred terms can reach. | `post_max_size` in `php.ini` or the PHP-FPM pool, more than your largest webhook event. In `bootstrap/app.php`, skip the 2 middleware for the webhook route: `$middleware->trimStrings(except: [$isWebhook])` and `$middleware->convertEmptyStringsToNull(except: [$isWebhook])`, with `$isWebhook = fn (Request $request): bool => $request->is('api/alsoasked/webhook')`, because Laravel puts the `api/` prefix in front of the routes in `routes/api.php`. Put the route in `routes/api.php`, which `php artisan install:api` creates, so that CSRF protection doesn't refuse it. |
 | Symfony | `$request->getContent()` and `$request->headers->all()` | None | None |
 | PSR-7 | `(string) $request->getBody()` and `$request->getHeaders()` | The limit of your framework | The settings of your framework |
 | Plain PHP | `file_get_contents('php://input')` and `$_SERVER` | None. For a JSON body over `post_max_size`, PHP logs a warning, but still reads the body. | None |
 
 The SDK repository has a complete handler for
-[Laravel](https://github.com/AlsoAsked/also-asked-php/tree/main/examples/webhooks/laravel) and
-[Symfony](https://github.com/AlsoAsked/also-asked-php/tree/main/examples/webhooks/symfony).
+[Laravel](https://github.com/AlsoAsked/also-asked-php/tree/v2.0.1/examples/webhooks/laravel) and
+[Symfony](https://github.com/AlsoAsked/also-asked-php/tree/v2.0.1/examples/webhooks/symfony). The Laravel example sets
+`apiPrefix: ''` in `bootstrap/app.php`, so its route is `alsoasked/webhook`, without the `api/` prefix.
+
+In Laravel, also set up these things:
+
+- **The signing key:** the route reads it with `config()->string('services.alsoasked.webhook_signing_key')`, so add
+  `'alsoasked' => ['webhook_signing_key' => env('ALSOASKED_WEBHOOK_SIGNING_KEY')]` to `config/services.php`.
+- **The API key under `config:cache`:** after `php artisan config:cache`, Laravel doesn't read the `.env` file, so
+  `AlsoAskedClient::fromEnv()` finds the API key only in a real environment variable. Put the API key in
+  `config/services.php` too, as `'api_key' => env('ALSOASKED_API_KEY')`, and create the client from the configuration.
+- **The client in a queue job:** the Laravel container can't create the client for the `handle()` method of a job by
+  itself, because the client needs the API key. Bind the client in the `register()` method of a service provider, with
+  `$this->app->singleton(AlsoAskedClient::class, $makeClient)`, where `$makeClient` is a function that returns
+  `new AlsoAskedClient(config()->string('services.alsoasked.api_key'))`.
 
 ## Queue jobs and large searches
 
 A job that performs a search can run more than once, for example when a worker stops. Create the idempotency key when
-you create the job, and store it with the job. Each run then returns the same search, and AlsoAsked charges once, if
-the run is within 24 hours of the first request and sends the same terms in the same order with the same options. See
-[Retry a search safely](./retry-a-search-safely.md). This job is for Laravel, and the SDK repository also has a
-[Symfony Messenger handler](https://github.com/AlsoAsked/also-asked-php/blob/main/examples/jobs/symfony_messenger.php):
+you create the job, and store it with the job. Each run then returns the same search, and AlsoAsked charges once, if the
+run is within 24 hours of the first request and sends the same terms in the same order with the same options. See [Retry
+a search safely](./retry-a-search-safely.md). This job is for Laravel, and the SDK repository also has a [Symfony
+Messenger handler](https://github.com/AlsoAsked/also-asked-php/blob/v2.0.1/examples/jobs/symfony_messenger.php):
 
 <!-- snippet: php/queue_job_laravel -->
 ```php

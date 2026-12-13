@@ -23,13 +23,15 @@ To perform a search on the live API, do the following steps:
 
 1. Choose the terms that you want results for. A search has 1 to 1,000 terms.
 2. Send the terms to `POST https://alsoaskedapi.com/v1.1/search` with your API key. With an SDK, call its
-   `performSearch` method. With HTTP, put your API key in the `X-Api-Key` header and the terms in the `terms` field of
-   the JSON request body.
-3. Read the search. If the search is complete, it has one query for each unique term. Each query has the status of its
-   term and the results. If the search isn't complete, its `queries` field is `null`. Get the search later with its ID.
+   `perform_search` method in Python, or its `performSearch` method in TypeScript and PHP. With HTTP, put your API key
+   in the `X-Api-Key` header and the terms in the `terms` field of the JSON request body.
+3. Read the search. A complete search has one query for each unique term. Each query has the status of its term and the
+   results. An SDK returns the search when it's complete. With HTTP, a synchronous search that isn't complete after 90
+   seconds has `null` in the `queries` field: get the search later with its ID.
 
-The following sections perform a synchronous search for 3 terms at a depth of 3, in English, for a location in the
-United Kingdom.
+The following sections perform a search for 3 terms at a depth of 3, in English, for a location in the United Kingdom.
+A search with more than 1 term is an asynchronous search in the SDKs: the SDK sends it, then checks it until it's
+complete. The HTTP example sends a synchronous search.
 
 ### Perform a search with the Python SDK
 

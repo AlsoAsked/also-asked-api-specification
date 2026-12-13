@@ -47,6 +47,10 @@ for (const query of search.queries) {
 console.log(`Credits left: ${search.meta?.credits ?? 'unknown'}`);
 ```
 
+The examples on these pages are TypeScript. Save one in a `.mjs` file if it has no types, as this one has none. Node.js
+22.18 or later runs a `.ts` file with types too. On an earlier version of Node.js, run it with a TypeScript runner such
+as `tsx`, or compile it with `tsc` first.
+
 ## Create a client
 
 `AlsoAskedClient.fromEnv()` creates a client from these environment variables, which it reads from `process.env`, or
@@ -61,10 +65,14 @@ of the request, as the [serverless example](#runtimes-and-deployment) does. Both
 [Retries, timeouts, and deadlines](#retries-timeouts-and-deadlines). Times are in milliseconds.
 
 The SDK picks the API from the prefix of the API key: `aa-live-` for the live API, and `aa-sandbox-` for the sandbox
-API. With another prefix, the client needs `baseUrl`. In tests, pass `environment: Environment.SANDBOX`: a live API
+API. With another prefix, the client needs `baseUrl`, with the API version in its path, such as
+`https://example.test/v1.1`, over HTTPS or over HTTP to a loopback address. The client's `environment` property is the
+API that it calls: `Environment.LIVE`, `Environment.SANDBOX`, or `null` for another base URL with a key of another
+prefix. In tests, pass `environment: Environment.SANDBOX`: a live API
 key then throws `ConfigurationError` before the client sends any request, so a test can't spend live credits. See
-[Sandbox API](./sandbox.md). For each option in code, see the
-[configuration example](https://github.com/AlsoAsked/also-asked-typescript/blob/main/examples/core/configuration.ts).
+[Sandbox API](./sandbox.md). The
+[configuration example](https://github.com/AlsoAsked/also-asked-typescript/blob/v1.0.1/examples/core/configuration.ts)
+creates a client with options.
 
 A client can't change after you create it, so you can share one client across your app. It holds no connections, so it
 needs no closing: `close()` does nothing, and exists so that code written for the other SDKs works unchanged.
@@ -91,6 +99,11 @@ needs no closing: `close()` does nothing, and exists so that code written for th
 Each method has a doc comment with an example, and each property of each object is documented, so your editor shows how
 to call a method. `verifyWebhook()` is a function that the `alsoasked` package exports, not a method of the client.
 `iterateSearches()` returns an asynchronous iterator for `for await`.
+
+A search, a page of searches, and an account have the response metadata in their `meta` property, and `deleteSearch()`
+returns it: `requestId`, `rayId`, `credits`, `rateLimit` (with `limit`, `remaining`, and `resetAt`), `idempotencyKey`
+for a search, and `replayed`, which is `true` when the API returned the search that an earlier request with the same
+idempotency key created. The searches in a page, and a search from a webhook event, have no metadata.
 
 ## Wait for a search
 
@@ -223,7 +236,7 @@ console.log(`Search ${search.id}: ${search.status}`);
 ```
 
 To retry in your own loop instead, with `maxRetries: 0` and one idempotency key for every attempt, see the
-[retry loop example](https://github.com/AlsoAsked/also-asked-typescript/blob/main/examples/core/retry-loop.ts).
+[retry loop example](https://github.com/AlsoAsked/also-asked-typescript/blob/v1.0.1/examples/core/retry-loop.ts).
 
 With the default options, a call takes at most these times:
 
@@ -314,13 +327,35 @@ try {
 
 <!-- contract:end -->
 
-Each error has the `retryable` property. An error from a response has `requestId` if the response had an
-`X-Request-Id` header, and `requestIds` lists the request ID of each attempt. Send the request ID to support with a
-question about a request. An error response without an error type, for example an HTML page from a
-proxy, throws `APIError` with its status code in `statusCode`, or `RateLimitError` for a `429 Too Many Requests`
-response. A `3xx` response throws `UnexpectedResponseError`. For each error type, see [Errors](./errors.md). The
-[error handling example](https://github.com/AlsoAsked/also-asked-typescript/blob/main/examples/core/handle-errors.ts)
-handles each error class.
+Each error has the `retryable` property. An error from a response has `requestId` if the response had an `X-Request-Id`
+header. `APIError`, `APIConnectionError`, `UnexpectedResponseError`, and `SearchOutcomeUnknownError`, and the classes
+that extend them, also have `requestIds`, which lists the request ID of each response. Send the request ID to support
+with a question about a request. An error response without an error type, for example an HTML page from a proxy, throws
+`APIError` with its status code in `statusCode`, or `RateLimitError` for a `429 Too Many Requests` response. A `3xx`
+response throws `UnexpectedResponseError`. For a search whose earlier attempt got no response, a `409 Conflict`
+response, or a `5xx` response other than the error type `internal_server`, the SDK throws `SearchOutcomeUnknownError`
+instead of the error of the last response, unless that response shows that AlsoAsked created no search: the error types
+`invalid_body`, `insufficient_credits`, `validation`, and `idempotency_key_mismatch`. For each error type, see
+[Errors](./errors.md). The [error handling
+example](https://github.com/AlsoAsked/also-asked-typescript/blob/v1.0.1/examples/core/handle-errors.ts) handles each
+error class.
+
+The errors without an API error type are thrown in these cases:
+
+- **`ConfigurationError`:** the client's setup or a webhook signing key isn't valid, for example a missing API key,
+  a base URL that the SDK can't use, or an API key for the other environment. The SDK sends nothing.
+- **`InvalidArgumentError`:** an argument of a call fails a check before any request, for example an empty list of
+  terms. The SDK sends nothing.
+- **`APIConnectionError`:** no response arrived after the retries, or a `2xx` body was cut off.
+  `APITimeoutError` extends it, for a time limit that ended with no response.
+- **`UnexpectedResponseError`:** a `3xx` response, or a complete `2xx` body that the SDK can't decode.
+- **`SearchOutcomeUnknownError`, `SearchWaitTimeoutError`, and `SearchDeletedError`:** see the following list and
+  [Wait for a search](#wait-for-a-search).
+- **`WebhookVerificationError` and `WebhookMalformedBodyError`:** see
+  [Webhooks in your framework](#webhooks-in-your-framework).
+- **`WebhookBodyTooLargeError`:** `verifyWebhook()` throws it when you pass a `Request` with a body larger than its
+  limit, 1 GiB by default. Answer with `413 Content Too Large`. See
+  [Webhooks in your framework](#webhooks-in-your-framework).
 
 These errors need a decision in your code:
 
@@ -337,16 +372,18 @@ These errors need a decision in your code:
 
 ## Webhooks in your framework
 
-`verifyWebhook()` verifies the signature, refuses a webhook event that is more than 5 minutes older or newer than the
-clock of your server, and returns the event with its search. It takes the raw body as a `Uint8Array`, the headers, and
-your webhook signing key. Where your framework gives you a web `Request`, pass the request and the signing key instead:
-`verifyWebhook(request, signingKey)`. A refused webhook event throws `WebhookVerificationError`, with the cause in
-`reason`: answer it with `401 Unauthorized`. A webhook event with a valid signature but a body that the SDK can't read
-throws `WebhookMalformedBodyError`: answer it with a `2xx` status code, so AlsoAsked doesn't send it again. One signing
-key signs the events of both APIs, so compare `event.environment` with the environment of your app, and answer an event
-of the other API with a `2xx` status code without using it. A webhook event in the v1 format has an `environment` of
-`null`. Answer each webhook event within 30 seconds, and do the work in a queued job. See
-[Verify webhook signatures](./verify-webhook-signatures.md).
+`verifyWebhook()` throws `ConfigurationError` for an empty signing key, or one with spaces around it, so set the key
+before your server receives a webhook event. It verifies the signature, refuses a webhook event that is more than 5
+minutes older or newer than the clock of your server, and returns the event with its search. It takes the raw body as a
+`Uint8Array`, the headers, and your webhook signing key. Where your framework gives you a web `Request`, pass the
+request and the signing key instead: `verifyWebhook(request, signingKey)`. A refused webhook event throws
+`WebhookVerificationError`, with the cause in `reason`: answer it with `401 Unauthorized`. A webhook event with a valid
+signature but a body that the SDK can't read throws `WebhookMalformedBodyError`: answer it with a `2xx` status code, so
+AlsoAsked doesn't send it again. One signing key signs the events of both APIs, so compare `event.environment` with the
+`environment` property of your client, and answer an event of the other API with a `2xx` status code without using it. A
+webhook event in the v1 format, for a search that you performed with API `v1`, has an `environment` of `null`: use it
+only for a search that your app performed. Answer each webhook event within 30 seconds, and do the work in a queued job.
+See [Verify webhook signatures](./verify-webhook-signatures.md).
 
 <!-- snippet: typescript/verify_webhook -->
 ```ts
@@ -410,11 +447,11 @@ has no limit. Raise the limits, or perform large searches with `notifyWebhooks: 
 | Cloudflare Workers | `request`, the web `Request` | 100 MB on the Free and Pro plans. A Worker has 128 MB of memory, so a body larger than about 25 MB fails first. | Perform large searches with `notifyWebhooks: false`. |
 
 The SDK repository has a complete handler for
-[Express](https://github.com/AlsoAsked/also-asked-typescript/tree/main/examples/webhooks/express),
-[Fastify](https://github.com/AlsoAsked/also-asked-typescript/tree/main/examples/webhooks/fastify),
-[Hono](https://github.com/AlsoAsked/also-asked-typescript/tree/main/examples/webhooks/hono),
-[Next.js](https://github.com/AlsoAsked/also-asked-typescript/blob/main/examples/nextjs/app/api/webhooks/alsoasked/route.ts),
-and [Cloudflare Workers](https://github.com/AlsoAsked/also-asked-typescript/blob/main/examples/workers/src/webhook.ts).
+[Express](https://github.com/AlsoAsked/also-asked-typescript/tree/v1.0.1/examples/webhooks/express),
+[Fastify](https://github.com/AlsoAsked/also-asked-typescript/tree/v1.0.1/examples/webhooks/fastify),
+[Hono](https://github.com/AlsoAsked/also-asked-typescript/tree/v1.0.1/examples/webhooks/hono),
+[Next.js](https://github.com/AlsoAsked/also-asked-typescript/blob/v1.0.1/examples/nextjs/app/api/webhooks/alsoasked/route.ts),
+and [Cloudflare Workers](https://github.com/AlsoAsked/also-asked-typescript/blob/v1.0.1/examples/workers/src/webhook.ts).
 
 ## Queue jobs and large searches
 
@@ -461,9 +498,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 ```
 
 A search with 1,000 terms at a depth of 3 has a body of about 250 MB. On Node.js 24, decoding that body into objects
-took about 0.4 seconds, and the process peaked at about 1.2 GB of memory, about 5 times the size of the body. If the
-process runs out of memory, raise the heap size of Node.js with `--max-old-space-size`. A Cloudflare Worker has 128 MB
-of memory, so get large searches in Node.js, Bun, or Deno.
+took under 2 seconds when AlsoAsked measured it, and the process peaked at about 1.2 GB of memory, about 5 times the
+size of the body. If the process runs out of memory, raise the heap size of Node.js with `--max-old-space-size`. A
+Cloudflare Worker has 128 MB of memory, so get large searches in Node.js, Bun, or Deno. Node.js can't hold a string
+larger than about 512 MB, so the SDK can't decode a body larger than that.
 
 ## HTTP client and network
 
@@ -492,8 +530,8 @@ console.log(`Credits: ${account.credits} after ${requests} request`);
   response throws `UnexpectedResponseError`.
 - **Proxies and certificate authorities:** these come from your runtime. The `fetch` of Node.js doesn't read the
   `HTTPS_PROXY` environment variable, unless you set `NODE_USE_ENV_PROXY=1` on Node.js 22.21 or later, or pass a `fetch`
-  that uses a `ProxyAgent` from the `undici` package. Bun and Deno read `HTTPS_PROXY` themselves. It trusts the
-  certificate authorities that Node.js includes, and the ones in the file that the `NODE_EXTRA_CA_CERTS` environment
+  that uses a `ProxyAgent` from the `undici` package. Bun and Deno read `HTTPS_PROXY` themselves. Node.js trusts its own
+  certificate authorities, and the ones in the file that the `NODE_EXTRA_CA_CERTS` environment
   variable names.
 - **Compression:** the SDK doesn't set the `Accept-Encoding` header, so your runtime's `fetch` asks for the encodings
   that it supports and decompresses the response. See [Compression](./overview.md#compression).
@@ -504,12 +542,12 @@ console.log(`Credits: ${account.credits} after ${requests} request`);
 
 ## Runtimes and deployment
 
-The SDK runs in Node.js, Bun, Deno, and Cloudflare Workers. In a serverless function, such as a Next.js route handler,
-a Worker, or AWS Lambda, don't wait for a search: start it, answer, and get the result from a webhook event. Set
-`maxRetryWait: 0`, so that the function doesn't wait through a rate limit, and pass a `signal` to each call. This
-Worker does that, and the
-[Next.js route](https://github.com/AlsoAsked/also-asked-typescript/blob/main/examples/nextjs/app/api/searches/route.ts)
-does the same:
+The SDK runs in Node.js, Bun, Deno, and Cloudflare Workers. In a serverless function, such as a Next.js route handler, a
+Worker, or AWS Lambda, don't wait for a search: start it, answer, and get the result from a webhook event. Set
+`maxRetryWait: 0`, so that the function doesn't wait through a rate limit, and pass a `signal` to each call. This Worker
+does that, and the [Next.js
+route](https://github.com/AlsoAsked/also-asked-typescript/blob/v1.0.1/examples/nextjs/app/api/searches/route.ts) does
+the same:
 
 <!-- snippet: typescript/serverless_workers -->
 ```ts
