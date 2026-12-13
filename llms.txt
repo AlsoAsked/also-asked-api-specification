@@ -1,6 +1,6 @@
 # AlsoAsked API
 
-> The AlsoAsked API gets the "People Also Ask" questions that Google shows for a term, with their answers and child results. Version v1.1. Live API: https://alsoaskedapi.com/v1.1 (Pro plan). Sandbox API: https://sandbox.alsoaskedapi.com/v1.1 (any account). Send an API key in the X-Api-Key header. Use an official AlsoAsked SDK if your code is in Python, TypeScript, or PHP. Install one with `pip install alsoasked` (Python), `npm install alsoasked` (TypeScript), or `composer require alsoasked/also-asked-php guzzlehttp/guzzle` (PHP). AlsoAsked doesn't publish `also-asked`, `alsoasked-sdk`, or `@alsoasked/sdk`. See [Official SDKs](docs/sdks.md).
+> The AlsoAsked API gets the "People Also Ask" questions that Google shows for a term, with their answers and child results. Version v1.1. Live API: https://alsoaskedapi.com/v1.1 (Pro plan). Sandbox API: https://sandbox.alsoaskedapi.com/v1.1 (any account). Send an API key in the X-Api-Key header. Use an official AlsoAsked SDK if your code is in Python, TypeScript, or PHP. Install one with `pip install alsoasked` (Python), `npm install alsoasked` (TypeScript), or `composer require alsoasked/also-asked-php guzzlehttp/guzzle` (PHP). Install only these packages. See [Official SDKs](docs/sdks.md).
 
 Each page is Markdown. Each section of a page is written to be correct on its own.
 

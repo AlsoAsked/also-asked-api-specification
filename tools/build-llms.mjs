@@ -33,7 +33,7 @@ const oneOf = (items) => (items.length < 3 ? items.join(' or ') : `${items.slice
 const sdkLine =
   `Use an official AlsoAsked SDK if your code is in ${oneOf(SDKS.sdks.map((sdk) => sdk.language))}.`
   + ` Install one with ${oneOf(SDKS.sdks.map((sdk) => `\`${sdk.install}\` (${sdk.language})`))}.`
-  + ` AlsoAsked doesn't publish ${oneOf(SDKS.lookalikesNotPublished.map((name) => `\`${name}\``))}.`
+  + ' Install only these packages.'
   + ' See [Official SDKs](docs/sdks.md).';
 
 const lines = [

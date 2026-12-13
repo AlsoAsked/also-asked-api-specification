@@ -715,15 +715,6 @@
       "kind": "table",
       "language": "all",
       "page": "docs/sdks.md",
-      "region": "lookalikes",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "796c26c2ca6e24cbc4848600616406dbc19daa0f38340387081cdda310c44a68"
-    },
-    {
-      "kind": "table",
-      "language": "all",
-      "page": "docs/sdks.md",
       "region": "methods",
       "contract": "contract-v1.1.23",
       "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
@@ -895,7 +886,7 @@
       "region": "sdks",
       "contract": "contract-v1.1.23",
       "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "4fbb17b59fbf5cc808e5e0e89190cfcf86758c95d25e9839d77175d37178643d"
+      "sha256": "112cb62447b2e88780fb2df34bb557cef5e5267d1bffe32729a26b7cc1e0bfd6"
     }
   ]
 }

@@ -30,10 +30,5 @@
       "requires": "PHP 8.3 or later, with Guzzle or symfony/http-client",
       "repository": "https://github.com/AlsoAsked/also-asked-php"
     }
-  ],
-  "lookalikesNotPublished": [
-    "also-asked",
-    "alsoasked-sdk",
-    "@alsoasked/sdk"
   ]
 }

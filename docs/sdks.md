@@ -42,11 +42,7 @@ HTTP requests yourself: the SDK does the parts of an integration that are easy t
 
 <!-- contract:end -->
 
-<!-- contract: all/lookalikes -->
-
-AlsoAsked doesn't publish `also-asked`, `alsoasked-sdk`, or `@alsoasked/sdk`. Install only the packages in the table.
-
-<!-- contract:end -->
+Install only the packages in the table.
 
 Each SDK can read your API key from the `ALSOASKED_API_KEY` environment variable, when you create the client with
 `AlsoAskedClient.from_env()` in Python or `AlsoAskedClient.fromEnv()` in TypeScript and PHP. To perform your first
