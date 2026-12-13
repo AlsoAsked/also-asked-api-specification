@@ -83,7 +83,92 @@ When the AlsoAsked API returns the status code `429 Too Many Requests`:
 
 Don't send the request again immediately.
 
-## Example
+The SDKs do this for you. When the wait in the `Retry-After` header is 60 seconds or less, the SDK waits until that
+time and sends the request again, up to its retry limit. When the wait is longer, the SDK raises its rate limit error,
+which has the wait in its retry after field: `RateLimitError` in Python and TypeScript, and `RateLimitException` in
+PHP. The longest wait and the retry limit are client options. Each check of a search that an SDK waits for is a request
+too, and counts toward your rate limit.
+
+### Handle the rate limit with the Python SDK
+
+The `alsoasked` package's `max_retry_wait` option sets the longest wait. See
+[Python SDK](./sdk-python.md#retries-timeouts-and-deadlines).
+
+<!-- snippet: python/rate_limits -->
+```python
+"""Let the client wait out a short 429, then read the budget from the response headers."""
+
+import alsoasked
+from alsoasked import AlsoAskedClient
+
+with AlsoAskedClient.from_env(max_retry_wait=60) as client:
+    try:
+        account = client.get_account()
+    except alsoasked.RateLimitError as error:
+        print(f"Rate limited; retry after {error.retry_after} seconds")
+        raise
+    if account.meta.rate_limit is not None:
+        rate = account.meta.rate_limit
+        print(f"{rate.remaining} of {rate.limit} requests left")
+    print(f"Credits: {account.credits}")
+```
+
+### Handle the rate limit with the TypeScript SDK
+
+The `alsoasked` package's `maxRetryWait` option sets the longest wait. See
+[TypeScript SDK](./sdk-typescript.md#retries-timeouts-and-deadlines).
+
+<!-- snippet: typescript/rate_limits -->
+```ts
+import { AlsoAskedClient, RateLimitError } from 'alsoasked';
+
+// `maxRetryWait` is the longest 429 `Retry-After` the client sleeps for; 0 turns the wait off.
+const client = AlsoAskedClient.fromEnv({ maxRetryWait: 60_000 });
+
+try {
+  const account = await client.getAccount();
+  const { rateLimit } = account.meta;
+  if (rateLimit !== undefined) {
+    console.log(`${rateLimit.remaining} of ${rateLimit.limit} requests left`);
+  }
+  console.log(`Credits: ${account.credits}`);
+} catch (error) {
+  if (error instanceof RateLimitError) {
+    console.log(`Rate limited; retry after ${(error.retryAfter ?? 0) / 1000} seconds`);
+  }
+  throw error;
+}
+```
+
+### Handle the rate limit with the PHP SDK
+
+The `alsoasked/also-asked-php` package's `maxRetryWait` option sets the longest wait. See
+[PHP SDK](./sdk-php.md#retries-timeouts-and-deadlines).
+
+<!-- snippet: php/rate_limits -->
+```php
+use AlsoAsked\Api\AlsoAskedClient;
+use AlsoAsked\Api\Exception\RateLimitException;
+
+// The client waits out a 429 that asks for 60 seconds or less, then reads the budget from the response headers.
+$client = AlsoAskedClient::fromEnv(maxRetryWait: 60);
+
+try {
+    $account = $client->getAccount();
+} catch (RateLimitException $e) {
+    echo "Rate limited; retry after {$e->retryAfter} seconds\n";
+
+    throw $e;
+}
+
+if ($account->meta->rateLimit !== null) {
+    $rate = $account->meta->rateLimit;
+    echo "{$rate->remaining} of {$rate->limit} requests left\n";
+}
+echo "Credits: {$account->credits}\n";
+```
+
+### Handle the rate limit with HTTP
 
 The following request gets your account from the live API:
 

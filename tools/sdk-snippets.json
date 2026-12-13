@@ -32,6 +32,36 @@
     },
     {
       "language": "php",
+      "page": "docs/bulk-searches.md",
+      "region": "bulk_search",
+      "repo": "AlsoAsked/also-asked-php",
+      "release": "v2.0.1",
+      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "path": "examples/core/bulk_search.php",
+      "sha256": "c48a3661aa97571089f6a36e8e30a7682ad5cf6e371c26600f37db87373707b5"
+    },
+    {
+      "language": "python",
+      "page": "docs/bulk-searches.md",
+      "region": "bulk_search",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.1",
+      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "path": "examples/core/bulk_search.py",
+      "sha256": "b7f499e53605035839abe5ec38ede94401047a8660fff71e8814f0b06e9f4d41"
+    },
+    {
+      "language": "typescript",
+      "page": "docs/bulk-searches.md",
+      "region": "bulk_search",
+      "repo": "AlsoAsked/also-asked-typescript",
+      "release": "v1.0.1",
+      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "path": "examples/core/bulk-search.ts",
+      "sha256": "7ac7d57a0fe175cdbd80236ac347959b5cbc37e2fe6b3097078a2aecd10af6ff"
+    },
+    {
+      "language": "php",
       "page": "docs/perform-a-search.md",
       "region": "perform_search",
       "repo": "AlsoAsked/also-asked-php",
@@ -59,6 +89,36 @@
       "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
       "path": "examples/core/perform-search.ts",
       "sha256": "791c12e4aa53104cc73529d8550875b55082badaa7575d98e4e5835f4a57a27b"
+    },
+    {
+      "language": "php",
+      "page": "docs/rate-limits.md",
+      "region": "rate_limits",
+      "repo": "AlsoAsked/also-asked-php",
+      "release": "v2.0.1",
+      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "path": "examples/core/rate_limits.php",
+      "sha256": "f8e94b99bb7f43e29ea8ca028b3e69b8cf610bda4157b1d7be892f61d18e6ef9"
+    },
+    {
+      "language": "python",
+      "page": "docs/rate-limits.md",
+      "region": "rate_limits",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.1",
+      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "path": "examples/core/rate_limits.py",
+      "sha256": "8a886e4af8135bce0761e118fc5b745db118e0c2bb379d7fc06e24e37b2b4295"
+    },
+    {
+      "language": "typescript",
+      "page": "docs/rate-limits.md",
+      "region": "rate_limits",
+      "repo": "AlsoAsked/also-asked-typescript",
+      "release": "v1.0.1",
+      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "path": "examples/core/rate-limits.ts",
+      "sha256": "dea07af5cc738486050ec38727a1d07c48fb77a23550b4bcdabb537f6234380a"
     },
     {
       "language": "php",

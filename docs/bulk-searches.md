@@ -43,22 +43,8 @@ that runs without a person watching it.
    search with `402 Payment Required` and the error type `insufficient_credits`, and searches for none of its terms.
    See [Plan credits and pay-as-you-go credits](./credits.md#plan-credits-and-pay-as-you-go-credits).
 4. **Perform each search as an asynchronous search.** Set the `async` field to `true` and the `notify_webhooks` field
-   to `true`. Leave the `fresh` field as `false`, so that terms with stored results cost no credits.
-
-   ```bash
-   curl --request POST 'https://alsoaskedapi.com/v1.1/search' \
-     --header 'Content-Type: application/json' \
-     --header 'X-Api-Key: YOUR_LIVE_API_KEY' \
-     --data '{
-       "terms": ["how to brew coffee", "how to brew tea", "how to grind coffee beans"],
-       "language": "en",
-       "region": "us",
-       "depth": 2,
-       "fresh": false,
-       "async": true,
-       "notify_webhooks": true
-     }'
-   ```
+   to `true`. Leave the `fresh` field as `false`, so that terms with stored results cost no credits. With an SDK, call
+   its `startSearch` method, which always performs an asynchronous search.
 
    The response body is the search object, usually with a status that isn't complete and `null` in the `queries`
    field. For an example, see
@@ -88,6 +74,126 @@ that runs without a person watching it.
    - `no_results`: the term has no results on Google. AlsoAsked refunded the credits of the term.
    - `error`: the term failed. AlsoAsked refunded the credits of the term. To try the term again, put it in a later
      search. Some terms fail every time, so try each term again only a few times, for example 2 times.
+
+### Search many terms with the Python SDK
+
+The `alsoasked` package's `start_search` method starts each search, and its `wait_for_search` method checks the search
+until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each with checks instead of
+webhook events, and stops at a rate limit that's longer than the SDK waits. See
+[Python SDK](./sdk-python.md#queue-jobs-and-large-searches).
+
+<!-- snippet: python/bulk_search -->
+```python
+"""Perform about 1,000 terms in batches, and stop at a rate limit longer than the SDK waits out."""
+
+import alsoasked
+from alsoasked import AlsoAskedClient
+
+terms = [f"how to grow broad beans {number}" for number in range(1000)]
+batch_size = 100
+with AlsoAskedClient.from_env() as client:
+    for start in range(0, len(terms), batch_size):
+        batch = terms[start : start + batch_size]
+        try:
+            search = client.start_search(batch, notify_webhooks=False)
+            completed = client.wait_for_search(search.id, wait_timeout=300)
+        except alsoasked.RateLimitError as error:
+            print(f"Rate limited at batch {start // batch_size}; retry after {error.retry_after}")
+            break
+        print(f"Batch {start // batch_size}: {completed.id} {completed.status}")
+        if completed.meta is not None and completed.meta.rate_limit is not None:
+            print(f"  {completed.meta.rate_limit.remaining} requests left")
+```
+
+### Search many terms with the TypeScript SDK
+
+The `alsoasked` package's `startSearch` method starts each search, and its `waitForSearch` method checks the search
+until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each with checks instead of
+webhook events, and stops at a rate limit that's longer than the SDK waits. See
+[TypeScript SDK](./sdk-typescript.md#queue-jobs-and-large-searches).
+
+<!-- snippet: typescript/bulk_search -->
+```ts
+import { AlsoAskedClient, RateLimitError } from 'alsoasked';
+
+const terms = Array.from({ length: 1000 }, (_, number) => `how to grow broad beans ${number}`);
+const batchSize = 100;
+const client = AlsoAskedClient.fromEnv();
+
+for (let start = 0; start < terms.length; start += batchSize) {
+  const batch = terms.slice(start, start + batchSize);
+  const number = start / batchSize;
+  try {
+    // `notifyWebhooks: false` keeps webhook bodies of this size off your endpoint; poll instead.
+    const started = await client.startSearch(batch, { notifyWebhooks: false });
+    const search = await client.waitForSearch(started.id, { waitTimeout: 300_000 });
+    console.log(`Batch ${number}: ${search.id} ${search.status}`);
+    if (search.meta?.rateLimit !== undefined) {
+      console.log(`  ${search.meta.rateLimit.remaining} requests left`);
+    }
+  } catch (error) {
+    if (error instanceof RateLimitError) {
+      console.log(`Rate limited at batch ${number}; retry after ${(error.retryAfter ?? 0) / 1000}`);
+      break;
+    }
+    throw error;
+  }
+}
+```
+
+### Search many terms with the PHP SDK
+
+The `alsoasked/also-asked-php` package's `startSearch` method starts each search, and its `waitForSearch` method
+checks the search until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each with
+checks instead of webhook events, and stops at a rate limit that's longer than the SDK waits. See
+[PHP SDK](./sdk-php.md#queue-jobs-and-large-searches).
+
+<!-- snippet: php/bulk_search -->
+```php
+use AlsoAsked\Api\AlsoAskedClient;
+use AlsoAsked\Api\Exception\RateLimitException;
+use AlsoAsked\Api\SearchOptions;
+
+$terms = array_map(static fn (int $number): string => "how to grow broad beans {$number}", range(0, 999));
+
+// About 1,000 terms in batches of 100; stop at a rate limit longer than the SDK waits out.
+$client = AlsoAskedClient::fromEnv();
+
+foreach (array_chunk($terms, 100) as $index => $batch) {
+    try {
+        $search = $client->startSearch($batch, new SearchOptions(notifyWebhooks: false));
+        $completed = $client->waitForSearch($search->id, waitTimeout: 300);
+    } catch (RateLimitException $e) {
+        echo "Rate limited at batch {$index}; retry after {$e->retryAfter}\n";
+
+        break;
+    }
+    echo "Batch {$index}: {$completed->id} {$completed->status?->value}\n";
+    if ($completed->meta?->rateLimit !== null) {
+        echo "  {$completed->meta->rateLimit->remaining} requests left\n";
+    }
+}
+```
+
+### Search many terms with HTTP
+
+Send each search to `POST /v1.1/search` as an asynchronous search. Replace `YOUR_LIVE_API_KEY` with your live API key:
+
+```bash
+curl --request POST 'https://alsoaskedapi.com/v1.1/search' \
+  --header 'Content-Type: application/json' \
+  --header 'X-Api-Key: YOUR_LIVE_API_KEY' \
+  --header 'Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324' \
+  --data '{
+    "terms": ["how to brew coffee", "how to brew tea", "how to grind coffee beans"],
+    "language": "en",
+    "region": "us",
+    "depth": 2,
+    "fresh": false,
+    "async": true,
+    "notify_webhooks": true
+  }'
+```
 
 ## Handle the webhook events of a large search
 
