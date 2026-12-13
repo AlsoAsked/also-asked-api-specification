@@ -32,6 +32,36 @@
     },
     {
       "language": "php",
+      "page": "docs/authentication.md",
+      "region": "configuration",
+      "repo": "AlsoAsked/also-asked-php",
+      "release": "v2.0.1",
+      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "path": "examples/core/configuration.php",
+      "sha256": "5cf4ae4b02bb5356ff4688b92539c6fa7eed30b90d46bd6106df132ae8be01cd"
+    },
+    {
+      "language": "python",
+      "page": "docs/authentication.md",
+      "region": "configuration",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.1",
+      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "path": "examples/core/configuration.py",
+      "sha256": "f29c726352eec24f12f3f471fbd84cc6558c7ab9641ef092d2f3724203e9594e"
+    },
+    {
+      "language": "typescript",
+      "page": "docs/authentication.md",
+      "region": "configuration",
+      "repo": "AlsoAsked/also-asked-typescript",
+      "release": "v1.0.1",
+      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "path": "examples/core/configuration.ts",
+      "sha256": "6a97fbb30c723186c1d99cd7df3c86e41d1cfb07e593edb18778ff9961000fbf"
+    },
+    {
+      "language": "php",
       "page": "docs/bulk-searches.md",
       "region": "bulk_search",
       "repo": "AlsoAsked/also-asked-php",

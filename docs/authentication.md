@@ -7,7 +7,8 @@ type: task
 # Authenticate requests
 
 The AlsoAsked API uses an API key to identify your account. Every request to the live API or the sandbox API must
-include an API key in the `X-Api-Key` header. This page explains how to create an API key and send it with a request.
+include an API key in the `X-Api-Key` header. This page explains how to create an API key and how to send it
+with an SDK or with HTTP.
 
 ## Before you start
 
@@ -50,6 +51,64 @@ secret:
   can read the API key from its code, so send requests from your server.
 - Don't commit an API key to a code repository.
 - If someone else gets your API key, delete the API key and create a new one.
+
+## Send an API key with an SDK
+
+The AlsoAsked SDKs read your API key from the `ALSOASKED_API_KEY` environment variable when you create the client with
+`fromEnv` (`from_env` in Python), and send it in the `X-Api-Key` header of each request. The SDK picks the API from the
+prefix of the API key: a live API key goes to the live API, and a sandbox API key goes to the sandbox API. In tests,
+set the client's environment option to the sandbox: a live API key then makes the client fail before it sends any
+request, so a test can't spend live credits.
+
+### Send an API key with the Python SDK
+
+The `alsoasked` package's `AlsoAskedClient.from_env` method creates the client. See
+[Python SDK](./sdk-python.md#create-a-client).
+
+<!-- snippet: python/configuration -->
+```python
+from alsoasked import AlsoAskedClient, Environment
+
+# max_retries=0 turns the automatic retries off, for example in a test; the default is 2.
+with AlsoAskedClient.from_env(environment=Environment.SANDBOX, max_retries=0) as client:
+    print(f"Credits: {client.get_account().credits}")
+```
+
+### Send an API key with the TypeScript SDK
+
+The `alsoasked` package's `AlsoAskedClient.fromEnv` method creates the client. See
+[TypeScript SDK](./sdk-typescript.md#create-a-client).
+
+<!-- snippet: typescript/configuration -->
+```ts
+import { AlsoAskedClient, Environment } from 'alsoasked';
+
+// `maxRetries: 0` turns the automatic retries off, for example in a test; the default is 2.
+const client = AlsoAskedClient.fromEnv({ environment: Environment.SANDBOX, maxRetries: 0 });
+const account = await client.getAccount();
+console.log(`Credits: ${account.credits}`);
+```
+
+### Send an API key with the PHP SDK
+
+The `alsoasked/also-asked-php` package's `AlsoAskedClient::fromEnv` method creates the client. See
+[PHP SDK](./sdk-php.md#create-a-client).
+
+<!-- snippet: php/configuration -->
+```php
+use AlsoAsked\Api\AlsoAskedClient;
+use AlsoAsked\Api\Enum\Environment;
+
+// maxRetries: 0 turns the automatic retries off, for example in a test; the default is 2.
+$client = AlsoAskedClient::fromEnv(environment: Environment::Sandbox, maxRetries: 0);
+echo "Credits: {$client->getAccount()->credits}\n";
+```
+
+### Send an API key with HTTP
+
+Put your API key in the `X-Api-Key` header of each request. See
+[Send an API key to the live API](#send-an-api-key-to-the-live-api) and
+[Send an API key to the sandbox API](#send-an-api-key-to-the-sandbox-api).
 
 ## Send an API key to the live API
 
