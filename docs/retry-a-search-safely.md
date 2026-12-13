@@ -125,7 +125,7 @@ didn't, AlsoAsked performs it now.
 
 ### Send a search again with the Python SDK
 
-The error's `idempotency_key` and `search_inputs` fields hold what to send again. See
+In the `alsoasked` package, the error's `idempotency_key` and `search_inputs` fields hold what to send again. See
 [Python SDK](./sdk-python.md#errors).
 
 <!-- snippet: python/safe_resend -->
@@ -157,7 +157,7 @@ with AlsoAskedClient.from_env(max_retries=0) as client:
 
 ### Send a search again with the TypeScript SDK
 
-The error's `idempotencyKey` and `searchInputs` fields hold what to send again. See
+In the `alsoasked` package, the error's `idempotencyKey` and `searchInputs` fields hold what to send again. See
 [TypeScript SDK](./sdk-typescript.md#errors).
 
 <!-- snippet: typescript/safe_resend -->
@@ -187,8 +187,8 @@ console.log(`Search ${search.id}: ${search.status}`);
 
 ### Send a search again with the PHP SDK
 
-The exception's `idempotencyKey` and `searchInputs` fields hold what to send again. See
-[PHP SDK](./sdk-php.md#errors).
+In the `alsoasked/also-asked-php` package, the exception's `idempotencyKey` and `searchInputs` fields hold what to send
+again. See [PHP SDK](./sdk-php.md#errors).
 
 <!-- snippet: php/safe_resend -->
 ```php
@@ -246,8 +246,8 @@ created, with the `Idempotent-Replayed: true` header:
 ## Idempotency key format
 
 The value of the `Idempotency-Key` header in a `POST /v1.1/search` request is 1 to 255 characters. Each character is a
-visible American Standard Code for Information Interchange (ASCII) character, other than a double quote (`"`), a comma (`,`), or a backslash (`\`). Letters, digits, and the
-characters `-`, `_`, `.`, and `:` are all allowed.
+visible American Standard Code for Information Interchange (ASCII) character, other than a double quote (`"`), a comma
+(`,`), or a backslash (`\`). Letters, digits, and the characters `-`, `_`, `.`, and `:` are all allowed.
 
 You can put the idempotency key in double quotes, as in the HTTP structured field format: `abc` and `"abc"` are the
 same idempotency key. Send the `Idempotency-Key` header once in each request.

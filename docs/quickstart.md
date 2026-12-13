@@ -43,6 +43,9 @@ Install the SDK for your language in a new project folder.
 
 ### Install the Python SDK
 
+The Python SDK is the `alsoasked` package on PyPI. Install it in a virtual environment: create one with
+`python3 -m venv .venv`, and start it with `source .venv/bin/activate`.
+
 <!-- contract: python/install -->
 
 ```sh
@@ -55,6 +58,9 @@ The SDK needs Python 3.11 or later.
 
 ### Install the TypeScript SDK
 
+The TypeScript SDK is the `alsoasked` package on npm. In the new folder, run `npm init -y` first, so that npm
+installs the package in that folder.
+
 <!-- contract: typescript/install -->
 
 ```sh
@@ -66,6 +72,9 @@ The SDK needs Node.js 22.12 or later, Bun, Deno or Cloudflare Workers; TypeScrip
 <!-- contract:end -->
 
 ### Install the PHP SDK
+
+The PHP SDK is the `alsoasked/also-asked-php` package on Packagist. It sends its requests with an HTTP client, so the
+command installs Guzzle too.
 
 <!-- contract: php/install -->
 
@@ -97,7 +106,7 @@ On the sandbox API, a search is complete after 3 to 9 seconds. This search costs
 
 ### Perform a search with the Python SDK
 
-Save the code in a file named `quickstart.py`, and run `python quickstart.py`.
+This code uses the `alsoasked` package. Save the code in a file named `quickstart.py`, and run `python quickstart.py`.
 
 <!-- snippet: python/quickstart -->
 ```python
@@ -117,7 +126,7 @@ if search.meta is not None:
 
 ### Perform a search with the TypeScript SDK
 
-Save the code in a file named `quickstart.mjs`, and run `node quickstart.mjs`.
+This code uses the `alsoasked` package. Save the code in a file named `quickstart.mjs`, and run `node quickstart.mjs`.
 
 <!-- snippet: typescript/quickstart -->
 ```ts
@@ -140,8 +149,8 @@ console.log(`Credits left: ${search.meta?.credits ?? 'unknown'}`);
 
 ### Perform a search with the PHP SDK
 
-Save the code in a file named `quickstart.php`, after a first line with `<?php` and a second line with
-`require __DIR__ . '/vendor/autoload.php';`. Then run `php quickstart.php`.
+This code uses the `alsoasked/also-asked-php` package. Save the code in a file named `quickstart.php`, after a first
+line with `<?php` and a second line with `require __DIR__ . '/vendor/autoload.php';`. Then run `php quickstart.php`.
 
 <!-- snippet: php/quickstart -->
 ```php

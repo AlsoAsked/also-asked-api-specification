@@ -103,11 +103,15 @@ Don't compress the request body. The AlsoAsked API doesn't decompress request bo
 
 - [Quickstart](./quickstart.md): perform your first search with an SDK.
 - [Quickstart with HTTP](./quickstart-http.md): perform your first search with `curl`.
+- [Official SDKs](./sdks.md): compare the SDKs and find the method for each endpoint.
+- [Python SDK](./sdk-python.md), [TypeScript SDK](./sdk-typescript.md), and [PHP SDK](./sdk-php.md): install an SDK
+  and find its options, errors, and webhook settings.
 - [Authenticate requests](./authentication.md): create an API key and send it with each request.
 - [Sandbox API](./sandbox.md): test your integration without a Pro plan.
 - [Synchronous and asynchronous searches](./searches.md): choose how the API returns the results of a search.
 - [How a search runs](./how-a-search-runs.md): learn about stored results, statuses, and deadlines.
 - [Perform a search](./perform-a-search.md): send a search to the AlsoAsked API.
+- [Retry a search safely](./retry-a-search-safely.md): send a search again after a lost response without paying twice.
 - [Search results](./search-results.md): find every field of a search and its results.
 - [Manage your search history](./search-history.md): list, get, and delete searches.
 - [Search many terms](./bulk-searches.md): search hundreds or thousands of terms reliably.

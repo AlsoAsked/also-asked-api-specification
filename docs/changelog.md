@@ -12,7 +12,7 @@ This page lists the changes to the AlsoAsked API. The newest changes are first.
 
 <!-- PENDING: change the date above to the day these docs are published. -->
 
-- AlsoAsked now has official SDKs: `alsoasked` for Python on PyPI, `alsoasked` for TypeScript on npm, and `alsoasked/also-asked-php` for PHP on Packagist. Each SDK waits for a search, creates each search once with an idempotency key, retries what's safe to retry, and verifies webhook events. The guide pages and the API reference now show the code for each SDK first, then the HTTP request. The quickstart now uses an SDK, and the quickstart with `curl` is now [Quickstart with HTTP](./quickstart-http.md). See [Official SDKs](./sdks.md).
+- The documentation now covers the official AlsoAsked SDKs for API `v1.1`: `alsoasked` for Python on PyPI, `alsoasked` for TypeScript on npm, and version 2 of `alsoasked/also-asked-php` for PHP on Packagist. Version 1 of the PHP SDK used API `v1`; to move from it, see [PHP SDK](./sdk-php.md). Each SDK waits for a search, creates each search once with an idempotency key, retries what's safe to retry, and verifies webhook events. The guide pages and the API reference now show the code for each SDK first, then the HTTP request. The quickstart now uses an SDK, and the quickstart with `curl` is now [Quickstart with HTTP](./quickstart-http.md). See [Official SDKs](./sdks.md).
 
 ## 2026-12-06
 
