@@ -586,8 +586,8 @@ export default {
 
 The example lets the SDK make the idempotency key, so a caller that sends the request again after a timeout can start a
 second search. In your function, take an idempotency key from the caller and pass it as `idempotencyKey`. When the call
-ends with `SearchOutcomeUnknownError`, answer with a status code that asks the caller to send the same request again,
-such as `503 Service Unavailable`.
+ends with `SearchOutcomeUnknownError`, or its signal stops it, answer with a status code that asks the caller to send
+the same request again, such as `503 Service Unavailable`.
 
 ## Testing
 
