@@ -333,52 +333,64 @@ answer it with `401 Unauthorized`. A webhook event with a valid signature but a 
 signs the events of both APIs, so compare `$event->environment` with the environment of your app, and answer an event of
 the other API with a `2xx` status code without using it. A webhook event in the v1 format has an `environment` of
 `null`. Answer each webhook event within 30 seconds, and do the work in a queued job. See [Verify webhook
-signatures](./verify-webhook-signatures.md). This route is for Laravel:
+signatures](./verify-webhook-signatures.md), which has a Laravel route. This example verifies a webhook event without
+a framework:
 
-<!-- snippet: php/webhook_laravel -->
+<!-- snippet: php/verify_webhook -->
 ```php
 use AlsoAsked\Api\Enum\Environment;
-use AlsoAsked\Api\Exception as AlsoAsked;
+use AlsoAsked\Api\Exception\ConfigurationException;
+use AlsoAsked\Api\Exception\WebhookMalformedBodyException;
+use AlsoAsked\Api\Exception\WebhookVerificationException;
+use AlsoAsked\Api\Testing\WebhookSigner;
 use AlsoAsked\Api\Webhooks;
-use App\Jobs\ProcessFinishedSearch;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Route;
-use Symfony\Component\HttpFoundation\Response;
 
-Route::post('/alsoasked/webhook', static function (Request $request): Response {
+/**
+ * Answer a delivery from its raw body and headers; no framework is needed.
+ *
+ * @param array<null|list<null|string>|string> $headers
+ *
+ * @return int the HTTP status to answer with
+ *
+ * @throws ConfigurationException
+ */
+function handle(string $rawBody, array $headers, string $signingKey, Environment $appEnvironment): int
+{
     try {
-        $event = Webhooks::verify(
-            $request->getContent(),
-            $request->headers->all(),
-            config()->string('services.alsoasked.webhook_signing_key'),
-        );
-    } catch (AlsoAsked\WebhookVerificationException) {
-        // Not from AlsoAsked, or too old.
-        return response()->noContent(401);
-    } catch (AlsoAsked\WebhookMalformedBodyException $e) {
-        // Authentic but unusable: a retry would send the same body, so answer 2xx.
-        Log::warning('AlsoAsked webhook body could not be read', ['error' => $e->getMessage()]);
+        $event = Webhooks::verify($rawBody, $headers, $signingKey);
+    } catch (WebhookVerificationException $e) {
+        echo "Rejected: {$e->reason->value}\n";
 
-        return response()->noContent();
+        return 401;
+    } catch (WebhookMalformedBodyException) {
+        echo "Malformed body; log it and answer 2xx so it isn't redelivered\n";
+
+        return 200;
     }
+    if ($event->environment?->is($appEnvironment) !== true) {
+        echo "Ignored an event from {$event->environment?->value}\n";
 
-    // One signing key signs live and sandbox events: ignore the other environment's.
-    $expected = app()->isProduction() ? Environment::Live : Environment::Sandbox;
-    if ($event->environment !== null && !$event->environment->is($expected)) {
-        return response()->noContent();
+        return 200;
     }
-    // A version 1 body has no environment: accept it only for a search this app recorded when it started it.
-    if ($event->environment === null && !Cache::has("alsoasked:search:{$event->search->id}")) {
-        return response()->noContent();
-    }
+    echo "Event {$event->eventId} for search {$event->search->id}\n";
 
-    // Queue the search ID, never the raw request; the job branches on the search's status.
-    ProcessFinishedSearch::dispatch($event->search->id, $event->eventId);
+    return 200;
+}
 
-    return response()->noContent();
-});
+$signingKey = getenv('ALSOASKED_WEBHOOK_SIGNING_KEY');
+if ($signingKey === false || $signingKey === '') {
+    throw new RuntimeException('ALSOASKED_WEBHOOK_SIGNING_KEY is not set');
+}
+
+$body = WebhookSigner::sampleBody();
+$signed = WebhookSigner::sign($body, $signingKey);
+
+// A delivery without the signature headers is rejected.
+handle($body, ['Content-Type' => 'application/json'], $signingKey, Environment::Live);
+// A signed delivery from another environment is acknowledged and ignored.
+handle($body, $signed, $signingKey, Environment::Live);
+// A signed delivery from this app's environment is accepted.
+handle($body, $signed, $signingKey, Environment::Sandbox);
 ```
 
 The webhook event of a large search is a large request: about 250 MB for 1,000 terms at a depth of 3. A body over the

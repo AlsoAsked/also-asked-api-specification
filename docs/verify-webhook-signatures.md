@@ -8,7 +8,9 @@ type: task
 
 AlsoAsked signs each webhook event with your webhook signing key and puts the signature in the
 `X-AlsoAsked-Signature` header. Verify the signature before you use the body of a webhook event. A correct signature
-shows that AlsoAsked sent the webhook event and that nobody changed the body.
+shows that AlsoAsked sent the webhook event and that nobody changed the body. Each AlsoAsked SDK has a function that
+verifies the signature for you. Without an SDK, you can verify the signature with the standard library of your
+language.
 
 ## Before you start
 
@@ -33,6 +35,185 @@ retries of webhook events that it first sent before the change. There's no perio
 in use, so update your server with the new webhook signing key at the same time. If your server rejects a webhook
 event during the change, AlsoAsked sends it again, with a signature made with the new webhook signing key.
 
+## Verify a signature with an SDK
+
+Each SDK's verify function takes the raw request body, the request headers, and your webhook signing key. It verifies
+the signature, refuses a webhook event that is more than 5 minutes older or newer than the clock of your server, and
+returns the event with its search. Answer each result in this way:
+
+- **A refused webhook event:** the verify function raises its verification error. Answer with `401 Unauthorized`, and
+  don't use the request body.
+- **A correct signature with a body that the SDK can't read:** the verify function raises its malformed body error.
+  Answer with a `2xx` status code, so that AlsoAsked doesn't send the same body again.
+- **A webhook event of the other API:** one webhook signing key signs the webhook events of the live API and the sandbox
+  API. Compare the environment of the event with the environment of your app, and answer an event of the other API
+  with a `2xx` status code without using it. An event in the v1 format has no environment.
+- **Any other webhook event:** answer within 30 seconds, and do the work in a queued job.
+
+The following handlers come from the SDK repositories, which also have handlers for other frameworks.
+
+### Verify a signature with the Python SDK
+
+The `alsoasked` package's `verify_webhook` function verifies the signature. This handler is for Django. For the error
+classes and the settings of each framework, see [Python SDK](./sdk-python.md#webhooks-in-your-framework).
+
+<!-- snippet: python/webhook_django -->
+```python
+import logging
+import os
+
+import alsoasked
+from alsoasked import AlsoAskedClient
+from django.core.exceptions import RequestDataTooBig
+from django.http import HttpRequest, HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
+logger = logging.getLogger(__name__)
+client = AlsoAskedClient.from_env()
+signing_key = os.environ["ALSOASKED_WEBHOOK_SIGNING_KEY"]
+
+
+def is_our_search(search_id: str) -> bool:
+    """Return whether the app made this search; replace this with your own lookup.
+
+    The stub answers no, so a v1 body is ignored until the lookup exists.
+    """
+    _ = search_id
+    return False
+
+
+def queue_search(search_id: str) -> None:
+    """Queue the search ID for a background job (for example a Celery task's delay())."""
+    logger.info("Queued search %s", search_id)
+
+
+@csrf_exempt  # Without it, Django answers the POST with 403.
+@require_POST
+def alsoasked_webhook(request: HttpRequest) -> HttpResponse:
+    try:
+        event = alsoasked.verify_webhook(request.body, request.headers, signing_key)
+    except RequestDataTooBig:
+        logger.warning("Webhook body over DATA_UPLOAD_MAX_MEMORY_SIZE")
+        return HttpResponse(status=413)
+    except alsoasked.WebhookVerificationError as error:
+        logger.warning("Webhook failed verification: %s", error.reason)
+        return HttpResponse(status=401)
+    except alsoasked.WebhookMalformedBodyError:
+        logger.warning("Authentic webhook with an unusable body")
+        return HttpResponse(status=204)
+    if event.environment is None:  # A v1 body: accept only searches this app made.
+        if not is_our_search(event.search.id):
+            return HttpResponse(status=204)
+    elif event.environment != client.environment:  # One key signs live and sandbox.
+        return HttpResponse(status=204)
+    queue_search(event.search.id)  # Dedupe on event.event_id in the job.
+    return HttpResponse(status=204)
+```
+
+### Verify a signature with the TypeScript SDK
+
+The `alsoasked` package's `verifyWebhook` function verifies the signature. This handler is for Express. For the error
+classes and the settings of each framework, see [TypeScript SDK](./sdk-typescript.md#webhooks-in-your-framework).
+
+<!-- snippet: typescript/webhook_express -->
+```ts
+import process from 'node:process';
+import {
+  AlsoAskedClient,
+  verifyWebhook,
+  WebhookMalformedBodyError,
+  WebhookVerificationError,
+} from 'alsoasked';
+import express from 'express';
+
+const client = AlsoAskedClient.fromEnv();
+const signingKey = process.env['ALSOASKED_WEBHOOK_SIGNING_KEY'] ?? '';
+const ourSearches = new Set<string>(); // IDs of the searches this app started, for v1 bodies.
+const queue: string[] = []; // Stands in for your job queue.
+
+const app = express();
+app.post(
+  '/webhooks/alsoasked',
+  // The raw bytes, not parsed JSON. `raw` takes 100kb by default; depth-3 searches can be far larger.
+  express.raw({ type: 'application/json', limit: '1gb' }),
+  async (request, response) => {
+    try {
+      const event = await verifyWebhook(request.body, request.headers, signingKey);
+      // A v1 body has no environment: accept it only for a search this app made.
+      const ours = event.environment === client.environment;
+      if (ours || (event.environment === null && ourSearches.has(event.search.id))) {
+        queue.push(event.search.id); // Queue the search ID, never the raw request.
+        console.log(`Queued search ${event.search.id}`);
+      }
+      response.sendStatus(204);
+    } catch (error) {
+      if (error instanceof WebhookVerificationError) {
+        response.sendStatus(401);
+      } else if (error instanceof WebhookMalformedBodyError) {
+        console.warn(`Unusable webhook body: ${error.message}`);
+        response.sendStatus(204);
+      } else {
+        throw error;
+      }
+    }
+  },
+);
+app.listen(Number(process.env['PORT'] ?? 3000));
+```
+
+### Verify a signature with the PHP SDK
+
+The `alsoasked/also-asked-php` package's `Webhooks::verify` method verifies the signature. This route is for Laravel,
+which needs the settings in the Laravel row of the framework table on the PHP SDK page before it accepts the webhook
+event of a large search. See [PHP SDK](./sdk-php.md#webhooks-in-your-framework).
+
+<!-- snippet: php/webhook_laravel -->
+```php
+use AlsoAsked\Api\Enum\Environment;
+use AlsoAsked\Api\Exception as AlsoAsked;
+use AlsoAsked\Api\Webhooks;
+use App\Jobs\ProcessFinishedSearch;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\Response;
+
+Route::post('/alsoasked/webhook', static function (Request $request): Response {
+    try {
+        $event = Webhooks::verify(
+            $request->getContent(),
+            $request->headers->all(),
+            config()->string('services.alsoasked.webhook_signing_key'),
+        );
+    } catch (AlsoAsked\WebhookVerificationException) {
+        // Not from AlsoAsked, or too old.
+        return response()->noContent(401);
+    } catch (AlsoAsked\WebhookMalformedBodyException $e) {
+        // Authentic but unusable: a retry would send the same body, so answer 2xx.
+        Log::warning('AlsoAsked webhook body could not be read', ['error' => $e->getMessage()]);
+
+        return response()->noContent();
+    }
+
+    // One signing key signs live and sandbox events: ignore the other environment's.
+    $expected = app()->isProduction() ? Environment::Live : Environment::Sandbox;
+    if ($event->environment !== null && !$event->environment->is($expected)) {
+        return response()->noContent();
+    }
+    // A version 1 body has no environment: accept it only for a search this app recorded when it started it.
+    if ($event->environment === null && !Cache::has("alsoasked:search:{$event->search->id}")) {
+        return response()->noContent();
+    }
+
+    // Queue the search ID, never the raw request; the job branches on the search's status.
+    ProcessFinishedSearch::dispatch($event->search->id, $event->eventId);
+
+    return response()->noContent();
+});
+```
+
 ## How AlsoAsked makes the signature
 
 The value of the `X-AlsoAsked-Signature` header is a hash-based message authentication code (HMAC) that uses the Secure
@@ -53,9 +234,10 @@ The value of the `X-AlsoAsked-Timestamp` header is the Unix time, in seconds, wh
 AlsoAsked sends a webhook event again after a failed attempt, AlsoAsked sets a new timestamp and a new signature for
 the new attempt.
 
-## Steps
+## Verify a signature without an SDK
 
-To verify the signature of a webhook event, do the following steps in the code of your webhook endpoint:
+To verify the signature of a webhook event without an SDK, do the following steps in the code of your webhook
+endpoint:
 
 1. Read the raw request body exactly as your server receives the request body. Don't parse the JSON first.
 2. Read the value of the `X-AlsoAsked-Timestamp` header and the value of the `X-AlsoAsked-Signature` header.
@@ -70,7 +252,7 @@ To verify the signature of a webhook event, do the following steps in the code o
    `hash_equals` in PHP.
 6. If the 2 signatures aren't equal, reject the webhook event and don't use the request body.
 
-## Verify a signature in Python
+### Verify a signature in Python
 
 The following `verify` function in Python uses only the standard library and needs Python 3.10 or later. The function
 returns `True` if the signature is correct and the timestamp is recent. Otherwise, the function returns `False`, also
@@ -136,7 +318,7 @@ def alsoasked_webhook():
     return "", 204
 ```
 
-## Verify a signature in Node.js
+### Verify a signature in Node.js
 
 The following `verify` function in Node.js uses the `crypto` module. The function returns `true` if the signature is
 correct and the timestamp is recent. Otherwise, the function returns `false`, also when a header is missing.
@@ -216,7 +398,7 @@ app.post('/alsoasked-webhooks', rawJson, (req, res) => {
 The `limit` option matters: by default, Express rejects a body larger than 100 KB, and the body of a webhook event for
 a search with 1,000 terms can be about 250 MB at a depth of `3`. See [Webhook request](./webhooks.md#webhook-request).
 
-## Verify a signature in PHP
+### Verify a signature in PHP
 
 The following `verify` function in PHP uses the `hash_hmac` function and the `hash_equals` function. The function
 returns `true` if the signature is correct and the timestamp is recent. Otherwise, the function returns `false`, also
@@ -285,11 +467,12 @@ http_response_code(204);
 
 ## Result
 
-If the signature is correct and the timestamp is recent, the `verify` function returns `true` (`True` in Python).
-Your webhook endpoint can then parse the JSON in the request body and use the webhook event.
+If the signature is correct and the timestamp is recent, an SDK's verify function returns the webhook event, and the
+`verify` function of the standard-library examples returns `true` (`True` in Python). Your webhook endpoint can then
+use the webhook event. Without an SDK, parse the JSON in the request body only after the signature is correct.
 
-If the `verify` function returns `false` (`False` in Python), reject the request, for example with the status code
-`401 Unauthorized`, and don't use the request body.
+If an SDK raises its verification error, or the `verify` function returns `false` (`False` in Python), reject the
+request, for example with the status code `401 Unauthorized`, and don't use the request body.
 
 ## Common mistakes
 
@@ -325,7 +508,7 @@ address doesn't show that AlsoAsked sent a webhook event, so verify the signatur
 | --- | --- | --- |
 | The signature never matches. | Your code makes the signature from different bytes or with a different key. The usual causes are JSON that your code parsed and serialized again, values joined in the wrong order, and an old webhook signing key. | Check each item in [Common mistakes](#common-mistakes). If you lost the webhook signing key, select **Regenerate signing key**. |
 | The signature matches only for some webhook events. | Your server, your proxy, or your web framework changes the request body, for example it trims the request body or changes the character encoding. | Read the raw request body before any middleware changes the request body. |
-| The `verify` function returns `false` for every webhook event, but the signature is correct. | The clock on your server is wrong, so the timestamp looks older than 5 minutes. | Synchronize the clock on your server, for example with the Network Time Protocol (NTP). |
+| An SDK raises its verification error, or the `verify` function returns `false`, for every webhook event, but the signature is correct. | The clock on your server is wrong, so the timestamp looks older than 5 minutes. | Synchronize the clock on your server, for example with the Network Time Protocol (NTP). |
 | Node.js throws `RangeError` from `crypto.timingSafeEqual`. | The 2 buffers have different lengths. | Compare the lengths of the 2 buffers before you call `crypto.timingSafeEqual`, as the Node.js `verify` function does. |
 
 ## Related

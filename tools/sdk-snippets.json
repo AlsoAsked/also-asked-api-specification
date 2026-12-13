@@ -293,22 +293,22 @@
     {
       "language": "php",
       "page": "docs/sdk-php.md",
+      "region": "verify_webhook",
+      "repo": "AlsoAsked/also-asked-php",
+      "release": "v2.0.1",
+      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "path": "examples/core/verify_webhook.php",
+      "sha256": "a624732132d35b83cd0b4aa387a532675d7eb81caa84f8cb574debd0e9dd49cf"
+    },
+    {
+      "language": "php",
+      "page": "docs/sdk-php.md",
       "region": "wait_timeout",
       "repo": "AlsoAsked/also-asked-php",
       "release": "v2.0.1",
       "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
       "path": "examples/core/wait_timeout.php",
       "sha256": "494c160348bebb512c15dceaf06235366285cb88b5f1eb88605cd899417b7356"
-    },
-    {
-      "language": "php",
-      "page": "docs/sdk-php.md",
-      "region": "webhook_laravel",
-      "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
-      "path": "examples/webhooks/laravel/routes/api.php",
-      "sha256": "9dd2ac032b3cfd7ca02f0ddee0eeb551f00cb5d9aec396e20a285d17be6e134b"
     },
     {
       "kind": "table",
@@ -791,6 +791,36 @@
       "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
       "path": "examples/core/list-searches.ts",
       "sha256": "f29e83bc89ae4b88668f53fa53219debb57414572e5ef34df57599de165a2939"
+    },
+    {
+      "language": "php",
+      "page": "docs/verify-webhook-signatures.md",
+      "region": "webhook_laravel",
+      "repo": "AlsoAsked/also-asked-php",
+      "release": "v2.0.1",
+      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "path": "examples/webhooks/laravel/routes/api.php",
+      "sha256": "9dd2ac032b3cfd7ca02f0ddee0eeb551f00cb5d9aec396e20a285d17be6e134b"
+    },
+    {
+      "language": "python",
+      "page": "docs/verify-webhook-signatures.md",
+      "region": "webhook_django",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.1",
+      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "path": "examples/webhooks/django/views.py",
+      "sha256": "75d8cd288792d33177024526e66383fada290686f873c60362123b6e37acc66c"
+    },
+    {
+      "language": "typescript",
+      "page": "docs/verify-webhook-signatures.md",
+      "region": "webhook_express",
+      "repo": "AlsoAsked/also-asked-typescript",
+      "release": "v1.0.1",
+      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "path": "examples/webhooks/express/server.ts",
+      "sha256": "62105a342e6981cd7d958a14248e21ef49e00f2b2f44e457de042c979e5df97f"
     },
     {
       "kind": "file",
