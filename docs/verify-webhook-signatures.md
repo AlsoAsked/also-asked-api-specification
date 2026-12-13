@@ -1,6 +1,6 @@
 ---
 title: Verify webhook signatures
-description: Verify the signature of each webhook event, so that you only use webhook events that AlsoAsked sent.
+description: Verify the signature of each webhook event with an AlsoAsked SDK or the standard library, so that you only use webhook events that AlsoAsked sent.
 type: task
 ---
 

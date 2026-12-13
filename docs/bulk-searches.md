@@ -1,6 +1,6 @@
 ---
 title: Search many terms
-description: Perform searches for hundreds or thousands of terms reliably, and collect the result of every term.
+description: Perform searches for hundreds or thousands of terms reliably with an AlsoAsked SDK or HTTP, and collect the result of every term.
 type: task
 ---
 

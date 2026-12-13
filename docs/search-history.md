@@ -1,6 +1,6 @@
 ---
 title: Manage your search history
-description: List the searches in your search history, get one search with its results, and delete a search with the AlsoAsked API.
+description: List the searches in your search history, get one search with its results, and delete a search, with an AlsoAsked SDK or the AlsoAsked API.
 type: task
 ---
 

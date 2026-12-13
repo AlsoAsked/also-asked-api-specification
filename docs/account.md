@@ -1,6 +1,6 @@
 ---
 title: Account details
-description: Find the fields that the GET /v1.1/account endpoint returns, and the X-AlsoAsked-Credits header that shows your remaining credits.
+description: Get your account details with an AlsoAsked SDK or the GET /v1.1/account endpoint, and find its fields and the X-AlsoAsked-Credits header that shows your remaining credits.
 type: reference
 ---
 

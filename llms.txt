@@ -10,36 +10,36 @@ Each page is Markdown. Each section of a page is written to be correct on its ow
 - [Quickstart](docs/quickstart.md): Create a sandbox API key, install the AlsoAsked SDK for Python, TypeScript, or PHP, perform your first search on the sandbox API, and read the results.
 - [Quickstart with HTTP](docs/quickstart-http.md): Create a sandbox API key, perform your first search on the sandbox API with curl, read the results, and get the search again.
 - [Official SDKs](docs/sdks.md): Find the official AlsoAsked SDKs for Python, TypeScript, and PHP, what each SDK does for you, how to install it, and which method sends each API request.
-- [Authenticate requests](docs/authentication.md): Create an API key and send it in the X-Api-Key header, so that the AlsoAsked API accepts your requests.
+- [Authenticate requests](docs/authentication.md): Create an API key, and send it with an AlsoAsked SDK or in the X-Api-Key header, so that the AlsoAsked API accepts your requests.
 - [Sandbox API](docs/sandbox.md): Learn what the sandbox API is, how it differs from the live API, and how to use test terms to test your integration.
 
 ## SDKs
 
-- [Python SDK](docs/sdk-python.md): Install the AlsoAsked Python SDK, create a client, and find its methods, options, errors, webhook settings, and network behavior.
-- [TypeScript SDK](docs/sdk-typescript.md): Install the AlsoAsked TypeScript SDK, create a client, and find its methods, options, errors, webhook settings, and network behavior.
-- [PHP SDK](docs/sdk-php.md): Install the AlsoAsked PHP SDK, create a client, and find its methods, options, errors, webhook settings, and network behavior.
+- [Python SDK](docs/sdk-python.md): Install the AlsoAsked Python SDK with pip install alsoasked, create a client, and find its methods, options, errors, webhook settings, and network behavior.
+- [TypeScript SDK](docs/sdk-typescript.md): Install the AlsoAsked TypeScript SDK with npm install alsoasked, create a client, and find its methods, options, errors, webhook settings, and network behavior.
+- [PHP SDK](docs/sdk-php.md): Install the AlsoAsked PHP SDK with composer require alsoasked/also-asked-php, create a client, and find its methods, options, errors, webhook settings, and network behavior.
 
 ## Searches
 
 - [Synchronous and asynchronous searches](docs/searches.md): Learn how synchronous and asynchronous searches work, and how to choose the right mode for your integration.
 - [How a search runs](docs/how-a-search-runs.md): Learn how AlsoAsked runs the terms of a search, when it uses stored results, how the status of a search comes from its terms, and how long a search can take.
-- [Perform a search](docs/perform-a-search.md): Perform a search with the POST /v1.1/search endpoint, and choose the terms, location, depth, and mode of the search.
-- [Retry a search safely](docs/retry-a-search-safely.md): Send the Idempotency-Key header with POST /v1.1/search, so you can send a search again after a lost response without paying twice.
+- [Perform a search](docs/perform-a-search.md): Perform a search with an AlsoAsked SDK or the POST /v1.1/search endpoint, and choose the terms, location, depth, and mode of the search.
+- [Retry a search safely](docs/retry-a-search-safely.md): Send a search again after a lost response without paying twice, with the AlsoAsked SDKs or the Idempotency-Key header of POST /v1.1/search.
 - [Search results](docs/search-results.md): Find the fields of the search object, its queries, and its results, and learn how to get the results as a tree or as a flat list.
-- [Manage your search history](docs/search-history.md): List the searches in your search history, get one search with its results, and delete a search with the AlsoAsked API.
+- [Manage your search history](docs/search-history.md): List the searches in your search history, get one search with its results, and delete a search, with an AlsoAsked SDK or the AlsoAsked API.
 - [Credits](docs/credits.md): Learn how AlsoAsked charges credits for searches, how to calculate the cost of a search, and how to check the credits in your account.
-- [Search many terms](docs/bulk-searches.md): Perform searches for hundreds or thousands of terms reliably, and collect the result of every term.
+- [Search many terms](docs/bulk-searches.md): Perform searches for hundreds or thousands of terms reliably with an AlsoAsked SDK or HTTP, and collect the result of every term.
 
 ## Webhooks
 
 - [Webhooks](docs/webhooks.md): Learn how AlsoAsked sends webhook events to your webhook endpoints when the status of a search changes, and how your server must respond.
-- [Verify webhook signatures](docs/verify-webhook-signatures.md): Verify the signature of each webhook event, so that you only use webhook events that AlsoAsked sent.
+- [Verify webhook signatures](docs/verify-webhook-signatures.md): Verify the signature of each webhook event with an AlsoAsked SDK or the standard library, so that you only use webhook events that AlsoAsked sent.
 
 ## Reference
 
-- [Account details](docs/account.md): Find the fields that the GET /v1.1/account endpoint returns, and the X-AlsoAsked-Credits header that shows your remaining credits.
+- [Account details](docs/account.md): Get your account details with an AlsoAsked SDK or the GET /v1.1/account endpoint, and find its fields and the X-AlsoAsked-Credits header that shows your remaining credits.
 - [Errors](docs/errors.md): Find the error types that the AlsoAsked API returns, what each error type means, and what to do about it.
-- [Rate limits](docs/rate-limits.md): Find how the AlsoAsked API counts your requests, which rate limit headers it returns, and what to do when you get a 429 response.
+- [Rate limits](docs/rate-limits.md): Find how the AlsoAsked API counts your requests, which rate limit headers it returns, and what the AlsoAsked SDKs and your code do with a 429 response.
 - [Glossary](docs/glossary.md): The approved term for each concept in the AlsoAsked API documentation.
 - [Changelog](docs/changelog.md): Find the changes to the AlsoAsked API, with the date of each change.
 

@@ -1,6 +1,6 @@
 ---
 title: TypeScript SDK
-description: Install the AlsoAsked TypeScript SDK, create a client, and find its methods, options, errors, webhook settings, and network behavior.
+description: Install the AlsoAsked TypeScript SDK with npm install alsoasked, create a client, and find its methods, options, errors, webhook settings, and network behavior.
 type: reference
 ---
 

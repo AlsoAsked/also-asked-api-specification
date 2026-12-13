@@ -1,6 +1,6 @@
 ---
 title: Python SDK
-description: Install the AlsoAsked Python SDK, create a client, and find its methods, options, errors, webhook settings, and network behavior.
+description: Install the AlsoAsked Python SDK with pip install alsoasked, create a client, and find its methods, options, errors, webhook settings, and network behavior.
 type: reference
 ---
 

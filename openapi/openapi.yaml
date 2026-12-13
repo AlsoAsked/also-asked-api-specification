@@ -11,6 +11,18 @@ info:
     your search history, delete a search, and get your account details and credits. AlsoAsked can also send webhook
     events to your webhook endpoints when the status of a search changes.
 
+    ## Official SDKs
+
+    AlsoAsked has an official SDK for Python, for TypeScript, and for PHP. If your code is in one of these languages,
+    use the SDK instead of a client that you generate from this file. The SDK waits for each search, creates each
+    search once, retries what's safe to retry, and verifies webhook events:
+
+    - **Python:** `pip install alsoasked`. See [Python SDK](../docs/sdk-python.md).
+    - **TypeScript:** `npm install alsoasked`. See [TypeScript SDK](../docs/sdk-typescript.md).
+    - **PHP:** `composer require alsoasked/also-asked-php guzzlehttp/guzzle`. See [PHP SDK](../docs/sdk-php.md).
+
+    For each SDK's method for each endpoint, see [Official SDKs](../docs/sdks.md).
+
     ## Live API and sandbox API
 
     The AlsoAsked API has 2 environments with the same endpoints:
@@ -28,11 +40,17 @@ info:
 
     - [AlsoAsked API overview](../docs/overview.md)
     - [Quickstart](../docs/quickstart.md)
+    - [Quickstart with HTTP](../docs/quickstart-http.md)
+    - [Official SDKs](../docs/sdks.md)
     - [Authenticate requests](../docs/authentication.md)
     - [Sandbox API](../docs/sandbox.md)
+    - [Python SDK](../docs/sdk-python.md)
+    - [TypeScript SDK](../docs/sdk-typescript.md)
+    - [PHP SDK](../docs/sdk-php.md)
     - [Synchronous and asynchronous searches](../docs/searches.md)
     - [How a search runs](../docs/how-a-search-runs.md)
     - [Perform a search](../docs/perform-a-search.md)
+    - [Retry a search safely](../docs/retry-a-search-safely.md)
     - [Search results](../docs/search-results.md)
     - [Manage your search history](../docs/search-history.md)
     - [Credits](../docs/credits.md)

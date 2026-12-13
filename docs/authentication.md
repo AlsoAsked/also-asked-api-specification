@@ -1,6 +1,6 @@
 ---
 title: Authenticate requests
-description: Create an API key and send it in the X-Api-Key header, so that the AlsoAsked API accepts your requests.
+description: Create an API key, and send it with an AlsoAsked SDK or in the X-Api-Key header, so that the AlsoAsked API accepts your requests.
 type: task
 ---
 

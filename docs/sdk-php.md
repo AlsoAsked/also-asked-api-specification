@@ -1,6 +1,6 @@
 ---
 title: PHP SDK
-description: Install the AlsoAsked PHP SDK, create a client, and find its methods, options, errors, webhook settings, and network behavior.
+description: Install the AlsoAsked PHP SDK with composer require alsoasked/also-asked-php, create a client, and find its methods, options, errors, webhook settings, and network behavior.
 type: reference
 ---
 

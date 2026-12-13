@@ -1,6 +1,6 @@
 ---
 title: Perform a search
-description: Perform a search with the POST /v1.1/search endpoint, and choose the terms, location, depth, and mode of the search.
+description: Perform a search with an AlsoAsked SDK or the POST /v1.1/search endpoint, and choose the terms, location, depth, and mode of the search.
 type: task
 ---
 

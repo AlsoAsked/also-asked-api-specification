@@ -1,6 +1,6 @@
 ---
 title: Retry a search safely
-description: Send the Idempotency-Key header with POST /v1.1/search, so you can send a search again after a lost response without paying twice.
+description: Send a search again after a lost response without paying twice, with the AlsoAsked SDKs or the Idempotency-Key header of POST /v1.1/search.
 type: task
 ---
 

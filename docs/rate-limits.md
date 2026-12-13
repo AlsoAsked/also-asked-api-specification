@@ -1,6 +1,6 @@
 ---
 title: Rate limits
-description: Find how the AlsoAsked API counts your requests, which rate limit headers it returns, and what to do when you get a 429 response.
+description: Find how the AlsoAsked API counts your requests, which rate limit headers it returns, and what the AlsoAsked SDKs and your code do with a 429 response.
 type: reference
 ---
 
