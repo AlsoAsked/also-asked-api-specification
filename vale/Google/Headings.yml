@@ -30,3 +30,6 @@ exceptions:
   - VS
   - Windows
   - JSON
+  - Python
+  - PHP
+  - SDK

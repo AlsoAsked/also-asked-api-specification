@@ -122,6 +122,63 @@
     },
     {
       "language": "php",
+      "page": "docs/quickstart.md",
+      "region": "quickstart",
+      "repo": "AlsoAsked/also-asked-php",
+      "release": "v2.0.1",
+      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "path": "examples/core/quickstart.php",
+      "sha256": "2f293aa2b977beccf3a2630eb8920bb41a532dac412d5ea0fb7700707c24e620"
+    },
+    {
+      "language": "python",
+      "page": "docs/quickstart.md",
+      "region": "quickstart",
+      "repo": "AlsoAsked/also-asked-python",
+      "release": "v1.0.1",
+      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "path": "examples/core/quickstart.py",
+      "sha256": "db15a5e80cf7ef33862b9eaf8e68616f78f1fa9ad041e05e621fc43a4a2978de"
+    },
+    {
+      "language": "typescript",
+      "page": "docs/quickstart.md",
+      "region": "quickstart",
+      "repo": "AlsoAsked/also-asked-typescript",
+      "release": "v1.0.1",
+      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "path": "examples/core/quickstart.ts",
+      "sha256": "763e391b6ad54027f501b138a02c82f47cb34376d98093f0f655e104619399f2"
+    },
+    {
+      "kind": "table",
+      "language": "php",
+      "page": "docs/quickstart.md",
+      "region": "install",
+      "contract": "contract-v1.1.23",
+      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
+      "sha256": "fae5602f898dbb778b361f81b81ae32f66fcfd596f1cc2237060fd1085f8ce34"
+    },
+    {
+      "kind": "table",
+      "language": "python",
+      "page": "docs/quickstart.md",
+      "region": "install",
+      "contract": "contract-v1.1.21",
+      "commit": "42b250d8b4d1210b3a07521a8640e1a937a52c5d",
+      "sha256": "ac79cff97f266e0d5fd26ebb083867cf23f94e803f49c3fe3f31d28945d09ce0"
+    },
+    {
+      "kind": "table",
+      "language": "typescript",
+      "page": "docs/quickstart.md",
+      "region": "install",
+      "contract": "contract-v1.1.23",
+      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
+      "sha256": "e8378c8d5603c2ad2c510dc65b6bab2e47566f11ee94167cbe404ea8ce92bae0"
+    },
+    {
+      "language": "php",
       "page": "docs/rate-limits.md",
       "region": "rate_limits",
       "repo": "AlsoAsked/also-asked-php",

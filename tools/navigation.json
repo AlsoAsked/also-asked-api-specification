@@ -1,5 +1,5 @@
 [
-  { "section": "Start here", "pages": ["overview", "quickstart", "sdks", "authentication", "sandbox"] },
+  { "section": "Start here", "pages": ["overview", "quickstart", "quickstart-http", "sdks", "authentication", "sandbox"] },
   { "section": "SDKs", "pages": ["sdk-python", "sdk-typescript", "sdk-php"] },
   {
     "section": "Searches",
