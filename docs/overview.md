@@ -21,6 +21,19 @@ has an answer. Some answers are AI overviews, which are answers that Google gene
 A result can have child results. A child result is a result inside another result. The `depth` field of a search sets
 how many levels of results the search gets. The value of the `depth` field is 1, 2, or 3.
 
+## Official SDKs
+
+AlsoAsked has an official SDK for Python, for TypeScript, and for PHP. If your code is in one of these languages, use
+the SDK instead of sending HTTP requests yourself. The SDK waits for each search, creates each search once, retries
+what's safe to retry, and verifies webhook events:
+
+- **Python:** `pip install alsoasked`. See [Python SDK](./sdk-python.md).
+- **TypeScript:** `npm install alsoasked`. See [TypeScript SDK](./sdk-typescript.md).
+- **PHP:** `composer require alsoasked/also-asked-php guzzlehttp/guzzle`. See [PHP SDK](./sdk-php.md).
+
+To compare the SDKs and what they do for you, see [Official SDKs](./sdks.md). To perform a first search with an SDK,
+see [Quickstart](./quickstart.md).
+
 ## What you can do with the AlsoAsked API
 
 The AlsoAsked API has 5 endpoints. With the AlsoAsked API, you can do these tasks:
@@ -32,6 +45,8 @@ The AlsoAsked API has 5 endpoints. With the AlsoAsked API, you can do these task
 | List your previous searches. | `GET /v1.1/search` |
 | Delete a search. | `DELETE /v1.1/search/{searchId}` |
 | Get your account details and your credits. | `GET /v1.1/account` |
+
+Each SDK has a method for each endpoint. See [Methods for each endpoint](./sdks.md#methods-for-each-endpoint).
 
 AlsoAsked can also send webhook events to your webhook endpoints when the status of a search changes. For details, see
 [Webhooks](./webhooks.md).
@@ -86,7 +101,8 @@ Don't compress the request body. The AlsoAsked API doesn't decompress request bo
 
 ## Next steps
 
-- [Quickstart](./quickstart.md): perform your first search.
+- [Quickstart](./quickstart.md): perform your first search with an SDK.
+- [Quickstart with HTTP](./quickstart-http.md): perform your first search with `curl`.
 - [Authenticate requests](./authentication.md): create an API key and send it with each request.
 - [Sandbox API](./sandbox.md): test your integration without a Pro plan.
 - [Synchronous and asynchronous searches](./searches.md): choose how the API returns the results of a search.

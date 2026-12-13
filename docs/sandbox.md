@@ -202,6 +202,16 @@ The sandbox API doesn't have these behaviors of the live API:
   On the live API, a search can take 16 to 17 minutes in the worst case. See
   [How long a search can take](./how-a-search-runs.md#how-long-a-search-can-take).
 
+## Test with an SDK
+
+The SDKs pick the API from the prefix of the API key, so a sandbox API key sends each request to the sandbox API. In
+your tests, also set the environment option of the client to the sandbox. A live API key then makes the client fail
+before it sends any request, so a test can't spend live credits by mistake.
+
+To test a webhook handler without a search, each SDK has a sample webhook body and a function that signs a body as
+AlsoAsked does. For each SDK's test options and helpers, see the Testing section of
+[Python SDK](./sdk-python.md#testing), [TypeScript SDK](./sdk-typescript.md#testing), or [PHP SDK](./sdk-php.md#testing).
+
 ## Webhook events from the sandbox API
 
 For a search on the sandbox API, AlsoAsked sends webhook events to your webhook endpoints with the `sandbox`
