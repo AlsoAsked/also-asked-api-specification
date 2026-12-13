@@ -338,11 +338,11 @@ header. `APIError`, `APIConnectionError`, `UnexpectedResponseError`, and `Search
 that extend them, also have `requestIds`, which lists the request ID of each response. Send the request ID to support
 with a question about a request. An error response without an error type, for example an HTML page from a proxy, throws
 `APIError` with its status code in `statusCode`, or `RateLimitError` for a `429 Too Many Requests` response. A `3xx`
-response throws `UnexpectedResponseError`. For a search whose earlier attempt got no response, a `409 Conflict`
-response, or a `5xx` response other than the error type `internal_server`, the SDK throws `SearchOutcomeUnknownError`
-instead of the error of the last response, unless that response shows that AlsoAsked created no search: the error types
-`invalid_body`, `insufficient_credits`, `validation`, and `idempotency_key_mismatch`. For each error type, see
-[Errors](./errors.md). The [error handling
+response throws `UnexpectedResponseError`. For a search whose earlier attempt got no response, a `409 Conflict` response
+with the error type `idempotency_key_in_progress`, or a `5xx` response other than `525`, `526`, or the error type
+`internal_server`, the SDK throws `SearchOutcomeUnknownError` instead of the error of the last response, unless that
+response shows that AlsoAsked created no search: the error types `invalid_body`, `insufficient_credits`, `validation`,
+and `idempotency_key_mismatch`. For each error type, see [Errors](./errors.md). The [error handling
 example](https://github.com/AlsoAsked/also-asked-typescript/blob/v1.0.1/examples/core/handle-errors.ts) handles each
 error class.
 
