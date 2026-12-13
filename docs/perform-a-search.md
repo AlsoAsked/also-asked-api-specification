@@ -22,36 +22,149 @@ how to send the request, what each field in the request body does, and what the 
 To perform a search on the live API, do the following steps:
 
 1. Choose the terms that you want results for. A search has 1 to 1,000 terms.
-2. Send a request to `POST https://alsoaskedapi.com/v1.1/search`. Put your API key in the `X-Api-Key` header, and put
-   the terms in the `terms` field of the JSON request body.
+2. Send the terms to `POST https://alsoaskedapi.com/v1.1/search` with your API key. With an SDK, call its
+   `performSearch` method. With HTTP, put your API key in the `X-Api-Key` header and the terms in the `terms` field of
+   the JSON request body.
+3. Read the search. If the search is complete, it has one query for each unique term. Each query has the status of its
+   term and the results. If the search isn't complete, its `queries` field is `null`. Get the search later with its ID.
 
-   The following request performs a synchronous search for 3 terms at a depth of 3, in English, for a location in the
-   United Kingdom. Replace `YOUR_LIVE_API_KEY` with your live API key:
+The following sections perform a synchronous search for 3 terms at a depth of 3, in English, for a location in the
+United Kingdom.
 
-   ```bash
-   curl --request POST 'https://alsoaskedapi.com/v1.1/search' \
-     --header 'Content-Type: application/json' \
-     --header 'X-Api-Key: YOUR_LIVE_API_KEY' \
-     --data '{
-       "terms": [
-         "When to plant out broad beans?",
-         "How to grow broad beans?",
-         "When to harvest broad beans?"
-       ],
-       "language": "en",
-       "region": "gb",
-       "latitude": 51.5072,
-       "longitude": -0.1276,
-       "depth": 3,
-       "fresh": false,
-       "async": false,
-       "notify_webhooks": true
-     }'
-   ```
+### Perform a search with the Python SDK
 
-3. Read the response body. If the search is complete, the `queries` field contains one query for each unique term.
-   Each query has the status of its term and the results. If the search isn't complete, the `queries` field is `null`.
-   Get the search later with the `GET /v1.1/search/{searchId}` endpoint and the `id` field from the response.
+The `alsoasked` package's `perform_search` method sends the search and waits until it's complete. The SDK reads your
+API key from the `ALSOASKED_API_KEY` environment variable. See [Python SDK](./sdk-python.md#wait-for-a-search).
+
+<!-- snippet: python/perform_search -->
+```python
+"""Perform a search with every search input set."""
+
+from alsoasked import AlsoAskedClient, Coordinates, Language, Region
+
+with AlsoAskedClient.from_env() as client:
+    search = client.perform_search(
+        [
+            "When to plant out broad beans?",
+            "How to grow broad beans?",
+            "When to harvest broad beans?",
+        ],
+        language=Language.EN,
+        region=Region.GB,
+        depth=3,
+        fresh=False,
+        notify_webhooks=True,
+        coordinates=Coordinates(latitude=51.5072, longitude=-0.1276),
+        idempotency_key=client.new_idempotency_key(),
+    )
+for query in search.queries:
+    print(f"{query.term}: {query.status}")
+    if query.is_success:
+        for result in query.results_depth_first():
+            print(f"  {result.question}")
+```
+
+### Perform a search with the TypeScript SDK
+
+The `alsoasked` package's `performSearch` method sends the search and waits until it's complete. The SDK reads your API
+key from the `ALSOASKED_API_KEY` environment variable. See [TypeScript SDK](./sdk-typescript.md#wait-for-a-search).
+
+<!-- snippet: typescript/perform_search -->
+```ts
+import { AlsoAskedClient, Language, Region } from 'alsoasked';
+
+const client = AlsoAskedClient.fromEnv();
+const search = await client.performSearch(
+  ['When to plant out broad beans?', 'How to grow broad beans?', 'When to harvest broad beans?'],
+  {
+    language: Language.EN,
+    region: Region.GB,
+    depth: 3,
+    fresh: false,
+    notifyWebhooks: true,
+    coordinates: { latitude: 51.5072, longitude: -0.1276 },
+    idempotencyKey: client.newIdempotencyKey(),
+  },
+);
+
+for (const query of search.queries) {
+  console.log(`${query.term}: ${query.status}`);
+  if (query.isSuccess) {
+    for (const result of query.resultsDepthFirst()) {
+      console.log(`  ${result.question}`);
+    }
+  }
+}
+```
+
+### Perform a search with the PHP SDK
+
+The `alsoasked/also-asked-php` package's `performSearch` method sends the search and waits until it's complete. The SDK
+reads your API key from the `ALSOASKED_API_KEY` environment variable. See [PHP SDK](./sdk-php.md#wait-for-a-search).
+
+<!-- snippet: php/perform_search -->
+```php
+use AlsoAsked\Api\AlsoAskedClient;
+use AlsoAsked\Api\Enum\Language;
+use AlsoAsked\Api\Enum\Region;
+use AlsoAsked\Api\Model\Coordinates;
+use AlsoAsked\Api\SearchOptions;
+
+$client = AlsoAskedClient::fromEnv();
+$search = $client->performSearch(
+    [
+        'When to plant out broad beans?',
+        'How to grow broad beans?',
+        'When to harvest broad beans?',
+    ],
+    new SearchOptions(
+        language: Language::En,
+        region: Region::Gb,
+        depth: 3,
+        fresh: false,
+        notifyWebhooks: true,
+        coordinates: new Coordinates(latitude: 51.5072, longitude: -0.1276),
+        idempotencyKey: $client->newIdempotencyKey(),
+    ),
+);
+
+foreach ($search->queries as $query) {
+    echo "{$query->term}: {$query->status->value}\n";
+    if ($query->isSuccess()) {
+        foreach ($query->resultsDepthFirst() as $result) {
+            echo "  {$result->question}\n";
+        }
+    }
+}
+```
+
+### Perform a search with HTTP
+
+Send a request to `POST https://alsoaskedapi.com/v1.1/search`. Replace `YOUR_LIVE_API_KEY` with your live API key:
+
+```bash
+curl --request POST 'https://alsoaskedapi.com/v1.1/search' \
+  --header 'Content-Type: application/json' \
+  --header 'X-Api-Key: YOUR_LIVE_API_KEY' \
+  --data '{
+    "terms": [
+      "When to plant out broad beans?",
+      "How to grow broad beans?",
+      "When to harvest broad beans?"
+    ],
+    "language": "en",
+    "region": "gb",
+    "latitude": 51.5072,
+    "longitude": -0.1276,
+    "depth": 3,
+    "fresh": false,
+    "async": false,
+    "notify_webhooks": true
+  }'
+```
+
+If the search is complete, the `queries` field of the response body has the queries. If it isn't, use the `id` field
+with the `GET /v1.1/search/{searchId}` endpoint.
 
 ## Request body fields
 
@@ -74,6 +187,23 @@ The AlsoAsked API checks the request body against the OpenAPI specification. If 
 for example a language code that isn't in the `Language` enum, the API returns `422 Unprocessable Content` with the
 error type `validation`. The `errors` field of the error body names the field. See
 [Validation errors](./errors.md#validation-errors).
+
+In the SDKs, the `terms` field is the first argument of the `performSearch` method, and the other fields are options:
+named arguments in Python, the second argument in TypeScript, and a `SearchOptions` object in PHP. The `latitude`
+and `longitude` fields are one `coordinates` option. The `async` field has no option: to start an asynchronous
+search, call the `startSearch` method instead.
+
+| Field | Python SDK | TypeScript SDK | PHP SDK |
+| --- | --- | --- | --- |
+| `terms` | `terms` | `terms` | `terms` |
+| `language` | `language` | `language` | `language` |
+| `region` | `region` | `region` | `region` |
+| `latitude` and `longitude` | `coordinates` | `coordinates` | `coordinates` |
+| `depth` | `depth` | `depth` | `depth` |
+| `fresh` | `fresh` | `fresh` | `fresh` |
+| `async` | None: call `start_search` | None: call `startSearch` | None: call `startSearch` |
+| `notify_webhooks` | `notify_webhooks` | `notifyWebhooks` | `notifyWebhooks` |
+| `Idempotency-Key` header | `idempotency_key` | `idempotencyKey` | `idempotencyKey` |
 
 These rules also apply to the request body:
 
