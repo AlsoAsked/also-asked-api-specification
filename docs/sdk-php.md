@@ -335,8 +335,7 @@ The exceptions without an API error type are thrown in these cases:
   list and [Wait for a search](#wait-for-a-search).
 - **`WebhookVerificationException` and `WebhookMalformedBodyException`:** see
   [Webhooks in your framework](#webhooks-in-your-framework).
-- **`WebhookBodyTooLargeException`:** the SDK never throws it. It exists for a handler that limits the body that it
-  reads.
+- **`WebhookBodyTooLargeException`:** see [Webhooks in your framework](#webhooks-in-your-framework).
 
 These exceptions need a decision in your code:
 
@@ -362,7 +361,11 @@ answer it with `401 Unauthorized`. A webhook event with a valid signature but a 
 `WebhookMalformedBodyException`: answer it with a `2xx` status code, so AlsoAsked doesn't send it again. One signing key
 signs the events of both APIs, so compare the event's environment with the environment of your app, for example with
 `$event->environment?->is(Environment::Live)`, and answer an event of the other API with a `2xx` status code without
-using it. The event's environment is an `EnvironmentValue`, so `===` with an `Environment` case is always `false`. A
+using it. The event's environment is an `EnvironmentValue`, so `===` with an `Environment` case is always `false`. The
+other values that come from the API work in the same way: the status, language, and region of a search, the status of
+a query, the plan type of an account, and the format and type of a webhook event. Each is a value object that keeps
+the text that the API sent, so a value that is new to your version of the SDK still reads. Compare it with its `is()`
+method, or `match` on its `case` property with a `default` arm, because `case` is `null` for a new value. A
 webhook event in the v1 format, for a search that you performed with API `v1`, has an `environment` of `null`: use it
 only for a search that your app performed. Answer each webhook event within 30 seconds, and do the work in a queued job.
 See [Verify webhook signatures](./verify-webhook-signatures.md), which has a Laravel route. This example verifies a

@@ -48,8 +48,9 @@ AlsoAsked doesn't publish `also-asked`, `alsoasked-sdk`, or `@alsoasked/sdk`. In
 
 <!-- contract:end -->
 
-Each SDK reads your API key from the `ALSOASKED_API_KEY` environment variable. To perform your first search, see the
-[Quickstart](./quickstart.md).
+Each SDK can read your API key from the `ALSOASKED_API_KEY` environment variable, when you create the client with
+`AlsoAskedClient.from_env()` in Python or `AlsoAskedClient.fromEnv()` in TypeScript and PHP. To perform your first
+search, see the [Quickstart](./quickstart.md).
 
 ## Methods for each endpoint
 

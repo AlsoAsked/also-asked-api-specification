@@ -328,8 +328,7 @@ The errors without an API error type are raised in these cases:
   [Wait for a search](#wait-for-a-search).
 - **`WebhookVerificationError` and `WebhookMalformedBodyError`:** see
   [Webhooks in your framework](#webhooks-in-your-framework).
-- **`WebhookBodyTooLargeError`:** the SDK never raises it. It exists for a handler that limits the body that it reads.
-  See [Webhooks in your framework](#webhooks-in-your-framework).
+- **`WebhookBodyTooLargeError`:** see [Webhooks in your framework](#webhooks-in-your-framework).
 
 These errors need a decision in your code:
 

@@ -33,7 +33,7 @@ The following sections get the first page of your searches from the live API, wi
 
 ### List your searches with the Python SDK
 
-The `alsoasked` package's `list_searches` method returns one page of your search history. See [Python SDK](./sdk-python.md#methods).
+The `alsoasked` package's `list_searches` method returns one page of your search history. It takes `page`, the page number, 1 by default, and `count`, the number of searches on each page. The `count` is 1 to 100, and 10 by default. See [Python SDK](./sdk-python.md#methods).
 
 <!-- snippet: python/list_searches -->
 ```python
@@ -55,7 +55,7 @@ with AlsoAskedClient.from_env() as client:
 
 ### List your searches with the TypeScript SDK
 
-The `alsoasked` package's `listSearches` method returns one page of your search history. See [TypeScript SDK](./sdk-typescript.md#methods).
+The `alsoasked` package's `listSearches` method returns one page of your search history. It takes `page`, the page number, 1 by default, and `count`, the number of searches on each page. The `count` is 1 to 100, and 10 by default. See [TypeScript SDK](./sdk-typescript.md#methods).
 
 <!-- snippet: typescript/list_searches -->
 ```ts
@@ -79,7 +79,7 @@ if (page.meta.rateLimit !== undefined) {
 
 ### List your searches with the PHP SDK
 
-The `alsoasked/also-asked-php` package's `listSearches` method returns one page of your search history. See [PHP SDK](./sdk-php.md#methods).
+The `alsoasked/also-asked-php` package's `listSearches` method returns one page of your search history. It takes `page`, the page number, 1 by default, and `count`, the number of searches on each page. The `count` is 1 to 100, and 10 by default. See [PHP SDK](./sdk-php.md#methods).
 
 <!-- snippet: php/list_searches -->
 ```php
@@ -218,7 +218,7 @@ searches. Every page is a request, and each request counts toward your rate limi
 
 ### List every search with the Python SDK
 
-The `alsoasked` package's `iterate_searches` method gets the pages one after another and returns each search. When the rate limit stops it, the error says the page to start again from. See [Python SDK](./sdk-python.md#methods).
+The `alsoasked` package's `iterate_searches` method gets the pages one after another and returns each search. It takes `page`, the page to start from, 1 by default, and `count`, the number of searches it gets with each request. The `count` is 1 to 100, and 100 by default. When the rate limit stops it, the error says the page to start again from. See [Python SDK](./sdk-python.md#methods).
 
 <!-- snippet: python/iterate_searches -->
 ```python
@@ -251,7 +251,7 @@ with AlsoAskedClient.from_env(max_retry_wait=0) as client:
 
 ### List every search with the TypeScript SDK
 
-The `alsoasked` package's `iterateSearches` method gets the pages one after another and returns each search. When the rate limit stops it, the error says the page to start again from. See [TypeScript SDK](./sdk-typescript.md#methods).
+The `alsoasked` package's `iterateSearches` method gets the pages one after another and returns each search. It takes `page`, the page to start from, 1 by default, and `count`, the number of searches it gets with each request. The `count` is 1 to 100, and 100 by default. When the rate limit stops it, the error says the page to start again from. See [TypeScript SDK](./sdk-typescript.md#methods).
 
 <!-- snippet: typescript/iterate_searches -->
 ```ts
@@ -287,7 +287,7 @@ while (!finished) {
 
 ### List every search with the PHP SDK
 
-The `alsoasked/also-asked-php` package's `iterateSearches` method gets the pages one after another and returns each search. When the rate limit stops it, the error says the page to start again from. See [PHP SDK](./sdk-php.md#methods).
+The `alsoasked/also-asked-php` package's `iterateSearches` method gets the pages one after another and returns each search. It takes `page`, the page to start from, 1 by default, and `count`, the number of searches it gets with each request. The `count` is 1 to 100, and 100 by default. When the rate limit stops it, the error says the page to start again from. See [PHP SDK](./sdk-php.md#methods).
 
 <!-- snippet: php/iterate_searches -->
 ```php

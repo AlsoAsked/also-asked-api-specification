@@ -47,14 +47,17 @@ for (const query of search.queries) {
 console.log(`Credits left: ${search.meta?.credits ?? 'unknown'}`);
 ```
 
-The examples on these pages are TypeScript. Save one in a `.mjs` file if it has no types, as this one has none. Node.js
-22.18 or later runs a `.ts` file with types too. On an earlier version of Node.js, run it with a TypeScript runner such
-as `tsx`, or compile it with `tsc` first.
+The examples on these pages are TypeScript. Save one in a `.mjs` file if it has no types, as this one has none. Save
+an example with types in a `.mts` file, which Node.js 22.18 or later runs. Don't use a `.ts` file in a folder where you
+ran `npm init -y`: npm sets `"type": "commonjs"` in `package.json`, so Node.js refuses the `import` lines of a `.ts`
+file. On an earlier version of Node.js, run the example with a TypeScript runner such as `tsx`, or compile it with
+`tsc` first.
 
 ## Create a client
 
 `AlsoAskedClient.fromEnv()` creates a client from these environment variables, which it reads from `process.env`, or
-from `Deno.env` in Deno:
+from `Deno.env` in Deno. Run Deno with `--allow-env`, for example `--allow-env=ALSOASKED_API_KEY,ALSOASKED_BASE_URL`:
+a variable that Deno doesn't let the SDK read counts as unset.
 
 - `ALSOASKED_API_KEY`: your API key. A missing or empty value throws `ConfigurationError`.
 - `ALSOASKED_BASE_URL`: optional. Another server for the requests, for example a mock server. A `baseUrl` option
