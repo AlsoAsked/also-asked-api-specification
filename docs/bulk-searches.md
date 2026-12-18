@@ -44,7 +44,8 @@ that runs without a person watching it.
    See [Plan credits and pay-as-you-go credits](./credits.md#plan-credits-and-pay-as-you-go-credits).
 4. **Perform each search as an asynchronous search.** Set the `async` field to `true` and the `notify_webhooks` field
    to `true`. Leave the `fresh` field as `false`, so that terms with stored results cost no credits. With an SDK, call
-   its `startSearch` method (`start_search` in Python), which always performs an asynchronous search.
+   its start method, which always performs an asynchronous search: `start_search` in Python and Rust, `startSearch` in
+   TypeScript and PHP, `StartSearchAsync` in .NET, and `StartSearch` in Go.
 
    The response body is the search object, usually with a status that isn't complete and `null` in the `queries`
    field. For an example, see
@@ -79,109 +80,455 @@ that runs without a person watching it.
 ### Search many terms with the Python SDK
 
 The `alsoasked` package's `start_search` method starts each search, and its `wait_for_search` method checks the search
-until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each with checks instead of
-webhook events, and stops at a rate limit that's longer than the SDK waits. See [Python
-SDK](./sdk-python.md#queue-jobs-and-large-searches). The example stops at the first error. A search of 100 terms can
-take longer than the 300 seconds that the example waits, so in your code, catch `SearchWaitTimeoutError`, keep its
-`search_id`, and call `wait_for_search()` for it again later. If the SDK raises `SearchOutcomeUnknownError`, start the
-same batch again with the `idempotency_key` of the error.
+until it's complete. This example sends 1,000 terms in searches of 100 terms, and waits for each with checks instead of
+webhook events. If the SDK can't tell whether AlsoAsked created a batch, the example starts the same batch once more
+with the `idempotency_key` of the error. It keeps the ID of a batch that is still running when the wait ends, so that
+you can get it later, and it stops at a rate limit that's longer than the SDK waits. See [Python
+SDK](./sdk-python.md#queue-jobs-and-large-searches).
 
 <!-- snippet: python/bulk_search -->
 ```python
 """Perform about 1,000 terms in batches, and stop at a rate limit longer than the SDK waits out."""
 
 import alsoasked
-from alsoasked import AlsoAskedClient
+from alsoasked import AlsoAskedClient, Search
+
+
+def start_batch(client: AlsoAskedClient, batch: list[str]) -> Search:
+    """Start one batch; after an unknown outcome, send it once more with the same key, so it can't start twice."""
+    try:
+        return client.start_search(batch, notify_webhooks=False)
+    except alsoasked.SearchOutcomeUnknownError as error:
+        return client.start_search(
+            batch, notify_webhooks=False, idempotency_key=error.idempotency_key
+        )
+
 
 terms = [f"how to grow broad beans {number}" for number in range(1000)]
 batch_size = 100
+still_running: list[str] = []
 with AlsoAskedClient.from_env() as client:
     for start in range(0, len(terms), batch_size):
-        batch = terms[start : start + batch_size]
+        number = start // batch_size
         try:
-            search = client.start_search(batch, notify_webhooks=False)
-            completed = client.wait_for_search(search.id, wait_timeout=300)
+            started = start_batch(client, terms[start : start + batch_size])
         except alsoasked.RateLimitError as error:
-            print(f"Rate limited at batch {start // batch_size}; retry after {error.retry_after}")
+            print(
+                f"Rate limited at batch {number}; start again from it after {error.retry_after} seconds"
+            )
             break
-        print(f"Batch {start // batch_size}: {completed.id} {completed.status}")
-        if completed.meta is not None and completed.meta.rate_limit is not None:
-            print(f"  {completed.meta.rate_limit.remaining} requests left")
+        try:
+            search = client.wait_for_search(started.id)
+        except alsoasked.SearchWaitTimeoutError:
+            # The batch is still running: keep its ID, and get it later with get_search().
+            still_running.append(started.id)
+            continue
+        print(f"Batch {number}: {search.id} {search.status}")
+        if search.meta is not None and search.meta.rate_limit is not None:
+            print(f"  {search.meta.rate_limit.remaining} requests left")
+if still_running:
+    print(f"Still running: {', '.join(still_running)}")
 ```
 
 ### Search many terms with the TypeScript SDK
 
 The `alsoasked` package's `startSearch` method starts each search, and its `waitForSearch` method checks the search
-until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each with checks instead of
-webhook events, and stops at a rate limit that's longer than the SDK waits. See [TypeScript
-SDK](./sdk-typescript.md#queue-jobs-and-large-searches). The example stops at the first error. A search of 100 terms can
-take longer than the 300 seconds that the example waits, so in your code, catch `SearchWaitTimeoutError`, keep its
-`searchId`, and call `waitForSearch()` for it again later. If the SDK throws `SearchOutcomeUnknownError`, start the same
-batch again with the `idempotencyKey` of the error.
+until it's complete. This example sends 1,000 terms in searches of 100 terms, and waits for each with checks instead of
+webhook events. If the SDK can't tell whether AlsoAsked created a batch, the example starts the same batch once more
+with the `idempotencyKey` of the error. It keeps the ID of a batch that is still running when the wait ends, so that you
+can get it later, and it stops at a rate limit that's longer than the SDK waits. See [TypeScript
+SDK](./sdk-typescript.md#queue-jobs-and-large-searches).
 
 <!-- snippet: typescript/bulk_search -->
 ```ts
-import { AlsoAskedClient, RateLimitError } from 'alsoasked';
+import {
+  AlsoAskedClient,
+  RateLimitError,
+  type Search,
+  SearchOutcomeUnknownError,
+  SearchWaitTimeoutError,
+} from 'alsoasked';
+
+const client = AlsoAskedClient.fromEnv();
+
+/** Starts one batch; after an unknown outcome, sends it once more with the same key, so it can't start twice. */
+async function startBatch(batch: string[]): Promise<Search> {
+  try {
+    // `notifyWebhooks: false` keeps webhook bodies of this size off your endpoint; poll instead.
+    return await client.startSearch(batch, { notifyWebhooks: false });
+  } catch (error) {
+    if (error instanceof SearchOutcomeUnknownError) {
+      return await client.startSearch(batch, {
+        notifyWebhooks: false,
+        idempotencyKey: error.idempotencyKey,
+      });
+    }
+    throw error;
+  }
+}
 
 const terms = Array.from({ length: 1000 }, (_, number) => `how to grow broad beans ${number}`);
 const batchSize = 100;
-const client = AlsoAskedClient.fromEnv();
+const stillRunning: string[] = [];
 
 for (let start = 0; start < terms.length; start += batchSize) {
-  const batch = terms.slice(start, start + batchSize);
   const number = start / batchSize;
+  let started: Search;
   try {
-    // `notifyWebhooks: false` keeps webhook bodies of this size off your endpoint; poll instead.
-    const started = await client.startSearch(batch, { notifyWebhooks: false });
-    const search = await client.waitForSearch(started.id, { waitTimeout: 300_000 });
+    started = await startBatch(terms.slice(start, start + batchSize));
+  } catch (error) {
+    if (error instanceof RateLimitError) {
+      const seconds = (error.retryAfter ?? 0) / 1000;
+      console.log(`Rate limited at batch ${number}; start again from it after ${seconds} seconds`);
+      break;
+    }
+    throw error;
+  }
+  try {
+    const search = await client.waitForSearch(started.id);
     console.log(`Batch ${number}: ${search.id} ${search.status}`);
     if (search.meta?.rateLimit !== undefined) {
       console.log(`  ${search.meta.rateLimit.remaining} requests left`);
     }
   } catch (error) {
-    if (error instanceof RateLimitError) {
-      console.log(`Rate limited at batch ${number}; retry after ${(error.retryAfter ?? 0) / 1000}`);
-      break;
+    if (error instanceof SearchWaitTimeoutError) {
+      // The batch is still running: keep its ID, and get it later with getSearch().
+      stillRunning.push(started.id);
+      continue;
     }
     throw error;
   }
+}
+if (stillRunning.length > 0) {
+  console.log(`Still running: ${stillRunning.join(', ')}`);
 }
 ```
 
 ### Search many terms with the PHP SDK
 
 The `alsoasked/also-asked-php` package's `startSearch` method starts each search, and its `waitForSearch` method checks
-the search until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each with checks
-instead of webhook events, and stops at a rate limit that's longer than the SDK waits. See [PHP
-SDK](./sdk-php.md#queue-jobs-and-large-searches). The example stops at the first error. A search of 100 terms can take
-longer than the 300 seconds that the example waits, so in your code, catch `SearchWaitTimeoutException`, keep its
-`searchId`, and call `waitForSearch()` for it again later. If the SDK throws `SearchOutcomeUnknownException`, start the
-same batch again with the `idempotencyKey` of the error.
+the search until it's complete. This example sends 1,000 terms in searches of 100 terms, and waits for each with checks
+instead of webhook events. If the SDK can't tell whether AlsoAsked created a batch, the example starts the same batch
+once more with the `idempotencyKey` of the error. It keeps the ID of a batch that is still running when the wait ends,
+so that you can get it later, and it stops at a rate limit that's longer than the SDK waits. See [PHP
+SDK](./sdk-php.md#queue-jobs-and-large-searches).
 
 <!-- snippet: php/bulk_search -->
 ```php
 use AlsoAsked\Api\AlsoAskedClient;
+use AlsoAsked\Api\Exception\AlsoAskedException;
 use AlsoAsked\Api\Exception\RateLimitException;
+use AlsoAsked\Api\Exception\SearchOutcomeUnknownException;
+use AlsoAsked\Api\Exception\SearchWaitTimeoutException;
+use AlsoAsked\Api\Model\Search;
 use AlsoAsked\Api\SearchOptions;
+
+/**
+ * Starts one batch; after an unknown outcome, sends it once more with the same key, so it can't start twice.
+ *
+ * @param list<string> $batch
+ *
+ * @throws AlsoAskedException
+ */
+function startBatch(AlsoAskedClient $client, array $batch): Search
+{
+    try {
+        return $client->startSearch($batch, new SearchOptions(notifyWebhooks: false));
+    } catch (SearchOutcomeUnknownException $e) {
+        return $client->startSearch($batch, new SearchOptions(notifyWebhooks: false, idempotencyKey: $e->idempotencyKey));
+    }
+}
 
 $terms = array_map(static fn (int $number): string => "how to grow broad beans {$number}", range(0, 999));
 
 // About 1,000 terms in batches of 100; stop at a rate limit longer than the SDK waits out.
 $client = AlsoAskedClient::fromEnv();
+$stillRunning = [];
 
 foreach (array_chunk($terms, 100) as $index => $batch) {
     try {
-        $search = $client->startSearch($batch, new SearchOptions(notifyWebhooks: false));
-        $completed = $client->waitForSearch($search->id, waitTimeout: 300);
+        $started = startBatch($client, $batch);
     } catch (RateLimitException $e) {
-        echo "Rate limited at batch {$index}; retry after {$e->retryAfter}\n";
+        echo "Rate limited at batch {$index}; start again from it after {$e->retryAfter} seconds\n";
 
         break;
+    }
+
+    try {
+        $completed = $client->waitForSearch($started->id);
+    } catch (SearchWaitTimeoutException) {
+        // The batch is still running: keep its ID, and get it later with getSearch().
+        $stillRunning[] = $started->id;
+
+        continue;
     }
     echo "Batch {$index}: {$completed->id} {$completed->status?->value}\n";
     if ($completed->meta?->rateLimit !== null) {
         echo "  {$completed->meta->rateLimit->remaining} requests left\n";
     }
+}
+if ($stillRunning !== []) {
+    echo 'Still running: '.implode(', ', $stillRunning)."\n";
+}
+```
+
+### Search many terms with the .NET SDK
+
+The `AlsoAsked` package's `StartSearchAsync` method starts each search, and its `WaitForSearchAsync` method checks the
+search until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each with checks instead
+of webhook events, waits for the reset of the rate limit when no requests are left, and stops at a rate limit that's
+longer than the SDK waits. See [.NET SDK](./sdk-dotnet.md#queue-jobs-and-large-searches). The example stops at the
+first other error. A search of 100 terms can take longer than the 20 minutes that `WaitForSearchAsync()` waits by
+default: the example then keeps the ID of the search, so you can get the search later with `GetSearchAsync()`. If the
+SDK throws `SearchOutcomeUnknownException`, the example starts the same batch again with the `IdempotencyKey` and the
+`SearchInputs` of the exception.
+
+<!-- snippet: dotnet/bulk_search -->
+```csharp
+using AlsoAsked;
+
+var terms = Enumerable
+    .Range(0, 1000)
+    .Select(number => $"how to grow broad beans {number}")
+    .ToList();
+const int batchSize = 100;
+var client = AlsoAskedClient.FromEnvironmentVariables();
+var stillRunning = new List<string>();
+
+for (var start = 0; start < terms.Count; start += batchSize)
+{
+    var number = start / batchSize;
+    Search started;
+    try
+    {
+        started = await StartBatchAsync(client, terms.GetRange(start, batchSize));
+    }
+    catch (RateLimitException e)
+    {
+        Console.WriteLine(
+            $"Rate limited at batch {number}; start again from it after {e.RetryAfter?.TotalSeconds} seconds"
+        );
+        break;
+    }
+
+    Search search;
+    try
+    {
+        search = await client.WaitForSearchAsync(started.Id);
+    }
+    catch (SearchWaitTimeoutException)
+    {
+        // The batch is still running: keep its ID, and get it later with GetSearchAsync.
+        stillRunning.Add(started.Id);
+        continue;
+    }
+    Console.WriteLine($"Batch {number}: {search.Id} {search.Status}");
+    if (search.Meta?.RateLimit is { } rateLimit)
+    {
+        Console.WriteLine($"  {rateLimit.Remaining} requests left");
+        if (rateLimit.Remaining == 0)
+        {
+            // Pace the next batch to the window's reset, which may already have passed.
+            var untilReset = rateLimit.ResetAt - DateTimeOffset.UtcNow;
+            await Task.Delay(untilReset > TimeSpan.Zero ? untilReset : TimeSpan.Zero);
+        }
+    }
+}
+if (stillRunning.Count > 0)
+{
+    Console.WriteLine($"Still running: {string.Join(", ", stillRunning)}");
+}
+
+// Start one batch; after an unknown outcome, send it once more with the same key, so it can't start twice.
+static async Task<Search> StartBatchAsync(AlsoAskedClient client, List<string> batch)
+{
+    try
+    {
+        // NotifyWebhooks = false keeps webhook bodies of this size off your endpoint; poll instead.
+        return await client.StartSearchAsync(batch, new SearchOptions { NotifyWebhooks = false });
+    }
+    catch (SearchOutcomeUnknownException e)
+    {
+        // The options the error carries are a copy without the key, so set it on that copy.
+        var options = e.SearchInputs.Options;
+        options.IdempotencyKey = e.IdempotencyKey;
+        return await client.StartSearchAsync(e.SearchInputs.Terms, options);
+    }
+}
+```
+
+### Search many terms with the Rust SDK
+
+The `alsoasked` crate's `start_search` method starts each search, and its `wait_for_search` method checks the search
+until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each with checks instead of
+webhook events, and stops at a rate limit that's longer than the SDK waits. See [Rust
+SDK](./sdk-rust.md#queue-jobs-and-large-searches). If the SDK returns `ErrorKind::SearchOutcomeUnknown`, the example
+starts the same batch once more with the `idempotency_key()` of the error. A search that is still running after the
+default wait of 20 minutes returns `ErrorKind::SearchWaitTimeout`: the example keeps its ID and goes on to the next
+batch, so in your code, call `wait_for_search()` for each kept ID again later. The example stops at any other error.
+
+<!-- snippet: rust/bulk_search -->
+```rust
+use alsoasked::{Client, ErrorKind, Search};
+
+/// Starts one batch; after an unknown outcome, sends it once more with the same key.
+async fn start_batch(client: &Client, batch: &[String]) -> Result<Search, alsoasked::Error> {
+    match client
+        .start_search(batch.iter().cloned())
+        .notify_webhooks(false)
+        .await
+    {
+        Ok(search) => Ok(search),
+        Err(error) if error.kind() == ErrorKind::SearchOutcomeUnknown => {
+            let key = error.idempotency_key().cloned();
+            let Some(key) = key else {
+                return Err(error);
+            };
+            client
+                .start_search(batch.iter().cloned())
+                .notify_webhooks(false)
+                .idempotency_key(key)
+                .await
+        }
+        Err(error) => Err(error),
+    }
+}
+
+#[tokio::main]
+async fn main() -> Result<(), alsoasked::Error> {
+    let client = Client::from_env()?;
+    let terms: Vec<String> = (0..1_000)
+        .map(|n| format!("how to grow broad beans {n}"))
+        .collect();
+    let mut still_running = Vec::new();
+
+    for (index, batch) in terms.chunks(100).enumerate() {
+        let started = match start_batch(&client, batch).await {
+            Ok(search) => search,
+            Err(error) if error.kind() == ErrorKind::RateLimit => {
+                println!(
+                    "Rate limited at batch {index}; start again from it after {} seconds",
+                    error.retry_after().unwrap_or_default().as_secs()
+                );
+                break;
+            }
+            Err(error) => return Err(error),
+        };
+        match client.wait_for_search(&started.id).await {
+            Ok(search) => {
+                let status = search.status.as_ref().map_or("unknown", |s| s.as_str());
+                println!("Batch {index}: {} {status}", search.id);
+                if let Some(rate_limit) = search.meta.as_ref().and_then(|m| m.rate_limit.as_ref()) {
+                    println!("  {} requests left", rate_limit.remaining);
+                }
+            }
+            Err(error) if error.kind() == ErrorKind::SearchWaitTimeout => {
+                still_running.push(started.id);
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    if !still_running.is_empty() {
+        println!("Still running: {}", still_running.join(", "));
+    }
+    Ok(())
+}
+```
+
+### Search many terms with the Go SDK
+
+The `github.com/AlsoAsked/also-asked-go` module's `StartSearch` method starts each search, and its `WaitForSearch`
+method checks the search until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each
+with checks instead of webhook events, waits for the end of the rate limit window when no requests are left, and stops
+at a rate limit that's longer than the SDK waits. See [Go SDK](./sdk-go.md#queue-jobs-and-large-searches). The example
+stops at the first other error. A search of 100 terms can take longer than the 20 minutes that `WaitForSearch` waits by
+default: the example then keeps the `SearchID` of the `*alsoasked.SearchWaitTimeoutError`, so you can get the search
+later with `GetSearch`. If the SDK returns `*alsoasked.SearchOutcomeUnknownError`, the example starts the same batch
+again with the `IdempotencyKey` of the error.
+
+<!-- snippet: go/bulk_search -->
+```go
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log"
+	"strings"
+	"time"
+
+	alsoasked "github.com/AlsoAsked/also-asked-go"
+)
+
+const batchSize = 100
+
+func main() {
+	client, err := alsoasked.NewClientFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+	ctx := context.Background()
+
+	terms := make([]string, 1000)
+	for number := range terms {
+		terms[number] = fmt.Sprintf("how to grow broad beans %d", number)
+	}
+
+	var stillRunning []string
+	for start := 0; start < len(terms); start += batchSize {
+		number := start / batchSize
+		started, err := startBatch(ctx, client, terms[start:min(start+batchSize, len(terms))])
+		if apiErr, ok := errors.AsType[*alsoasked.APIError](err); ok && errors.Is(err, alsoasked.ErrRateLimit) {
+			// Longer than WithMaxRetryWait: stop here and start again from this batch later.
+			var wait time.Duration
+			if apiErr.RetryAfter != nil {
+				wait = *apiErr.RetryAfter
+			}
+			fmt.Printf("Rate limited at batch %d; start again from it after %s\n", number, wait)
+			break
+		}
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		search, err := client.WaitForSearch(ctx, started.ID)
+		if timeout, ok := errors.AsType[*alsoasked.SearchWaitTimeoutError](err); ok {
+			// The batch is still running: keep its ID, and get it later with GetSearch.
+			stillRunning = append(stillRunning, timeout.SearchID)
+			continue
+		}
+		if err != nil {
+			log.Fatal(err)
+		}
+		status := "unknown"
+		if search.Status != nil {
+			status = string(*search.Status)
+		}
+		fmt.Printf("Batch %d: %s %s\n", number, search.ID, status)
+		if meta := search.Meta; meta != nil && meta.RateLimit != nil {
+			fmt.Printf("  %d requests left\n", meta.RateLimit.Remaining)
+			if meta.RateLimit.Remaining == 0 {
+				time.Sleep(time.Until(meta.RateLimit.ResetAt))
+			}
+		}
+	}
+	if len(stillRunning) > 0 {
+		fmt.Println("Still running:", strings.Join(stillRunning, ", "))
+	}
+}
+
+// startBatch starts one batch. After an unknown outcome it sends the batch once more with the same key, so it can't
+// start twice.
+func startBatch(ctx context.Context, client *alsoasked.Client, batch []string) (*alsoasked.Search, error) {
+	// NotifyWebhooks false keeps webhook bodies of this size off your endpoint: poll with WaitForSearch instead.
+	options := &alsoasked.SearchOptions{NotifyWebhooks: new(false)}
+	search, err := client.StartSearch(ctx, batch, options)
+	if unknown, ok := errors.AsType[*alsoasked.SearchOutcomeUnknownError](err); ok {
+		options.IdempotencyKey = unknown.IdempotencyKey
+		return client.StartSearch(ctx, batch, options)
+	}
+	return search, err
 }
 ```
 

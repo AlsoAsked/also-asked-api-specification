@@ -85,9 +85,12 @@ Don't send the request again immediately.
 
 The SDKs do this for you. When the wait in the `Retry-After` header is 60 seconds or less, the SDK waits until that
 time and sends the request again, up to its retry limit. When the wait is longer, the SDK raises its rate limit error,
-which has the wait in its retry after field: `RateLimitError` in Python and TypeScript, and `RateLimitException` in
-PHP. The longest wait and the retry limit are client options. Each check of a search that an SDK waits for is a request
-too, and counts toward your rate limit.
+which has the wait in its retry after field: `RateLimitError` in Python and TypeScript, `RateLimitException` in PHP
+and .NET, an error of the kind `ErrorKind::RateLimit` in Rust, and in Go an `*APIError` that matches `ErrRateLimit`.
+If a wait timeout or a deadline ends during the wait, the SDK raises its timeout error instead. A TypeScript `signal`
+or a .NET `CancellationToken` that stops the wait ends the call with its own reason or `OperationCanceledException`.
+The longest wait and the retry limit are client options, and you can also set them for one call. Each check of a
+search that an SDK waits for is a request too, and counts toward your rate limit.
 
 ### Handle the rate limit with the Python SDK
 
@@ -166,6 +169,128 @@ if ($account->meta->rateLimit !== null) {
     echo "{$rate->remaining} of {$rate->limit} requests left\n";
 }
 echo "Credits: {$account->credits}\n";
+```
+
+### Handle the rate limit with the .NET SDK
+
+The `AlsoAsked` package's `MaxRetryWait` option sets the longest wait. See
+[.NET SDK](./sdk-dotnet.md#retries-timeouts-and-deadlines).
+
+<!-- snippet: dotnet/rate_limits -->
+```csharp
+using AlsoAsked;
+
+// MaxRetryWait is the longest 429 Retry-After the client sleeps through; zero turns the wait off.
+var client = AlsoAskedClient.FromEnvironmentVariables(
+    new AlsoAskedClientOptions { MaxRetryWait = TimeSpan.FromSeconds(60) }
+);
+
+try
+{
+    var account = await client.GetAccountAsync();
+    if (account.Meta.RateLimit is { } rateLimit)
+    {
+        Console.WriteLine($"{rateLimit.Remaining} of {rateLimit.Limit} requests left");
+    }
+    Console.WriteLine($"Credits: {account.Credits}");
+}
+catch (RateLimitException e)
+{
+    // Longer than MaxRetryWait: wait it out yourself, or pace the next call from Meta.RateLimit.
+    Console.WriteLine($"Rate limited; retry after {e.RetryAfter?.TotalSeconds} seconds");
+    throw;
+}
+```
+
+### Handle the rate limit with the Rust SDK
+
+The `alsoasked` crate's `max_retry_wait` method of the client builder sets the longest wait. See
+[Rust SDK](./sdk-rust.md#retries-timeouts-and-deadlines).
+
+<!-- snippet: rust/rate_limits -->
+```rust
+use std::time::Duration;
+
+use alsoasked::{Client, ErrorKind};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let api_key = std::env::var("ALSOASKED_API_KEY")?;
+    let mut builder = Client::builder(&api_key);
+    if let Ok(base_url) = std::env::var("ALSOASKED_BASE_URL")
+        && !base_url.is_empty()
+    {
+        builder = builder.base_url(&base_url);
+    }
+    // max_retry_wait is the longest Retry-After the client sleeps for; 0 turns the wait off.
+    let client = builder.max_retry_wait(Duration::from_secs(60)).build()?;
+
+    match client.get_account().await {
+        Ok(account) => {
+            if let Some(rate_limit) = &account.meta.rate_limit {
+                println!(
+                    "{} of {} requests left",
+                    rate_limit.remaining, rate_limit.limit
+                );
+            }
+            println!("Credits: {}", account.credits);
+        }
+        Err(error) if error.kind() == ErrorKind::RateLimit => {
+            println!(
+                "Rate limited; retry after {} seconds",
+                error.retry_after().unwrap_or_default().as_secs()
+            );
+            return Err(error.into());
+        }
+        Err(error) => return Err(error.into()),
+    }
+    Ok(())
+}
+```
+
+### Handle the rate limit with the Go SDK
+
+The `github.com/AlsoAsked/also-asked-go` module's `WithMaxRetryWait` option sets the longest wait. See
+[Go SDK](./sdk-go.md#retries-timeouts-and-deadlines).
+
+<!-- snippet: go/rate_limits -->
+```go
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log"
+	"time"
+
+	alsoasked "github.com/AlsoAsked/also-asked-go"
+)
+
+func main() {
+	// WithMaxRetryWait is the longest Retry-After the client sleeps through (60 seconds by default); a longer usable
+	// one, or any usable one with 0, returns the rate limit error at once. A 429 with no usable Retry-After still
+	// retries with backoff.
+	client, err := alsoasked.NewClientFromEnv(alsoasked.WithMaxRetryWait(60 * time.Second))
+	if err != nil {
+		log.Fatal(err)
+	}
+	account, err := client.GetAccount(context.Background())
+	if err != nil {
+		if apiErr, ok := errors.AsType[*alsoasked.APIError](err); ok && errors.Is(err, alsoasked.ErrRateLimit) && apiErr.RetryAfter != nil {
+			fmt.Println("Rate limited; retry after", *apiErr.RetryAfter)
+		}
+		log.Fatal(err)
+	}
+	if meta := account.Meta; meta != nil && meta.RateLimit != nil {
+		fmt.Printf("%d of %d requests left\n", meta.RateLimit.Remaining, meta.RateLimit.Limit)
+		if meta.RateLimit.Remaining == 0 {
+			// ResetAt is the end of the window: pace a long run by waiting for it.
+			time.Sleep(time.Until(meta.RateLimit.ResetAt))
+		}
+	}
+	fmt.Println("Credits:", account.Credits)
+}
 ```
 
 ### Handle the rate limit with HTTP

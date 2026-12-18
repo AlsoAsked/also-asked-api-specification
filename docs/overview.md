@@ -23,13 +23,16 @@ how many levels of results the search gets. The value of the `depth` field is 1,
 
 ## Official SDKs
 
-AlsoAsked has an official SDK for Python, for TypeScript, and for PHP. If your code is in one of these languages, use
-the SDK instead of sending HTTP requests yourself. The SDK waits for each search, creates each search once, retries
-what's safe to retry, and verifies webhook events:
+AlsoAsked has an official SDK for Python, TypeScript, PHP, .NET, Rust, and Go. If your code is in one of these
+languages, use the SDK instead of sending HTTP requests yourself. The SDK waits for each search, creates each search
+once, retries what's safe to retry, and verifies webhook events:
 
 - **Python:** `pip install alsoasked`. See [Python SDK](./sdk-python.md).
 - **TypeScript:** `npm install alsoasked`. See [TypeScript SDK](./sdk-typescript.md).
-- **PHP:** `composer require alsoasked/also-asked-php guzzlehttp/guzzle`. See [PHP SDK](./sdk-php.md).
+- **PHP:** `composer require alsoasked/also-asked-php`. See [PHP SDK](./sdk-php.md).
+- **.NET:** `dotnet add package AlsoAsked`. See [.NET SDK](./sdk-dotnet.md).
+- **Rust:** `cargo add alsoasked tokio --features tokio/macros,tokio/rt-multi-thread`. See [Rust SDK](./sdk-rust.md).
+- **Go:** `go get github.com/AlsoAsked/also-asked-go`. See [Go SDK](./sdk-go.md).
 
 To compare the SDKs and what they do for you, see [Official SDKs](./sdks.md). To perform a first search with an SDK,
 see [Quickstart](./quickstart.md).
@@ -104,7 +107,8 @@ Don't compress the request body. The AlsoAsked API doesn't decompress request bo
 - [Quickstart](./quickstart.md): perform your first search with an SDK.
 - [Quickstart with HTTP](./quickstart-http.md): perform your first search with `curl`.
 - [Official SDKs](./sdks.md): compare the SDKs and find the method for each endpoint.
-- [Python SDK](./sdk-python.md), [TypeScript SDK](./sdk-typescript.md), and [PHP SDK](./sdk-php.md): install an SDK
+- [Python SDK](./sdk-python.md), [TypeScript SDK](./sdk-typescript.md), [PHP SDK](./sdk-php.md),
+  [.NET SDK](./sdk-dotnet.md), [Rust SDK](./sdk-rust.md), and [Go SDK](./sdk-go.md): install an SDK
   and find its options, errors, and webhook settings.
 - [Authenticate requests](./authentication.md): create an API key and send it with each request.
 - [Sandbox API](./sandbox.md): test your integration without a Pro plan.

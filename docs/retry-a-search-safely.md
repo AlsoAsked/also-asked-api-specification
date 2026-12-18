@@ -99,6 +99,80 @@ $search = $client->performSearch($terms, new SearchOptions(idempotencyKey: $key)
 echo "Search {$search->id}: {$search->status?->value}\n";
 ```
 
+### Store an idempotency key with the .NET SDK
+
+The `AlsoAsked` package's `NewIdempotencyKey` method makes an idempotency key, and the `IdempotencyKey` option sends
+it. See [.NET SDK](./sdk-dotnet.md#queue-jobs-and-large-searches).
+
+<!-- snippet: dotnet/idempotency_key -->
+```csharp
+using AlsoAsked;
+
+var client = AlsoAskedClient.FromEnvironmentVariables();
+string[] terms = ["When to plant out broad beans?"];
+
+// Once, when you create the job. Store it with the job.
+var key = client.NewIdempotencyKey();
+
+// Each time the job runs. A repeat returns the search the key created and doesn't charge again.
+var search = await client.PerformSearchAsync(terms, new SearchOptions { IdempotencyKey = key });
+Console.WriteLine($"Search {search.Id}: {search.Status}");
+```
+
+### Store an idempotency key with the Rust SDK
+
+The `alsoasked` crate's `new_idempotency_key` method makes an idempotency key, and the `idempotency_key` method of the
+request that `perform_search` returns sends it. See [Rust SDK](./sdk-rust.md#queue-jobs-and-large-searches).
+
+<!-- snippet: rust/idempotency_key -->
+```rust
+use alsoasked::Client;
+
+#[tokio::main]
+async fn main() -> Result<(), alsoasked::Error> {
+    let client = Client::from_env()?;
+    let terms = ["When to plant out broad beans?"];
+
+    // Once, when you create the job. Store it with the job.
+    let key = client.new_idempotency_key();
+
+    // Each time the job runs. A repeat returns the search the key created and doesn't charge again.
+    let search = client
+        .perform_search(terms)
+        .idempotency_key(key.clone())
+        .await?;
+    if let Some(status) = &search.status {
+        println!("Search {}: {status}", search.id);
+    }
+    Ok(())
+}
+```
+
+### Store an idempotency key with the Go SDK
+
+The `github.com/AlsoAsked/also-asked-go` module's `NewIdempotencyKey` method makes an idempotency key, and the
+`IdempotencyKey` field of `alsoasked.SearchOptions` sends it. See
+[Go SDK](./sdk-go.md#queue-jobs-and-large-searches).
+
+<!-- snippet: go/idempotency_key -->
+```go
+terms := []string{"When to plant out broad beans?"}
+
+// Once, when you create the job. Store it with the job.
+key := client.NewIdempotencyKey()
+
+// Each time the job runs. A repeat returns the search the key created and doesn't charge again.
+search, err := client.PerformSearch(context.Background(), terms, &alsoasked.SearchOptions{IdempotencyKey: key})
+if err != nil {
+	log.Fatal(err)
+}
+status := "unknown"
+if search.Status != nil {
+	status = string(*search.Status)
+}
+fmt.Printf("Search %s: %s\n", search.ID, status)
+```
+
 ### Store an idempotency key with HTTP
 
 Send the idempotency key in the `Idempotency-Key` header. Replace `YOUR_LIVE_API_KEY` with your live API key:
@@ -122,10 +196,10 @@ To send the search again, send the same command.
 ## Send a search again after an unknown outcome
 
 When an SDK uses up its retries and no response showed whether AlsoAsked created the search, it raises an outcome
-unknown error: `SearchOutcomeUnknownError` in Python and TypeScript, and `SearchOutcomeUnknownException` in PHP. The
-error has the idempotency key and the inputs of the search. To get the search without paying twice, send the search
-again with them within 24 hours of the first request. If AlsoAsked created the search, you get that search, and if it
-didn't, AlsoAsked performs it now.
+unknown error: `SearchOutcomeUnknownError` in Python, TypeScript, and Go, `SearchOutcomeUnknownException` in PHP and
+.NET, and an error of the kind `ErrorKind::SearchOutcomeUnknown` in Rust. The error has the idempotency key and the
+inputs of the search. To get the search without paying twice, send the search again with them within 24 hours of the
+first request. If AlsoAsked created the search, you get that search, and if it didn't, AlsoAsked performs it now.
 
 ### Send a search again with the Python SDK
 
@@ -226,6 +300,123 @@ try {
     );
 }
 echo "Search {$search->id}: {$search->status?->value}\n";
+```
+
+### Send a search again with the .NET SDK
+
+In the `AlsoAsked` package, the `IdempotencyKey` and `SearchInputs` of the exception hold what to send again.
+`SearchInputs.Options` is a copy of the options without the idempotency key, so set `IdempotencyKey` on that copy. See
+[.NET SDK](./sdk-dotnet.md#errors).
+
+<!-- snippet: dotnet/safe_resend -->
+```csharp
+using AlsoAsked;
+
+string[] terms = ["When to plant out broad beans?"];
+
+// Production: leave MaxRetries at its default; 0 shows the unknown outcome at once.
+var clientOptions = new AlsoAskedClientOptions { MaxRetries = 0 };
+var client = AlsoAskedClient.FromEnvironmentVariables(clientOptions);
+
+Search search;
+try
+{
+    search = await client.PerformSearchAsync(terms);
+}
+catch (SearchOutcomeUnknownException e)
+{
+    Console.WriteLine("Outcome unknown; resending with the same key");
+    // Same terms in the same order, the same options and the error's key, before e.RetryBefore. The options the
+    // error carries are a copy without the key, so set it on that copy.
+    var options = e.SearchInputs.Options;
+    options.IdempotencyKey = e.IdempotencyKey;
+    search = await client.PerformSearchAsync(e.SearchInputs.Terms, options);
+}
+Console.WriteLine($"Search {search.Id}: {search.Status}");
+```
+
+### Send a search again with the Rust SDK
+
+In the `alsoasked` crate, the error's `idempotency_key()` and `search_inputs()` methods return what to send again, and
+`Client::resend` sends it. After `start_search`, use `Client::resend_start` instead. The example also uses the `jiff`
+crate. See [Rust SDK](./sdk-rust.md#errors).
+
+<!-- snippet: rust/safe_resend -->
+```rust
+use alsoasked::{Client, ErrorKind};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let api_key = std::env::var("ALSOASKED_API_KEY")?;
+    let mut builder = Client::builder(&api_key);
+    if let Ok(base_url) = std::env::var("ALSOASKED_BASE_URL")
+        && !base_url.is_empty()
+    {
+        builder = builder.base_url(&base_url);
+    }
+    // Production: leave max_retries at its default; 0 shows the unknown outcome at once.
+    let client = builder.max_retries(0).build()?;
+    let terms = ["When to plant out broad beans?"];
+
+    let search = match client.perform_search(terms).await {
+        Ok(search) => search,
+        Err(error) if error.kind() == ErrorKind::SearchOutcomeUnknown => {
+            println!("Outcome unknown; resending with the same key");
+            // For an unknown outcome from start_search, call
+            // client.resend_start(inputs, key.clone()) instead.
+            let inputs = error
+                .search_inputs()
+                .ok_or_else(|| std::io::Error::other("the error didn't carry the search inputs"))?;
+            let key = error
+                .idempotency_key()
+                .ok_or_else(|| std::io::Error::other("the error didn't carry the key"))?;
+            if error
+                .retry_before()
+                .is_some_and(|when| when < jiff::Timestamp::now())
+            {
+                return Err(error.into());
+            }
+            client.resend(inputs, key.clone()).await?
+        }
+        Err(error) => return Err(error.into()),
+    };
+    let status = search.status.as_ref().map_or("unknown", |s| s.as_str());
+    println!("Search {}: {}", search.id, status);
+    Ok(())
+}
+```
+
+### Send a search again with the Go SDK
+
+In the `github.com/AlsoAsked/also-asked-go` module, the error's `IdempotencyKey` and `SearchInputs` fields hold what to
+send again. Match the error with `errors.AsType[*alsoasked.SearchOutcomeUnknownError]`. See
+[Go SDK](./sdk-go.md#errors).
+
+<!-- snippet: go/safe_resend -->
+```go
+// Production: leave WithMaxRetries at its default of 2; 0 shows the unknown outcome at once.
+client, err := alsoasked.NewClientFromEnv(alsoasked.WithMaxRetries(0))
+if err != nil {
+	log.Fatal(err)
+}
+ctx := context.Background()
+
+search, err := client.PerformSearch(ctx, []string{"When to plant out broad beans?"}, nil)
+if unknown, ok := errors.AsType[*alsoasked.SearchOutcomeUnknownError](err); ok {
+	fmt.Println("Outcome unknown; resending with the same key")
+	// The same terms in the same order, the same options and the key, before unknown.RetryBefore.
+	options := unknown.SearchInputs.Options
+	options.IdempotencyKey = unknown.IdempotencyKey
+	search, err = client.PerformSearch(ctx, unknown.SearchInputs.Terms, &options)
+}
+if err != nil {
+	log.Fatal(err)
+}
+status := "unknown"
+if search.Status != nil {
+	status = string(*search.Status)
+}
+fmt.Printf("Search %s: %s\n", search.ID, status)
 ```
 
 ### Send a search again with HTTP

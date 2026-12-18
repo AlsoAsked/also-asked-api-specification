@@ -13,3 +13,9 @@ LLMs?
 Fastify
 Hono
 Packagist
+dotnet
+Tokio
+reqwest
+rustls
+axum
+jsdom

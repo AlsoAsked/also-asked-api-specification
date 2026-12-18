@@ -182,7 +182,7 @@ const config: Config = {
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.dracula,
-      additionalLanguages: ['bash', 'ini', 'json', 'http', 'php', 'python'],
+      additionalLanguages: ['bash', 'csharp', 'ini', 'json', 'http', 'php', 'python'],
     },
     // The SDK tabs show the `x-codeSamples` that tools/add-code-samples.mjs copies from the guide pages: each tab's
     // codeSampleLanguage is the `lang` of its samples, and hideGeneratedSnippets hides the plugin's HTTP code for a tab
@@ -204,6 +204,9 @@ const config: Config = {
         variant: 'sdk',
       },
       { highlight: 'php', language: 'php', logoClass: 'php', codeSampleLanguage: 'PHP' },
+      { highlight: 'csharp', language: 'csharp', logoClass: 'csharp', codeSampleLanguage: 'C#' },
+      { highlight: 'rust', language: 'rust', logoClass: 'rust', codeSampleLanguage: 'Rust' },
+      { highlight: 'go', language: 'go', logoClass: 'go', codeSampleLanguage: 'Go' },
       { highlight: 'bash', language: 'curl', logoClass: 'curl' },
     ],
     api: { hideGeneratedSnippets: true },

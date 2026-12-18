@@ -388,9 +388,9 @@ terms:
     pos: noun
     definition: >-
       An official AlsoAsked library that calls the AlsoAsked API for you in one programming language. There's an SDK
-      for Python, for TypeScript, and for PHP.
+      for Python, TypeScript, PHP, .NET, Rust, and Go.
     matches:
-      - "package: alsoasked (PyPI), alsoasked (npm), alsoasked/also-asked-php (Packagist)"
+      - "package: alsoasked (PyPI), alsoasked (npm), alsoasked/also-asked-php (Packagist), AlsoAsked (NuGet), alsoasked (crates.io), github.com/AlsoAsked/also-asked-go (Go module)"
     reject:
       - phrase: 'client librar(?:y|ies)'
         level: error

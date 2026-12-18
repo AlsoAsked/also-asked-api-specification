@@ -1,12 +1,32 @@
 {
   "snippets": [
     {
+      "language": "dotnet",
+      "page": "docs/account.md",
+      "region": "get_account",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/GetAccount/Program.cs",
+      "sha256": "b088ecef004b41eec9bf8715c2500be96ff0b98ba2c97159a0509b8dc0500d73"
+    },
+    {
+      "language": "go",
+      "page": "docs/account.md",
+      "region": "get_account",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/get_account/main.go",
+      "sha256": "113a4924eb09f0ee81485ff1609543249df643ce200c026500d8b15bcef828f2"
+    },
+    {
       "language": "php",
       "page": "docs/account.md",
       "region": "get_account",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/get_account.php",
       "sha256": "4ba5f8f47ebed17a3e0a6a9007f5a8bb9a3a1ade3743e68ee0879ef3444cb7d1"
     },
@@ -15,28 +35,58 @@
       "page": "docs/account.md",
       "region": "get_account",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/get_account.py",
       "sha256": "3cd382a558201c1060d49fa1a8ddfe08c2505304097e4a7a8465430843e28a5a"
+    },
+    {
+      "language": "rust",
+      "page": "docs/account.md",
+      "region": "get_account",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/get_account.rs",
+      "sha256": "bc5cb8361d09899144a77f2336ebe9492604aa09972fcbcc4a6537b272b70e91"
     },
     {
       "language": "typescript",
       "page": "docs/account.md",
       "region": "get_account",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/get-account.ts",
       "sha256": "d81973ed8c3fcd16ce186c71d50d7ab9c45fd9d038655410bf9957bd7b3891e5"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/authentication.md",
+      "region": "configuration",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/Configuration/Program.cs",
+      "sha256": "2a7fc24abbb4615d2fb5e69f4fc71843e509355bd17e2421ed153aac718d5889"
+    },
+    {
+      "language": "go",
+      "page": "docs/authentication.md",
+      "region": "configuration",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/configuration/main.go",
+      "sha256": "9a5cfccf97f7a82629c1b120d1fad999c6e29ef29c99b125ceff067ac6e9bdf1"
     },
     {
       "language": "php",
       "page": "docs/authentication.md",
       "region": "configuration",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/configuration.php",
       "sha256": "5cf4ae4b02bb5356ff4688b92539c6fa7eed30b90d46bd6106df132ae8be01cd"
     },
@@ -45,97 +95,187 @@
       "page": "docs/authentication.md",
       "region": "configuration",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/configuration.py",
       "sha256": "f29c726352eec24f12f3f471fbd84cc6558c7ab9641ef092d2f3724203e9594e"
+    },
+    {
+      "language": "rust",
+      "page": "docs/authentication.md",
+      "region": "configuration",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/configuration.rs",
+      "sha256": "73b0866a51b52a616acd042da4ec35e6f87aaabbae8b17b064315379b1d73bde"
     },
     {
       "language": "typescript",
       "page": "docs/authentication.md",
       "region": "configuration",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/configuration.ts",
       "sha256": "6a97fbb30c723186c1d99cd7df3c86e41d1cfb07e593edb18778ff9961000fbf"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/bulk-searches.md",
+      "region": "bulk_search",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/BulkSearch/Program.cs",
+      "sha256": "fef68ff151eeb6555a6bdc1d5f6768fc8e2ce94f10655414a10b7b6487d1f58f"
+    },
+    {
+      "language": "go",
+      "page": "docs/bulk-searches.md",
+      "region": "bulk_search",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/bulk_search/main.go",
+      "sha256": "54923d5abffde07e18491b27a47e6888afeb3d736a4cc0ac3e27e378e8ddaaa8"
     },
     {
       "language": "php",
       "page": "docs/bulk-searches.md",
       "region": "bulk_search",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/bulk_search.php",
-      "sha256": "c48a3661aa97571089f6a36e8e30a7682ad5cf6e371c26600f37db87373707b5"
+      "sha256": "0b8bfdb4800333ddf3505bc6e77c1754062443c7f0a8916f70e987082a843d5d"
     },
     {
       "language": "python",
       "page": "docs/bulk-searches.md",
       "region": "bulk_search",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/bulk_search.py",
-      "sha256": "b7f499e53605035839abe5ec38ede94401047a8660fff71e8814f0b06e9f4d41"
+      "sha256": "39dea6f2aef8b8ad3b9f21daca4878550e9c8d3b957bea34ade700a9cdf0fdb6"
+    },
+    {
+      "language": "rust",
+      "page": "docs/bulk-searches.md",
+      "region": "bulk_search",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/bulk_search.rs",
+      "sha256": "b8a2a4381597c6b97099d7e840880dd0fdafd687af7f480649ad328d29f718fe"
     },
     {
       "language": "typescript",
       "page": "docs/bulk-searches.md",
       "region": "bulk_search",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/bulk-search.ts",
-      "sha256": "7ac7d57a0fe175cdbd80236ac347959b5cbc37e2fe6b3097078a2aecd10af6ff"
+      "sha256": "63897d4ca497e957115271a301703d87c66b227fa3d5e0403baa524008704713"
     },
     {
       "kind": "table",
       "language": "all",
       "page": "docs/errors.md",
       "region": "errors",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "fa0832bf9541da2d640ce235b3f60dc9c80e2f34a5c9fa2fab3db766570fc0f6"
+      "contract": "contract-v7.0.7",
+      "commit": "70d8bbb05efb1adf713f0868d142d6f7bf1d4845",
+      "sha256": "c54d8270115909bc7b3d83f3e28dfde6029a64d83a272428b6be06f8259f65d1"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/perform-a-search.md",
+      "region": "perform_search",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/PerformSearch/Program.cs",
+      "sha256": "31165e180ddec2fbce36f9d032ab0ec3d827d72a73026b0b971f1457ca3c3472"
+    },
+    {
+      "language": "go",
+      "page": "docs/perform-a-search.md",
+      "region": "perform_search",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/perform_search/main.go",
+      "sha256": "0d1aca02d5fa6d7e6c9ae4a1f059b736d7893ceccdbf861601d6d01e864908c4"
     },
     {
       "language": "php",
       "page": "docs/perform-a-search.md",
       "region": "perform_search",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/perform_search.php",
-      "sha256": "6dcac8b6c37488c772dd4abb85d89bfa88733840cbf409d59197933fbfd38ef1"
+      "sha256": "a5e09b7001f9c9900c1b7379ea42639c024de6d3660d1faa44c0f5656e638189"
     },
     {
       "language": "python",
       "page": "docs/perform-a-search.md",
       "region": "perform_search",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/perform_search.py",
-      "sha256": "d8f49f684b2d411af0b213faa26a6dc58394eebca1f3c5a473187bef9f26dac3"
+      "sha256": "dec324c2927f9d349c291c2dd3bb29ac32ec21c3460cbaea527ede67dd15b0f0"
+    },
+    {
+      "language": "rust",
+      "page": "docs/perform-a-search.md",
+      "region": "perform_search",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/perform_search.rs",
+      "sha256": "23ce517594e3ff887d30c3126576ec7002280480766d131b62adc2061fc23cf6"
     },
     {
       "language": "typescript",
       "page": "docs/perform-a-search.md",
       "region": "perform_search",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/perform-search.ts",
-      "sha256": "791c12e4aa53104cc73529d8550875b55082badaa7575d98e4e5835f4a57a27b"
+      "sha256": "2f4be02e1adae91651f637fd4568546da97e6fa213bcefb3654cc0897ac4dd00"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/quickstart.md",
+      "region": "quickstart",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/Quickstart/Program.cs",
+      "sha256": "02cb286a6610407fe6e785ab451f4911e9255e364fc7658dfb9d1f2cc6d26a1d"
+    },
+    {
+      "language": "go",
+      "page": "docs/quickstart.md",
+      "region": "quickstart",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/quickstart/main.go",
+      "sha256": "e90cc69235b43d9685c02c816eef71f13052b72b439f7f83810595013bb26da2"
     },
     {
       "language": "php",
       "page": "docs/quickstart.md",
       "region": "quickstart",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/quickstart.php",
       "sha256": "2f293aa2b977beccf3a2630eb8920bb41a532dac412d5ea0fb7700707c24e620"
     },
@@ -144,55 +284,118 @@
       "page": "docs/quickstart.md",
       "region": "quickstart",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/quickstart.py",
       "sha256": "db15a5e80cf7ef33862b9eaf8e68616f78f1fa9ad041e05e621fc43a4a2978de"
+    },
+    {
+      "language": "rust",
+      "page": "docs/quickstart.md",
+      "region": "quickstart",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/quickstart.rs",
+      "sha256": "66126f36d0dff000929a1aa134f5eb42808580d29083e903f89af78e9a42d845"
     },
     {
       "language": "typescript",
       "page": "docs/quickstart.md",
       "region": "quickstart",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/quickstart.ts",
       "sha256": "763e391b6ad54027f501b138a02c82f47cb34376d98093f0f655e104619399f2"
+    },
+    {
+      "kind": "table",
+      "language": "dotnet",
+      "page": "docs/quickstart.md",
+      "region": "install",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "9ac0d0de0acad4da6c83295db0a38b509cedf3b45c94e3e3752786aea49036bd"
+    },
+    {
+      "kind": "table",
+      "language": "go",
+      "page": "docs/quickstart.md",
+      "region": "install",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "4641ed9b1e040f1235bf5409174f46bd5286de94fb179a369a9bec1c9c820390"
     },
     {
       "kind": "table",
       "language": "php",
       "page": "docs/quickstart.md",
       "region": "install",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "fae5602f898dbb778b361f81b81ae32f66fcfd596f1cc2237060fd1085f8ce34"
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "2ae4a712974abddcbe38f8559ce3a01566941c156c1ae0d8398b2fb6e60da76f"
     },
     {
       "kind": "table",
       "language": "python",
       "page": "docs/quickstart.md",
       "region": "install",
-      "contract": "contract-v1.1.21",
-      "commit": "42b250d8b4d1210b3a07521a8640e1a937a52c5d",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
       "sha256": "ac79cff97f266e0d5fd26ebb083867cf23f94e803f49c3fe3f31d28945d09ce0"
+    },
+    {
+      "kind": "table",
+      "language": "rust",
+      "page": "docs/quickstart.md",
+      "region": "install",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "87aeddd72f0c8e9ce1128a8bd05d71a066895f00eb4578dea49cc8b3ed896591"
     },
     {
       "kind": "table",
       "language": "typescript",
       "page": "docs/quickstart.md",
       "region": "install",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
+      "contract": "contract-v7.0.4",
+      "commit": "daafb1ba249f6d6195ab5044a87c34c1cfa5c885",
+      "renderer": "contract-v7.0.7",
       "sha256": "e8378c8d5603c2ad2c510dc65b6bab2e47566f11ee94167cbe404ea8ce92bae0"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/rate-limits.md",
+      "region": "rate_limits",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/RateLimits/Program.cs",
+      "sha256": "0b55477a170933f83c1b561d3bda4ecd83da6ee40f5ebc3c22436af4de77355d"
+    },
+    {
+      "language": "go",
+      "page": "docs/rate-limits.md",
+      "region": "rate_limits",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/rate_limits/main.go",
+      "sha256": "5d020a72ef88d75fd2b797243b22b029e279fb910fe53e243432dd9ddfdb7b14"
     },
     {
       "language": "php",
       "page": "docs/rate-limits.md",
       "region": "rate_limits",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/rate_limits.php",
       "sha256": "f8e94b99bb7f43e29ea8ca028b3e69b8cf610bda4157b1d7be892f61d18e6ef9"
     },
@@ -201,28 +404,78 @@
       "page": "docs/rate-limits.md",
       "region": "rate_limits",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/rate_limits.py",
       "sha256": "8a886e4af8135bce0761e118fc5b745db118e0c2bb379d7fc06e24e37b2b4295"
+    },
+    {
+      "language": "rust",
+      "page": "docs/rate-limits.md",
+      "region": "rate_limits",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/rate_limits.rs",
+      "sha256": "eababd4f9ac95c9e3f9ec95d3f35493bfe8abeeeb11fa871d26dc19b325f42c4"
     },
     {
       "language": "typescript",
       "page": "docs/rate-limits.md",
       "region": "rate_limits",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/rate-limits.ts",
       "sha256": "dea07af5cc738486050ec38727a1d07c48fb77a23550b4bcdabb537f6234380a"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/retry-a-search-safely.md",
+      "region": "idempotency_key",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/IdempotencyKey/Program.cs",
+      "sha256": "5db0e0e6f9caaa970fd4c504bc426bdef5185c2943fb346a97dd6b1167e8d6aa"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/retry-a-search-safely.md",
+      "region": "safe_resend",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/SafeResend/Program.cs",
+      "sha256": "88e5a567c28049e8d1826eeea8afe95c4bc18df2aad64c1ec5f04523f213b7e2"
+    },
+    {
+      "language": "go",
+      "page": "docs/retry-a-search-safely.md",
+      "region": "idempotency_key",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/idempotency_key/main.go",
+      "sha256": "451c2227af2cc033cb741cb481acc98c8f383cc9938fe3d6fe1c3eb3a3290786"
+    },
+    {
+      "language": "go",
+      "page": "docs/retry-a-search-safely.md",
+      "region": "safe_resend",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/safe_resend/main.go",
+      "sha256": "ee69c13258feffd7b821110c56ebe3a018cf348caa9d31a1fa69cf87f446596d"
     },
     {
       "language": "php",
       "page": "docs/retry-a-search-safely.md",
       "region": "idempotency_key",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/idempotency_key.php",
       "sha256": "1deb2603d1842f6ea71005d8b893fc4125dd9f6f5fcef7f8fccdb3b96c1ca9e6"
     },
@@ -231,8 +484,8 @@
       "page": "docs/retry-a-search-safely.md",
       "region": "safe_resend",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/safe_resend.php",
       "sha256": "78d8cac50e77559f3700c3b6cf06f948309ea4bc2ad0d5dd6da04e4815586f9f"
     },
@@ -241,8 +494,8 @@
       "page": "docs/retry-a-search-safely.md",
       "region": "idempotency_key",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/idempotency_key.py",
       "sha256": "c8101e25495a6b48699ab5a9b335c904987ef52269766f5be191a40d96c6ec34"
     },
@@ -251,18 +504,38 @@
       "page": "docs/retry-a-search-safely.md",
       "region": "safe_resend",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/safe_resend.py",
       "sha256": "bcca625f27c3428e067866bb578fc2851a476fbd3b6649c6e331d8af617e9d21"
+    },
+    {
+      "language": "rust",
+      "page": "docs/retry-a-search-safely.md",
+      "region": "idempotency_key",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/idempotency_key.rs",
+      "sha256": "29d14e457fc72d88211fb882c22fd151849d3e8f2c9f40c8209c06fb7677add5"
+    },
+    {
+      "language": "rust",
+      "page": "docs/retry-a-search-safely.md",
+      "region": "safe_resend",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/safe_resend.rs",
+      "sha256": "a89688bf94dcccb5e4594f5432640287e900c2da02f7e7c2759860feac942317"
     },
     {
       "language": "typescript",
       "page": "docs/retry-a-search-safely.md",
       "region": "idempotency_key",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/idempotency-key.ts",
       "sha256": "49c62efc11a4e45c09b61c26f5a55fecda033cb8ece9704a9b79398b3243d512"
     },
@@ -271,18 +544,318 @@
       "page": "docs/retry-a-search-safely.md",
       "region": "safe_resend",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/safe-resend.ts",
       "sha256": "b55b65701ec492ed1de30e3ab474ae35f18fa37c9cdf1c15d320e79069195821"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "catch_errors",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/CatchErrors/Program.cs",
+      "sha256": "1a30c13b3bdacd67c96b61e5820fc9f92c03c44accc87d381339f8aa596cad40"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "custom_http_client",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/CustomHttpClient/Program.cs",
+      "sha256": "f9ed84f9fff86944df30055249ed19f45d9de1743c5b321023ad0be353912466"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "queue_job",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/jobs/background-service/Program.cs",
+      "sha256": "18289d0780eeccd0fa6a59e4c025ea6ebf3ca10d10a3b745698d7e26e42fb640"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "quickstart",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/Quickstart/Program.cs",
+      "sha256": "02cb286a6610407fe6e785ab451f4911e9255e364fc7658dfb9d1f2cc6d26a1d"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "serverless",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/serverless/lambda/Program.cs",
+      "sha256": "42e3d99f08b342a2ecb97455592858407f84ae2ec8c41d3f5ffd7e7166c7b544"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "start_and_wait",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/StartAndWait/Program.cs",
+      "sha256": "e4560bbc16e3c17aaf6ccaeb97e709ae6ea98bacacff3a6b65b6572564c82c90"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "testing",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/Testing/Program.cs",
+      "sha256": "aca572bce28e4102a3f3cc47a82b525bb76156be642e6e207005287665b15448"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "timeouts_and_cancellation",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/TimeoutsAndCancellation/Program.cs",
+      "sha256": "eae5b6b46f7339a77b2e2b1ce574ec670cd1fd0ad00df6a70b6758604950c631"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "verify_webhook",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/VerifyWebhook/Program.cs",
+      "sha256": "b48b49b057d5a39b3be32bd795e8eb4e49cdf87447952e62e4d4959a5e6e81ec"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "wait_timeout",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/WaitTimeout/Program.cs",
+      "sha256": "f46ea7205da4db43816b83059627bfdb6099755bfe2e68495f905575ce30c9a6"
+    },
+    {
+      "kind": "table",
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "blocking",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "4fc6c81592e19b6c139034c303b6f1b2786414d7dc268b48f87beccbd43a970c"
+    },
+    {
+      "kind": "table",
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "errors",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "84d1e4653264008d829faf4d2c3472f62923fcc2dfcdd47b1a16832165cd50c4"
+    },
+    {
+      "kind": "table",
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "install",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "9ac0d0de0acad4da6c83295db0a38b509cedf3b45c94e3e3752786aea49036bd"
+    },
+    {
+      "kind": "table",
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "methods",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "da8a46518e4f5b0a25f47b2de240bcb9086a36fc14b9b8ff238fa0eccfa7b25a"
+    },
+    {
+      "kind": "table",
+      "language": "dotnet",
+      "page": "docs/sdk-dotnet.md",
+      "region": "options",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "e8a17d4d94a5f68d750134128ff0d5bbd7b3e665964e44614227857956377765"
+    },
+    {
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "catch_errors",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/catch_errors/main.go",
+      "sha256": "43b0f1e69b42bc47fcefc29027173c2dee724d2d50a6c0231d37d76931464b38"
+    },
+    {
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "custom_http_client",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/custom_http_client/main.go",
+      "sha256": "ce30cffc79b7c592f5a2f88a9a150481331bde9a1244b0b334a245ce560c231b"
+    },
+    {
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "queue_job",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/jobs/goroutines/main.go",
+      "sha256": "fa38b938b314575f538559004dc2c0ca1dea8c7c332a7a8af5fbfecfda1ce8fd"
+    },
+    {
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "quickstart",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/quickstart/main.go",
+      "sha256": "e90cc69235b43d9685c02c816eef71f13052b72b439f7f83810595013bb26da2"
+    },
+    {
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "serverless",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/serverless/lambda/main.go",
+      "sha256": "626732fe8b8d0a49b25d48f1d1611be2ea9513b8084356dd4e2b0afa0074dcf5"
+    },
+    {
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "start_and_wait",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/start_and_wait/main.go",
+      "sha256": "4be5451b62126cbce1d8edf6d72f98c433bde9620664e0cf17257dd0579b1a33"
+    },
+    {
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "testing",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/testing/main.go",
+      "sha256": "04479f34be8d6c36265957b31bd8629c118cb866ae2dbcbcbec31a514e7faa07"
+    },
+    {
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "timeouts_and_cancellation",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/timeouts_and_cancellation/main.go",
+      "sha256": "e0646818cd39fba3b3a3db94ac2189a4d6e59296db8d719b9aa975ab188c0b09"
+    },
+    {
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "verify_webhook",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/verify_webhook/main.go",
+      "sha256": "086792d84dcb08240010b06a0f6c3341e115fd3d5f9a0f7344585ba7139daab2"
+    },
+    {
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "wait_timeout",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/wait_timeout/main.go",
+      "sha256": "c782bfde16572505f23d532395700a000c3b05856c80d70dcc01e8ba34873b31"
+    },
+    {
+      "kind": "table",
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "blocking",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "d370dd38c6d33afeead9dab74302bf55b35d6dc946b5bca99297f833ce0b6b40"
+    },
+    {
+      "kind": "table",
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "errors",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "e6e80b2408f2296f79b444114ce6cf7d07b4b68e7ea14c1109b4c1f7353e0261"
+    },
+    {
+      "kind": "table",
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "install",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "4641ed9b1e040f1235bf5409174f46bd5286de94fb179a369a9bec1c9c820390"
+    },
+    {
+      "kind": "table",
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "methods",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "1d7d1d40d83bb955a9a39db02d07e329f3c6bfec3ab8242db0f2826ae264f5d7"
+    },
+    {
+      "kind": "table",
+      "language": "go",
+      "page": "docs/sdk-go.md",
+      "region": "options",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "f1ee19b50ea232fd1dd2541b76210f6afed934c1d992b49d838db20a15e4c59c"
     },
     {
       "language": "php",
       "page": "docs/sdk-php.md",
       "region": "catch_errors",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/catch_errors.php",
       "sha256": "2bf9199a2db8e8195249d700062fbdba81f0bf7556ab72f7f0e723848c23a26e"
     },
@@ -291,8 +864,8 @@
       "page": "docs/sdk-php.md",
       "region": "custom_http_client",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/custom_http_client.php",
       "sha256": "91c7d699abb4844665f044d4799c02874d3f2f793157ead23f7c6992dfd607a8"
     },
@@ -301,18 +874,18 @@
       "page": "docs/sdk-php.md",
       "region": "queue_job_laravel",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/jobs/laravel_job.php",
-      "sha256": "59dbb5acc9d2d16ccc51621778f820564a4f3b084af7b70dc327f56f9a6fe818"
+      "sha256": "bc187e3f8ba2efc0569c4ce3b0120f246236baa3e170a3abd0e261c9304e52bc"
     },
     {
       "language": "php",
       "page": "docs/sdk-php.md",
       "region": "quickstart",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/quickstart.php",
       "sha256": "2f293aa2b977beccf3a2630eb8920bb41a532dac412d5ea0fb7700707c24e620"
     },
@@ -321,18 +894,18 @@
       "page": "docs/sdk-php.md",
       "region": "serverless",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/serverless/lambda_handler.php",
-      "sha256": "99e357459f32dfe9fa1512a2fb0fc049b39257ba940a26396e9a941c66cb4fa6"
+      "sha256": "aa15b1617002bb7a8dad7e7b2a9af0cd20380a9d841c00090931c545bfa9bc37"
     },
     {
       "language": "php",
       "page": "docs/sdk-php.md",
       "region": "start_and_wait",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/start_and_wait.php",
       "sha256": "e51829abbbb2f3cd9c53b3b022e29670ecf9d401a1a20354ab867a65fa24422d"
     },
@@ -341,18 +914,18 @@
       "page": "docs/sdk-php.md",
       "region": "testing",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/testing_example.php",
-      "sha256": "af6f24ef6ce7030f0a8df491015c8758071c14561d30850173e9c7e64ba77aa7"
+      "sha256": "ffd8987c7cd01e233089034e42a21a7a8ca9a35407173a46add47ee6b681bed7"
     },
     {
       "language": "php",
       "page": "docs/sdk-php.md",
       "region": "timeouts_and_cancellation",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/timeouts_and_cancellation.php",
       "sha256": "8394898f0432b02138e2f617501ec8c6c8d6437dc1a7cb16b9af2ad5ce4982e8"
     },
@@ -361,55 +934,59 @@
       "page": "docs/sdk-php.md",
       "region": "verify_webhook",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/verify_webhook.php",
-      "sha256": "a624732132d35b83cd0b4aa387a532675d7eb81caa84f8cb574debd0e9dd49cf"
+      "sha256": "40c97179a0d7be43b1f378aad42ce70258a6ce15c473cb92874fb5e2e8c4459a"
     },
     {
       "language": "php",
       "page": "docs/sdk-php.md",
       "region": "wait_timeout",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/wait_timeout.php",
-      "sha256": "494c160348bebb512c15dceaf06235366285cb88b5f1eb88605cd899417b7356"
+      "sha256": "cc2c52fd23b8f42b3adc0e5be1f8c05edc9ceec28e32ad10110cbf7abe8c95f7"
     },
     {
       "kind": "table",
       "language": "php",
       "page": "docs/sdk-php.md",
       "region": "blocking",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "9b54ff947fbd97d0693fe0bd5b6f2237f6a9ae643c1de28a3dd3de270d0de8b1"
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "9f6632572ea231d8aada18085a8ab29636cfba42cb13570a3aeb842061d08028"
     },
     {
       "kind": "table",
       "language": "php",
       "page": "docs/sdk-php.md",
       "region": "errors",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "2da6d6d2063f26049fd276a4f0457bcf1f1982d07f48ece1764ba8d9b16353b9"
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "84d1e4653264008d829faf4d2c3472f62923fcc2dfcdd47b1a16832165cd50c4"
     },
     {
       "kind": "table",
       "language": "php",
       "page": "docs/sdk-php.md",
       "region": "install",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "fae5602f898dbb778b361f81b81ae32f66fcfd596f1cc2237060fd1085f8ce34"
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "2ae4a712974abddcbe38f8559ce3a01566941c156c1ae0d8398b2fb6e60da76f"
     },
     {
       "kind": "table",
       "language": "php",
       "page": "docs/sdk-php.md",
       "region": "methods",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
       "sha256": "e4c45d66a6acc26be4cb4758385b88362a5ddbc9dfea5540864cb5f9baba454b"
     },
     {
@@ -417,17 +994,18 @@
       "language": "php",
       "page": "docs/sdk-php.md",
       "region": "options",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "10e974bf7d9be79eecf07669ea740671cb3c014de624dbf97277f22ff0865485"
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "12c4e7b9340dbbaaed732daebc2070d1d3f45db05dcc6a4830f91f9f9c6acb38"
     },
     {
       "language": "python",
       "page": "docs/sdk-python.md",
       "region": "catch_errors",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/catch_errors.py",
       "sha256": "58ece52fbc3eb163f7d946add7d6932f2681d259757224c6709cb62629df9733"
     },
@@ -436,8 +1014,8 @@
       "page": "docs/sdk-python.md",
       "region": "custom_http_client",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/custom_http_client.py",
       "sha256": "3d37c3aca2b1790c5e1a7bb904cd40538f3dbb8f8fc9d18ed1f9367a6c7f7974"
     },
@@ -446,18 +1024,18 @@
       "page": "docs/sdk-python.md",
       "region": "queue_job",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/jobs/celery_job.py",
-      "sha256": "418a7fe95a1d769a790ba896b234dbef6add1ac39ceb76594add360f22bea217"
+      "sha256": "817f48ef354c7bf83b54c90bb07b9b21f9da89dd999c7e27ff8e4d693828be24"
     },
     {
       "language": "python",
       "page": "docs/sdk-python.md",
       "region": "quickstart",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/quickstart.py",
       "sha256": "db15a5e80cf7ef33862b9eaf8e68616f78f1fa9ad041e05e621fc43a4a2978de"
     },
@@ -466,18 +1044,18 @@
       "page": "docs/sdk-python.md",
       "region": "serverless",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/serverless/lambda_handler.py",
-      "sha256": "2af0a08e9c3c4a1155e3c8048986df71aa1f0909f04adcc77989d0350144c95b"
+      "sha256": "5e12badc69b11e82f2129e9e3ec13fc0eb7b5d44bd12bc67e02224376b711e76"
     },
     {
       "language": "python",
       "page": "docs/sdk-python.md",
       "region": "start_and_wait",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/start_and_wait.py",
       "sha256": "f86693bc8d56120cadf65ac7a1f90fd78ad109a15cca340e9e8ce94b38f2d645"
     },
@@ -486,8 +1064,8 @@
       "page": "docs/sdk-python.md",
       "region": "testing",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/testing_example.py",
       "sha256": "b86e542fcca3bb9b022e08a62d4c0cd322de07aeb95c00fe5d12f5c265d827e5"
     },
@@ -496,8 +1074,8 @@
       "page": "docs/sdk-python.md",
       "region": "timeouts_and_cancellation",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/timeouts_and_cancellation.py",
       "sha256": "572a8edb64c18553ba71b12ecfc21f5648151770b262f442548374da610210b0"
     },
@@ -506,8 +1084,8 @@
       "page": "docs/sdk-python.md",
       "region": "verify_webhook",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/verify_webhook.py",
       "sha256": "2c3194b56118bcbf43ad2dc9134abfeb60755eb66991f352e5f79479f4c70eff"
     },
@@ -516,36 +1094,39 @@
       "page": "docs/sdk-python.md",
       "region": "wait_timeout",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/wait_timeout.py",
-      "sha256": "16a4e9f7fa6ef15277f46b8a8a1a19b60fb01ad9ecc9d770eb8c0af8f000fbde"
+      "sha256": "fbf19c0b6f45c8d3c22a3bbceefb6021d16655f675f63787e71d9e1dd4281e69"
     },
     {
       "kind": "table",
       "language": "python",
       "page": "docs/sdk-python.md",
       "region": "blocking",
-      "contract": "contract-v1.1.21",
-      "commit": "42b250d8b4d1210b3a07521a8640e1a937a52c5d",
-      "sha256": "0c6433ed12fc88c3eb71def85e8827325654cb0c82456237c6a26249d0b4286a"
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "6303244091dc1d5c7294a41245734f43f2e950e08dfcf257606cdc174bcf7d4f"
     },
     {
       "kind": "table",
       "language": "python",
       "page": "docs/sdk-python.md",
       "region": "errors",
-      "contract": "contract-v1.1.21",
-      "commit": "42b250d8b4d1210b3a07521a8640e1a937a52c5d",
-      "sha256": "22029cae4aaadb9dc03a4369964fb0ff661530689bd644d1e0a4c322840774ae"
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "8f79347c00490856dd844c2f42ea6c145073c471ed7f2f3d664e2716178a14a0"
     },
     {
       "kind": "table",
       "language": "python",
       "page": "docs/sdk-python.md",
       "region": "install",
-      "contract": "contract-v1.1.21",
-      "commit": "42b250d8b4d1210b3a07521a8640e1a937a52c5d",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
       "sha256": "ac79cff97f266e0d5fd26ebb083867cf23f94e803f49c3fe3f31d28945d09ce0"
     },
     {
@@ -553,8 +1134,9 @@
       "language": "python",
       "page": "docs/sdk-python.md",
       "region": "methods",
-      "contract": "contract-v1.1.21",
-      "commit": "42b250d8b4d1210b3a07521a8640e1a937a52c5d",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
       "sha256": "86c860921e87dcbb229f7d0c81b72f8f26a56c10339ecd7cb55d626427253d69"
     },
     {
@@ -562,17 +1144,168 @@
       "language": "python",
       "page": "docs/sdk-python.md",
       "region": "options",
-      "contract": "contract-v1.1.21",
-      "commit": "42b250d8b4d1210b3a07521a8640e1a937a52c5d",
-      "sha256": "3ca5f33223e58b353d52ce331d6b68a1d9fdc85fbfac061c0d65c1bab31d1019"
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "abb29183db40e6c111a346b04b20a97d71f0ae70811286d5d7daf373e8d72bb2"
+    },
+    {
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "catch_errors",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/catch_errors.rs",
+      "sha256": "63da5b50ce2a2acdf92eb0d27bf97393dcb8b41c09c9fe4d813a55e6d07df5bf"
+    },
+    {
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "custom_http_client",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/custom_transport.rs",
+      "sha256": "dd051447c31ef21edfec75f6c9b4e2a81ef62f6bab73ad0a88d7fbb348562a1c"
+    },
+    {
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "queue_job",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/queue_job.rs",
+      "sha256": "d9bd5b3178dadd5e3b246fceb8cd513f2107d5bb41413da7bf03bfd2fa050ce7"
+    },
+    {
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "quickstart",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/quickstart.rs",
+      "sha256": "66126f36d0dff000929a1aa134f5eb42808580d29083e903f89af78e9a42d845"
+    },
+    {
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "serverless",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/serverless.rs",
+      "sha256": "eebc2a5db1360bf16c3ec71de827309b70d42e2b640de51d0e36f32bae03e8c0"
+    },
+    {
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "start_and_wait",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/start_and_wait.rs",
+      "sha256": "6421acf80113f64256e76bcd1fc827234a635686de34b4bf0841ec121d9adea9"
+    },
+    {
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "testing",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/testing.rs",
+      "sha256": "9cfebd3bf7e779edbafd1f84f523c0d7eda5d58da540175212cba58a2a832f0a"
+    },
+    {
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "timeouts_and_cancellation",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/timeouts_and_cancellation.rs",
+      "sha256": "73098e9e42af4ab9628be41d7787951c1e18aa1235ee9630949110f54c281be1"
+    },
+    {
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "verify_webhook",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/verify_webhook.rs",
+      "sha256": "f8988c18f32dad8413bef7fce0310ca6ccf45035477b1828de6aa586b9fac3f1"
+    },
+    {
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "wait_timeout",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/wait_timeout.rs",
+      "sha256": "7244a3fb50643995743ab0066eb74e94b9eddc10c43de4ddbc42df3721f60123"
+    },
+    {
+      "kind": "table",
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "blocking",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "6303244091dc1d5c7294a41245734f43f2e950e08dfcf257606cdc174bcf7d4f"
+    },
+    {
+      "kind": "table",
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "errors",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "41ed84c0e0f172bbf2cd7693d4c34eb815790833657ef7dca65f2a4b0efc19ef"
+    },
+    {
+      "kind": "table",
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "install",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "87aeddd72f0c8e9ce1128a8bd05d71a066895f00eb4578dea49cc8b3ed896591"
+    },
+    {
+      "kind": "table",
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "methods",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "86c860921e87dcbb229f7d0c81b72f8f26a56c10339ecd7cb55d626427253d69"
+    },
+    {
+      "kind": "table",
+      "language": "rust",
+      "page": "docs/sdk-rust.md",
+      "region": "options",
+      "contract": "contract-v7.0.6",
+      "commit": "a0e3571c5c8fcc3613552dfdf503f4be24b34396",
+      "renderer": "contract-v7.0.7",
+      "sha256": "9c2ff5e5deeb1cefa6b437679d02cb29417045a1b05f69e5b7eb25a2f1ccedc8"
     },
     {
       "language": "typescript",
       "page": "docs/sdk-typescript.md",
       "region": "catch_errors",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/catch-errors.ts",
       "sha256": "4aea110c0cbeb74ae9b9e4ba75b0f9c8c5db33f9b69c36adaa8a042a5c21cee5"
     },
@@ -581,8 +1314,8 @@
       "page": "docs/sdk-typescript.md",
       "region": "custom_http_client",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/custom-http-client.ts",
       "sha256": "6e630adfa2cdf906a990d59245f0ad900e94e166d757802d9603fdf493e12884"
     },
@@ -591,18 +1324,18 @@
       "page": "docs/sdk-typescript.md",
       "region": "queue_job",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/jobs/bullmq/job.ts",
-      "sha256": "b04640b6b9e73dba7be32ed343467094ae412b6a6c1f9a8c3faf9054b643adb5"
+      "sha256": "ade23722561ff662d7c7761bd74687505e0a2c5c5ae6fc01669b16e5e382148b"
     },
     {
       "language": "typescript",
       "page": "docs/sdk-typescript.md",
       "region": "quickstart",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/quickstart.ts",
       "sha256": "763e391b6ad54027f501b138a02c82f47cb34376d98093f0f655e104619399f2"
     },
@@ -611,18 +1344,18 @@
       "page": "docs/sdk-typescript.md",
       "region": "serverless_workers",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/workers/src/serverless.ts",
-      "sha256": "03d97bb1466a380119d1e3bca5f5198a1786a69c2accbe72250992799b22a901"
+      "sha256": "45f20a0ca3ae7bbf425090d6bb236080f825a1f7e899e75b2af6e0c840d9188a"
     },
     {
       "language": "typescript",
       "page": "docs/sdk-typescript.md",
       "region": "start_and_wait",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/start-and-wait.ts",
       "sha256": "ea3aa11fad4b78f8818391aaea4c754a742c552f5b9ee07600e35c9bf438ff00"
     },
@@ -631,8 +1364,8 @@
       "page": "docs/sdk-typescript.md",
       "region": "testing",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/testing.ts",
       "sha256": "4bf0a8ace737762ef63043a27608e1874c7d11df001e52e80fe1755d00bcbc13"
     },
@@ -641,8 +1374,8 @@
       "page": "docs/sdk-typescript.md",
       "region": "timeouts_and_cancellation",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/timeouts-and-cancellation.ts",
       "sha256": "4c41fd2ce0f54d4a57b44aea9a8b2602d97cdfd04caf902b4ae6bebf8193639e"
     },
@@ -651,8 +1384,8 @@
       "page": "docs/sdk-typescript.md",
       "region": "verify_webhook",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/verify-webhook.ts",
       "sha256": "d74b39aa7e563d6e5790619e2ae2095ae4a7b79a8688bb27bb38a301722e9d3f"
     },
@@ -661,8 +1394,8 @@
       "page": "docs/sdk-typescript.md",
       "region": "wait_timeout",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/wait-timeout.ts",
       "sha256": "dfccb6283d82fb74fa269c4292372ab9e73a8154168e6c00aa81018da15cf0d7"
     },
@@ -671,26 +1404,29 @@
       "language": "typescript",
       "page": "docs/sdk-typescript.md",
       "region": "blocking",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "9b54ff947fbd97d0693fe0bd5b6f2237f6a9ae643c1de28a3dd3de270d0de8b1"
+      "contract": "contract-v7.0.4",
+      "commit": "daafb1ba249f6d6195ab5044a87c34c1cfa5c885",
+      "renderer": "contract-v7.0.7",
+      "sha256": "9f6632572ea231d8aada18085a8ab29636cfba42cb13570a3aeb842061d08028"
     },
     {
       "kind": "table",
       "language": "typescript",
       "page": "docs/sdk-typescript.md",
       "region": "errors",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "22029cae4aaadb9dc03a4369964fb0ff661530689bd644d1e0a4c322840774ae"
+      "contract": "contract-v7.0.4",
+      "commit": "daafb1ba249f6d6195ab5044a87c34c1cfa5c885",
+      "renderer": "contract-v7.0.7",
+      "sha256": "8f79347c00490856dd844c2f42ea6c145073c471ed7f2f3d664e2716178a14a0"
     },
     {
       "kind": "table",
       "language": "typescript",
       "page": "docs/sdk-typescript.md",
       "region": "install",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
+      "contract": "contract-v7.0.4",
+      "commit": "daafb1ba249f6d6195ab5044a87c34c1cfa5c885",
+      "renderer": "contract-v7.0.7",
       "sha256": "e8378c8d5603c2ad2c510dc65b6bab2e47566f11ee94167cbe404ea8ce92bae0"
     },
     {
@@ -698,8 +1434,9 @@
       "language": "typescript",
       "page": "docs/sdk-typescript.md",
       "region": "methods",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
+      "contract": "contract-v7.0.4",
+      "commit": "daafb1ba249f6d6195ab5044a87c34c1cfa5c885",
+      "renderer": "contract-v7.0.7",
       "sha256": "d8e88869e9e2dd43826b79d1958002fae7f4862bfe8253790aa6b2058673ffc7"
     },
     {
@@ -707,35 +1444,116 @@
       "language": "typescript",
       "page": "docs/sdk-typescript.md",
       "region": "options",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "dc34d63f6e3f8fe65f88eaeafef96f422ae220d2c04d851105735d93defd7f18"
+      "contract": "contract-v7.0.4",
+      "commit": "daafb1ba249f6d6195ab5044a87c34c1cfa5c885",
+      "renderer": "contract-v7.0.7",
+      "sha256": "b5d47456fd3613c72bb819f9aee0576aeb8ea0d6d7123c02dd7e2be9c802ca38"
     },
     {
       "kind": "table",
       "language": "all",
       "page": "docs/sdks.md",
       "region": "methods",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "a4c03f0b484a1cd5ac3964301d3152162505060f3b9926e478f58e722bf183cc"
+      "contract": "contract-v7.0.7",
+      "commit": "70d8bbb05efb1adf713f0868d142d6f7bf1d4845",
+      "sha256": "b869b0b6d8022a519c8b61eacd9227262727ebb943d6518497f408ad0bb2369a"
     },
     {
       "kind": "table",
       "language": "all",
       "page": "docs/sdks.md",
       "region": "packages",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "72cf8eb92c40327187193d707ff1c7367dd1c1c69554cb6a03645e2b84fcb624"
+      "contract": "contract-v7.0.7",
+      "commit": "70d8bbb05efb1adf713f0868d142d6f7bf1d4845",
+      "sha256": "228bd5e5389c005ac55301219ecd6c54d19beed0ed9fe1604b737f8bc945e46b"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/search-history.md",
+      "region": "delete_search",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/DeleteSearch/Program.cs",
+      "sha256": "5edd7fff09e3690052302c40b68ebeae94e0503dd973ab5cae84f2f13181b830"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/search-history.md",
+      "region": "get_search",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/GetSearch/Program.cs",
+      "sha256": "e112406f8556aedae667157758101889201e7031357f551251336611dc90aaf6"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/search-history.md",
+      "region": "iterate_searches",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/IterateSearches/Program.cs",
+      "sha256": "e0d0773186b66379e1fe0366aff8f23ab50bb4c1dbe4d4b23b9899edbb71e0e9"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/search-history.md",
+      "region": "list_searches",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/core/ListSearches/Program.cs",
+      "sha256": "9ca99ae07436a13230011a40534f80d78255d1bcf32b8ad80aeaa8e99ffe5efc"
+    },
+    {
+      "language": "go",
+      "page": "docs/search-history.md",
+      "region": "delete_search",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/delete_search/main.go",
+      "sha256": "b35829ef0dacaf212aa447c519436ba2661049ca3d7efe2a456ad438226034dc"
+    },
+    {
+      "language": "go",
+      "page": "docs/search-history.md",
+      "region": "get_search",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/get_search/main.go",
+      "sha256": "51e9396f4253148d0a7fc820a2ba5fa2cf9168162d2200c72b85947305c26dba"
+    },
+    {
+      "language": "go",
+      "page": "docs/search-history.md",
+      "region": "iterate_searches",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/iterate_searches/main.go",
+      "sha256": "bec17e32be75c7fd1361e81a2118e48a54db9926e89f2fc1fc20e1f331371cf5"
+    },
+    {
+      "language": "go",
+      "page": "docs/search-history.md",
+      "region": "list_searches",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/core/list_searches/main.go",
+      "sha256": "711d0425ceebcfdd5d881b137d1dfe5d85ee12973c8a584e49910891cca7763c"
     },
     {
       "language": "php",
       "page": "docs/search-history.md",
       "region": "delete_search",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/delete_search.php",
       "sha256": "d32a8d34e96f284237215b27173c2b974185ea5fee9c65c864cd0d29551c885d"
     },
@@ -744,38 +1562,38 @@
       "page": "docs/search-history.md",
       "region": "get_search",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/get_search.php",
-      "sha256": "4480007ad0071d6a077259b97aa780079f09966607add8383d902dc484022306"
+      "sha256": "d53c8e308d80cfc4f894404474f27103d3ce07265948bf70fd73bac3fe4e29f5"
     },
     {
       "language": "php",
       "page": "docs/search-history.md",
       "region": "iterate_searches",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/iterate_searches.php",
-      "sha256": "1dd85a38016589d31ef22f92075519da0cbe2a31508235bba2306726cc62d104"
+      "sha256": "1c1d7dcc0aac854a4011c8b76262bd20f999c2428c0d09fc3a02f80eabd82136"
     },
     {
       "language": "php",
       "page": "docs/search-history.md",
       "region": "list_searches",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/core/list_searches.php",
-      "sha256": "54de7a7c91067ad73a5fe8a175814f7149da0a835c17cf94d7aad4cc07eb6ed7"
+      "sha256": "77e7b69e10f8b61a8de8e863556cb095d24ff5ec41a8b6c6fc20f8c7f65b3a00"
     },
     {
       "language": "python",
       "page": "docs/search-history.md",
       "region": "delete_search",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/delete_search.py",
       "sha256": "e5a1baa6219ef5950fb86c22a3a3a7c07f23c0f8842e2352596aed1898317d6b"
     },
@@ -784,8 +1602,8 @@
       "page": "docs/search-history.md",
       "region": "get_search",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/get_search.py",
       "sha256": "baac25378aa395ea6dae4303e059b2967bc8b445e3fdb15b3579e161a04be173"
     },
@@ -794,28 +1612,68 @@
       "page": "docs/search-history.md",
       "region": "iterate_searches",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/iterate_searches.py",
-      "sha256": "85a05992c0a7d49b778151ae22f813ab78e71e21d64b1b65c82ef42a01239e1f"
+      "sha256": "710a19c65281c054f1d40c3beb825f7afdf9c8cb5bcd4e828132285adc1f6465"
     },
     {
       "language": "python",
       "page": "docs/search-history.md",
       "region": "list_searches",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/core/list_searches.py",
-      "sha256": "cd4651bfa5d40d8517b3605d886def3e8728412762d040096009ec7dbb280b6a"
+      "sha256": "73f089ec6bb5427421773b74cfff85a390c1335bf0eea9ec0500e2dd20cc708c"
+    },
+    {
+      "language": "rust",
+      "page": "docs/search-history.md",
+      "region": "delete_search",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/delete_search.rs",
+      "sha256": "50ea7def0321a8737b012290fdc42725e136d8db24b0a1a3878ee945c1d64330"
+    },
+    {
+      "language": "rust",
+      "page": "docs/search-history.md",
+      "region": "get_search",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/get_search.rs",
+      "sha256": "d32076f9b0cf549d88e08a5204496c86000f9afe473eb0077c764b948a71c47c"
+    },
+    {
+      "language": "rust",
+      "page": "docs/search-history.md",
+      "region": "iterate_searches",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/iterate_searches.rs",
+      "sha256": "bbcddfe9574dfe4b2c59b87afa3960ff471c1f448a968a2582e7dd7ecb06c6aa"
+    },
+    {
+      "language": "rust",
+      "page": "docs/search-history.md",
+      "region": "list_searches",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/list_searches.rs",
+      "sha256": "8b45e8ca27d06d347694d0cb0b15215de6790d0e89de23605247555fe9a963a7"
     },
     {
       "language": "typescript",
       "page": "docs/search-history.md",
       "region": "delete_search",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/delete-search.ts",
       "sha256": "34984de6422cfb7e33870a64e92268815aecc96e45db30cbaf77277a30adfe58"
     },
@@ -824,69 +1682,99 @@
       "page": "docs/search-history.md",
       "region": "get_search",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/get-search.ts",
-      "sha256": "c7c315ca873ac9817a30577a69c67698e78897bfd7dc23c97efe49ac4a7fc6ac"
+      "sha256": "7ddeab268d6b374b78dfcf14dcf0a355b2d745a5dd525fbf46e2031f0371daec"
     },
     {
       "language": "typescript",
       "page": "docs/search-history.md",
       "region": "iterate_searches",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/iterate-searches.ts",
-      "sha256": "5f1d4fcfc998f553dc46b0d7e8365031b5d05f0deba407a003dc99f5575eddbe"
+      "sha256": "292d45b51cbe717431c35dd005e53c8c3b05c508e73a34fadd80b1140b46fbdf"
     },
     {
       "language": "typescript",
       "page": "docs/search-history.md",
       "region": "list_searches",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/core/list-searches.ts",
-      "sha256": "f29e83bc89ae4b88668f53fa53219debb57414572e5ef34df57599de165a2939"
+      "sha256": "8b81f69ae3d4ad4ec935d4973d1cce84aae6febc68183f1f3dd313d1d5d1433b"
+    },
+    {
+      "language": "dotnet",
+      "page": "docs/verify-webhook-signatures.md",
+      "region": "webhook_aspnetcore",
+      "repo": "AlsoAsked/also-asked-dotnet",
+      "release": "v2.0.1",
+      "commit": "559e446583516affbd20578c6582999aef2cdb60",
+      "path": "examples/webhooks/aspnetcore-minimal-api/Program.cs",
+      "sha256": "888764fab90e54f40c6d09b4d5db954c0fde7a987ed0bc6881294cc6c8f63b3a"
+    },
+    {
+      "language": "go",
+      "page": "docs/verify-webhook-signatures.md",
+      "region": "webhooks_nethttp",
+      "repo": "AlsoAsked/also-asked-go",
+      "release": "v1.0.1",
+      "commit": "692f6fc6d01a71b713e47105627ad5a72767cbae",
+      "path": "examples/webhooks/nethttp/main.go",
+      "sha256": "2610ff531a97b0a39d143146fd866f9faef7e278d9f674e9fd7fb90492168be2"
     },
     {
       "language": "php",
       "page": "docs/verify-webhook-signatures.md",
       "region": "webhook_laravel",
       "repo": "AlsoAsked/also-asked-php",
-      "release": "v2.0.1",
-      "commit": "ba37932d953702d68a1104edfe1d89f64b8ca4d5",
+      "release": "v3.0.1",
+      "commit": "9a53ae4cafb576c4c03def1be3f1e21bb0eb48f0",
       "path": "examples/webhooks/laravel/routes/api.php",
-      "sha256": "9dd2ac032b3cfd7ca02f0ddee0eeb551f00cb5d9aec396e20a285d17be6e134b"
+      "sha256": "712a903cd3f165d3d72535c6bee78afc512c0b64333fe97c10f7b39dda40196b"
     },
     {
       "language": "python",
       "page": "docs/verify-webhook-signatures.md",
       "region": "webhook_django",
       "repo": "AlsoAsked/also-asked-python",
-      "release": "v1.0.1",
-      "commit": "12100854c97a9d9e072f8a525eb9d44256b16bcc",
+      "release": "v2.0.1",
+      "commit": "348f1cacc17efe6e88b125c77cc87b3468af12c2",
       "path": "examples/webhooks/django/views.py",
-      "sha256": "75d8cd288792d33177024526e66383fada290686f873c60362123b6e37acc66c"
+      "sha256": "553d2e9463af26c0c041f471752209114242db2e675beb345528a6d940ce180f"
+    },
+    {
+      "language": "rust",
+      "page": "docs/verify-webhook-signatures.md",
+      "region": "webhooks_axum",
+      "repo": "AlsoAsked/also-asked-rust",
+      "release": "v1.0.1",
+      "commit": "2f207fd7f287827e02757aabeaad8c6f8217f5a7",
+      "path": "examples/webhooks/axum/main.rs",
+      "sha256": "6d214ee69614917b293f671b2d1f43ad48bec30cfda5733082979893b3aad089"
     },
     {
       "language": "typescript",
       "page": "docs/verify-webhook-signatures.md",
       "region": "webhook_express",
       "repo": "AlsoAsked/also-asked-typescript",
-      "release": "v1.0.1",
-      "commit": "e722439a46067522cc905b85f2f2d1eb22627480",
+      "release": "v2.0.2",
+      "commit": "f501533443f3b7b2c4777099cbc477226cd96db7",
       "path": "examples/webhooks/express/server.ts",
-      "sha256": "62105a342e6981cd7d958a14248e21ef49e00f2b2f44e457de042c979e5df97f"
+      "sha256": "d84be0bfbabd19db9265a0d961bb6855ebf32faea20075aadb6490d1f361a582"
     },
     {
       "kind": "file",
       "language": "all",
       "page": "tools/sdks.json",
       "region": "sdks",
-      "contract": "contract-v1.1.23",
-      "commit": "3d345f86ced6ef6e892d1162abdd1f9e97070502",
-      "sha256": "112cb62447b2e88780fb2df34bb557cef5e5267d1bffe32729a26b7cc1e0bfd6"
+      "contract": "contract-v7.0.7",
+      "commit": "70d8bbb05efb1adf713f0868d142d6f7bf1d4845",
+      "sha256": "d8551d872fbeab19ce13df10996150f1f85295d6b8031d2d6d9f491cb7c3231e"
     }
   ]
 }

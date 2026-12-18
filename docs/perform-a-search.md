@@ -23,7 +23,8 @@ To perform a search on the live API, do the following steps:
 
 1. Choose the terms that you want results for. A search has 1 to 1,000 terms.
 2. Send the terms to `POST https://alsoaskedapi.com/v1.1/search` with your API key. With an SDK, call its
-   `perform_search` method in Python, or its `performSearch` method in TypeScript and PHP. With HTTP, put your API key
+   `perform_search` method in Python and Rust, its `performSearch` method in TypeScript and PHP, its
+   `PerformSearchAsync` method in .NET, or its `PerformSearch` method in Go. With HTTP, put your API key
    in the `X-Api-Key` header and the terms in the `terms` field of the JSON request body.
 3. Read the search. A complete search has one query for each unique term. Each query has the status of its term and the
    results. An SDK returns the search when it's complete. With HTTP, a synchronous search that isn't complete after 90
@@ -57,7 +58,6 @@ with AlsoAskedClient.from_env() as client:
         fresh=False,
         notify_webhooks=True,
         coordinates=Coordinates(latitude=51.5072, longitude=-0.1276),
-        idempotency_key=client.new_idempotency_key(),
     )
 for query in search.queries:
     print(f"{query.term}: {query.status}")
@@ -85,7 +85,6 @@ const search = await client.performSearch(
     fresh: false,
     notifyWebhooks: true,
     coordinates: { latitude: 51.5072, longitude: -0.1276 },
-    idempotencyKey: client.newIdempotencyKey(),
   },
 );
 
@@ -126,7 +125,6 @@ $search = $client->performSearch(
         fresh: false,
         notifyWebhooks: true,
         coordinates: new Coordinates(latitude: 51.5072, longitude: -0.1276),
-        idempotencyKey: $client->newIdempotencyKey(),
     ),
 );
 
@@ -137,6 +135,130 @@ foreach ($search->queries as $query) {
             echo "  {$result->question}\n";
         }
     }
+}
+```
+
+### Perform a search with the .NET SDK
+
+The `AlsoAsked` package's `PerformSearchAsync` method sends the search and waits until it's complete. The SDK reads
+your API key from the `ALSOASKED_API_KEY` environment variable. See [.NET SDK](./sdk-dotnet.md#wait-for-a-search).
+
+<!-- snippet: dotnet/perform_search -->
+```csharp
+using AlsoAsked;
+
+var client = AlsoAskedClient.FromEnvironmentVariables();
+var search = await client.PerformSearchAsync(
+    ["When to plant out broad beans?", "How to grow broad beans?", "When to harvest broad beans?"],
+    new SearchOptions
+    {
+        Language = Language.En,
+        Region = Region.Gb,
+        Depth = 3,
+        Fresh = false,
+        NotifyWebhooks = true,
+        Coordinates = new Coordinates(51.5072, -0.1276),
+        IdempotencyKey = client.NewIdempotencyKey(),
+    }
+);
+
+foreach (var query in search.Queries)
+{
+    Console.WriteLine($"{query.Term}: {query.Status}");
+    if (query.IsSuccess)
+    {
+        foreach (var result in query.ResultsDepthFirst())
+        {
+            Console.WriteLine($"  {result.Question}");
+        }
+    }
+}
+```
+
+### Perform a search with the Rust SDK
+
+The `alsoasked` crate's `perform_search` method sends the search and waits until it's complete. The SDK reads your
+API key from the `ALSOASKED_API_KEY` environment variable. See [Rust SDK](./sdk-rust.md#wait-for-a-search).
+
+<!-- snippet: rust/perform_search -->
+```rust
+use alsoasked::{Client, Coordinates, Language, Region};
+
+#[tokio::main]
+async fn main() -> Result<(), alsoasked::Error> {
+    let client = Client::from_env()?;
+    let search = client
+        .perform_search([
+            "When to plant out broad beans?",
+            "How to grow broad beans?",
+            "When to harvest broad beans?",
+        ])
+        .language(Language::EN)
+        .region(Region::GB)
+        .depth(3)
+        .fresh(false)
+        .notify_webhooks(true)
+        .coordinates(Coordinates::new(51.5072, -0.1276))
+        .await?;
+
+    for query in &search.queries {
+        println!("{}: {}", query.term, query.status.as_str());
+        if query.is_success() {
+            for result in query.results_depth_first() {
+                println!("  {}", result.question);
+            }
+        }
+    }
+    Ok(())
+}
+```
+
+### Perform a search with the Go SDK
+
+The `github.com/AlsoAsked/also-asked-go` module's `PerformSearch` method sends the search and waits until it's
+complete. The SDK reads your API key from the `ALSOASKED_API_KEY` environment variable. See
+[Go SDK](./sdk-go.md#wait-for-a-search).
+
+<!-- snippet: go/perform_search -->
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	alsoasked "github.com/AlsoAsked/also-asked-go"
+)
+
+func main() {
+	client, err := alsoasked.NewClientFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+	search, err := client.PerformSearch(
+		context.Background(),
+		[]string{"When to plant out broad beans?", "How to grow broad beans?", "When to harvest broad beans?"},
+		&alsoasked.SearchOptions{
+			Language:       alsoasked.LanguageEn,
+			Region:         alsoasked.RegionGB,
+			Depth:          new(3),
+			Fresh:          new(false),
+			NotifyWebhooks: new(true),
+			Coordinates:    &alsoasked.Coordinates{Latitude: 51.5072, Longitude: -0.1276},
+		},
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, query := range search.Queries {
+		fmt.Printf("%s: %s\n", query.Term, query.Status)
+		if query.IsSuccess() {
+			for result := range query.ResultsDepthFirst() {
+				fmt.Println("  " + result.Question)
+			}
+		}
+	}
 }
 ```
 
@@ -190,22 +312,23 @@ for example a language code that isn't in the `Language` enum, the API returns `
 error type `validation`. The `errors` field of the error body names the field. See
 [Validation errors](./errors.md#validation-errors).
 
-In the SDKs, the `terms` field is the first argument of the `performSearch` method, and the other fields are options:
-named arguments in Python, the second argument in TypeScript, and a `SearchOptions` object in PHP. The `latitude`
-and `longitude` fields are one `coordinates` option. The `async` field has no option: to start an asynchronous
-search, call the `startSearch` method instead.
+In the SDKs, the `terms` field is an argument of the method that performs a search, and the other fields are options:
+named arguments in Python, the second argument in TypeScript, a `SearchOptions` object in PHP and .NET, methods of the
+request that `perform_search()` returns in Rust, and a `*SearchOptions` struct after the terms in Go. The `latitude` and
+`longitude` fields are one coordinates option. The `async` field has no option: to start an asynchronous search, call
+the start method instead.
 
-| Field | Python SDK | TypeScript SDK | PHP SDK |
-| --- | --- | --- | --- |
-| `terms` | `terms` | `terms` | `terms` |
-| `language` | `language` | `language` | `language` |
-| `region` | `region` | `region` | `region` |
-| `latitude` and `longitude` | `coordinates` | `coordinates` | `coordinates` |
-| `depth` | `depth` | `depth` | `depth` |
-| `fresh` | `fresh` | `fresh` | `fresh` |
-| `async` | None: call `start_search` | None: call `startSearch` | None: call `startSearch` |
-| `notify_webhooks` | `notify_webhooks` | `notifyWebhooks` | `notifyWebhooks` |
-| `Idempotency-Key` header | `idempotency_key` | `idempotencyKey` | `idempotencyKey` |
+| Field | Python SDK | TypeScript SDK | PHP SDK | .NET SDK | Rust SDK | Go SDK |
+| --- | --- | --- | --- | --- | --- | --- |
+| `terms` | `terms` | `terms` | `terms` | `terms` | The argument of `perform_search()` | The `terms` argument |
+| `language` | `language` | `language` | `language` | `Language` | `language()` | `Language` |
+| `region` | `region` | `region` | `region` | `Region` | `region()` | `Region` |
+| `latitude` and `longitude` | `coordinates` | `coordinates` | `coordinates` | `Coordinates` | `coordinates()` | `Coordinates` |
+| `depth` | `depth` | `depth` | `depth` | `Depth` | `depth()` | `Depth` |
+| `fresh` | `fresh` | `fresh` | `fresh` | `Fresh` | `fresh()` | `Fresh` |
+| `async` | None: call `start_search` | None: call `startSearch` | None: call `startSearch` | None: call `StartSearchAsync` | None: call `start_search` | None: call `StartSearch` |
+| `notify_webhooks` | `notify_webhooks` | `notifyWebhooks` | `notifyWebhooks` | `NotifyWebhooks` | `notify_webhooks()` | `NotifyWebhooks` |
+| `Idempotency-Key` header | `idempotency_key` | `idempotencyKey` | `idempotencyKey` | `IdempotencyKey` | `idempotency_key()` | `IdempotencyKey` |
 
 These rules also apply to the request body:
 

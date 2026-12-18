@@ -1,14 +1,14 @@
 ---
 title: Official SDKs
-description: Find the official AlsoAsked SDKs for Python, TypeScript, and PHP, what each SDK does for you, how to install it, and which method sends each API request.
+description: Find the official AlsoAsked SDKs for Python, TypeScript, PHP, .NET, Rust, and Go, what each SDK does for you, how to install it, and which method sends each API request.
 type: concept
 ---
 
 # Official SDKs
 
 An SDK is an official AlsoAsked library that calls the AlsoAsked API for you in one programming language. There's an
-SDK for Python, for TypeScript, and for PHP. If your code is in one of these languages, use the SDK instead of sending
-HTTP requests yourself: the SDK does the parts of an integration that are easy to get wrong.
+SDK for Python, TypeScript, PHP, .NET, Rust, and Go. If your code is in one of these languages, use the SDK instead of
+sending HTTP requests yourself: the SDK does the parts of an integration that are easy to get wrong.
 
 ## What an SDK does for you
 
@@ -38,15 +38,19 @@ HTTP requests yourself: the SDK does the parts of an integration that are easy t
 |---|---|---|---|---|---|
 | Python | `pip install alsoasked` | `from alsoasked import AlsoAskedClient` | Python 3.11 or later | [`alsoasked` on PyPI](https://pypi.org/project/alsoasked/) | [AlsoAsked/also-asked-python](https://github.com/AlsoAsked/also-asked-python) |
 | TypeScript | `npm install alsoasked` | `import { AlsoAskedClient } from 'alsoasked';` | Node.js 22.12 or later, Bun, Deno or Cloudflare Workers; TypeScript 5.0 or later for the types | [`alsoasked` on npm](https://www.npmjs.com/package/alsoasked) | [AlsoAsked/also-asked-typescript](https://github.com/AlsoAsked/also-asked-typescript) |
-| PHP | `composer require alsoasked/also-asked-php guzzlehttp/guzzle` | `use AlsoAsked\Api\AlsoAskedClient;` | PHP 8.3 or later, with Guzzle or symfony/http-client | [`alsoasked/also-asked-php` on Packagist](https://packagist.org/packages/alsoasked/also-asked-php) | [AlsoAsked/also-asked-php](https://github.com/AlsoAsked/also-asked-php) |
+| PHP | `composer require alsoasked/also-asked-php` | `use AlsoAsked\Api\AlsoAskedClient;` | PHP 8.3 or later | [`alsoasked/also-asked-php` on Packagist](https://packagist.org/packages/alsoasked/also-asked-php) | [AlsoAsked/also-asked-php](https://github.com/AlsoAsked/also-asked-php) |
+| .NET | `dotnet add package AlsoAsked` | `using AlsoAsked;` | .NET 10, or .NET Framework 4.7.2 or later through netstandard2.0 | [`AlsoAsked` on NuGet](https://www.nuget.org/packages/AlsoAsked) | [AlsoAsked/also-asked-dotnet](https://github.com/AlsoAsked/also-asked-dotnet) |
+| Rust | `cargo add alsoasked tokio --features tokio/macros,tokio/rt-multi-thread` | `use alsoasked::Client;` | Rust 1.88 or later, with a Tokio runtime | [`alsoasked` on crates.io](https://crates.io/crates/alsoasked) | [AlsoAsked/also-asked-rust](https://github.com/AlsoAsked/also-asked-rust) |
+| Go | `go get github.com/AlsoAsked/also-asked-go` | `import alsoasked "github.com/AlsoAsked/also-asked-go"` | Go 1.26 or later | [`github.com/AlsoAsked/also-asked-go` on pkg.go.dev](https://pkg.go.dev/github.com/AlsoAsked/also-asked-go) | [AlsoAsked/also-asked-go](https://github.com/AlsoAsked/also-asked-go) |
 
 <!-- contract:end -->
 
 Install only the packages in the table.
 
 Each SDK can read your API key from the `ALSOASKED_API_KEY` environment variable, when you create the client with
-`AlsoAskedClient.from_env()` in Python or `AlsoAskedClient.fromEnv()` in TypeScript and PHP. To perform your first
-search, see the [Quickstart](./quickstart.md).
+`AlsoAskedClient.from_env()` in Python, `AlsoAskedClient.fromEnv()` in TypeScript, `AlsoAskedClient::fromEnv()` in PHP,
+`AlsoAskedClient.FromEnvironmentVariables()` in .NET, `Client::from_env()` in Rust, or `alsoasked.NewClientFromEnv()`
+in Go. To perform your first search, see the [Quickstart](./quickstart.md).
 
 ## Methods for each endpoint
 
@@ -56,14 +60,14 @@ example, so your editor shows how to call it.
 
 <!-- contract: all/methods -->
 
-| Endpoint | Python | TypeScript | PHP |
-|---|---|---|---|
-| `GET /v1.1/account` | `get_account()` | `getAccount()` | `getAccount()` |
-| `GET /v1.1/search` | `list_searches()`, `iterate_searches()` | `listSearches()`, `iterateSearches()` | `listSearches()`, `iterateSearches()` |
-| `POST /v1.1/search` | `perform_search()`, `start_search()` | `performSearch()`, `startSearch()` | `performSearch()`, `startSearch()` |
-| `GET /v1.1/search/{searchId}` | `get_search()`, `wait_for_search()` | `getSearch()`, `waitForSearch()` | `getSearch()`, `waitForSearch()` |
-| `DELETE /v1.1/search/{searchId}` | `delete_search()` | `deleteSearch()` | `deleteSearch()` |
-| Verify a webhook signature (no request) | `verify_webhook()` | `verifyWebhook()` | `Webhooks::verify()` |
+| Endpoint | Python | TypeScript | PHP | .NET | Rust | Go |
+|---|---|---|---|---|---|---|
+| `GET /v1.1/account` | `get_account()` | `getAccount()` | `getAccount()` | `GetAccountAsync()` | `get_account()` | `GetAccount()` |
+| `GET /v1.1/search` | `list_searches()`, `iterate_searches()` | `listSearches()`, `iterateSearches()` | `listSearches()`, `iterateSearches()` | `ListSearchesAsync()`, `IterateSearchesAsync()` | `list_searches()`, `iterate_searches()` | `ListSearches()`, `IterateSearches()` |
+| `POST /v1.1/search` | `perform_search()`, `start_search()` | `performSearch()`, `startSearch()` | `performSearch()`, `startSearch()` | `PerformSearchAsync()`, `StartSearchAsync()` | `perform_search()`, `start_search()` | `PerformSearch()`, `StartSearch()` |
+| `GET /v1.1/search/{searchId}` | `get_search()`, `wait_for_search()` | `getSearch()`, `waitForSearch()` | `getSearch()`, `waitForSearch()` | `GetSearchAsync()`, `WaitForSearchAsync()` | `get_search()`, `wait_for_search()` | `GetSearch()`, `WaitForSearch()` |
+| `DELETE /v1.1/search/{searchId}` | `delete_search()` | `deleteSearch()` | `deleteSearch()` | `DeleteSearchAsync()` | `delete_search()` | `DeleteSearch()` |
+| Verify a webhook signature (no request) | `verify_webhook()` | `verifyWebhook()` | `Webhooks::verify()` | `Webhooks.Verify()` | `verify_webhook()` | `VerifyWebhook()` |
 
 <!-- contract:end -->
 
@@ -77,6 +81,8 @@ the repository of the SDK.
 
 ## Related
 
+- [Python SDK](./sdk-python.md), [TypeScript SDK](./sdk-typescript.md), [PHP SDK](./sdk-php.md),
+  [.NET SDK](./sdk-dotnet.md), [Rust SDK](./sdk-rust.md), and [Go SDK](./sdk-go.md)
 - [Quickstart](./quickstart.md)
 - [Authentication](./authentication.md)
 - [Errors](./errors.md)

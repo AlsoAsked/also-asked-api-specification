@@ -52,28 +52,29 @@ field in the error body.
 
 ## Error classes in the SDKs
 
-Each SDK raises an error class for each error type. Every error says whether you can send the request again, and an
-error from a response has the request ID of the failed request, which you can send to support. The following table
-lists the class for each error type:
+Each SDK raises an error class for each error type. The Rust SDK returns one `Error` type, whose `kind()` method names
+the error type, and the Go SDK returns an `*APIError` that matches a sentinel error with `errors.Is`. Every error says
+whether you can send the request again, and an error from a response has the request ID of the failed request, which you
+can send to support. The following table lists the class for each error type:
 
 <!-- contract: all/errors -->
 
-| Error type | Python | TypeScript | PHP |
-|---|---|---|---|
-| `missing_api_key` | `AuthenticationError` | `AuthenticationError` | `AuthenticationException` |
-| `api_access_disabled` | `AuthenticationError` | `AuthenticationError` | `AuthenticationException` |
-| `invalid_api_key` | `AuthenticationError` | `AuthenticationError` | `AuthenticationException` |
-| `insufficient_plan` | `InsufficientPlanError` | `InsufficientPlanError` | `InsufficientPlanException` |
-| `insufficient_credits` | `InsufficientCreditsError` | `InsufficientCreditsError` | `InsufficientCreditsException` |
-| `invalid_body` | `BadRequestError` | `BadRequestError` | `BadRequestException` |
-| `not_found` | `NotFoundError` | `NotFoundError` | `NotFoundException` |
-| `unknown_endpoint` | `UnknownEndpointError` | `UnknownEndpointError` | `UnknownEndpointException` |
-| `method_not_allowed` | `MethodNotAllowedError` | `MethodNotAllowedError` | `MethodNotAllowedException` |
-| `validation` | `ValidationError` | `ValidationError` | `ValidationException` |
-| `idempotency_key_mismatch` | `IdempotencyKeyMismatchError` | `IdempotencyKeyMismatchError` | `IdempotencyKeyMismatchException` |
-| `rate_limit_exceeded` | `RateLimitError` | `RateLimitError` | `RateLimitException` |
-| `internal_server` | `ServerError` | `ServerError` | `ServerException` |
-| `idempotency_key_in_progress` | Retried; then `SearchOutcomeUnknownError` | Retried; then `SearchOutcomeUnknownError` | Retried; then `SearchOutcomeUnknownException` |
+| Error type | Python | TypeScript | PHP | .NET | Rust | Go |
+|---|---|---|---|---|---|---|
+| `missing_api_key` | `AuthenticationError` | `AuthenticationError` | `AuthenticationException` | `AuthenticationException` | `ErrorKind::Authentication` | `ErrAuthentication` |
+| `api_access_disabled` | `AuthenticationError` | `AuthenticationError` | `AuthenticationException` | `AuthenticationException` | `ErrorKind::Authentication` | `ErrAuthentication` |
+| `invalid_api_key` | `AuthenticationError` | `AuthenticationError` | `AuthenticationException` | `AuthenticationException` | `ErrorKind::Authentication` | `ErrAuthentication` |
+| `insufficient_plan` | `InsufficientPlanError` | `InsufficientPlanError` | `InsufficientPlanException` | `InsufficientPlanException` | `ErrorKind::InsufficientPlan` | `ErrInsufficientPlan` |
+| `insufficient_credits` | `InsufficientCreditsError` | `InsufficientCreditsError` | `InsufficientCreditsException` | `InsufficientCreditsException` | `ErrorKind::InsufficientCredits` | `ErrInsufficientCredits` |
+| `invalid_body` | `BadRequestError` | `BadRequestError` | `BadRequestException` | `BadRequestException` | `ErrorKind::BadRequest` | `ErrBadRequest` |
+| `not_found` | `NotFoundError` | `NotFoundError` | `NotFoundException` | `NotFoundException` | `ErrorKind::NotFound` | `ErrNotFound` |
+| `unknown_endpoint` | `UnknownEndpointError` | `UnknownEndpointError` | `UnknownEndpointException` | `UnknownEndpointException` | `ErrorKind::UnknownEndpoint` | `ErrUnknownEndpoint` |
+| `method_not_allowed` | `MethodNotAllowedError` | `MethodNotAllowedError` | `MethodNotAllowedException` | `MethodNotAllowedException` | `ErrorKind::MethodNotAllowed` | `ErrMethodNotAllowed` |
+| `validation` | `ValidationError` | `ValidationError` | `ValidationException` | `ValidationException` | `ErrorKind::Validation` | `ErrValidation` |
+| `idempotency_key_mismatch` | `IdempotencyKeyMismatchError` | `IdempotencyKeyMismatchError` | `IdempotencyKeyMismatchException` | `IdempotencyKeyMismatchException` | `ErrorKind::IdempotencyKeyMismatch` | `ErrIdempotencyKeyMismatch` |
+| `rate_limit_exceeded` | `RateLimitError` | `RateLimitError` | `RateLimitException` | `RateLimitException` | `ErrorKind::RateLimit` | `ErrRateLimit` |
+| `internal_server` | `ServerError` | `ServerError` | `ServerException` | `ServerException` | `ErrorKind::Server` | `ErrServer` |
+| `idempotency_key_in_progress` | Retried; then `SearchOutcomeUnknownError` | Retried; then `SearchOutcomeUnknownError` | Retried; then `SearchOutcomeUnknownException` | Retried; then `SearchOutcomeUnknownException` | Retried; then `ErrorKind::SearchOutcomeUnknown` | Retried; then `SearchOutcomeUnknownError` |
 
 <!-- contract:end -->
 
@@ -82,7 +83,8 @@ Many Requests` response with a wait of up to 60 seconds, 2 times by default. Aft
 they wait until the time in the `Retry-After` header, and otherwise up to 2 seconds. They raise the error class only
 when the request still fails. For the other error classes of each SDK, such as the errors for a timeout or a search
 that's still running, see the Errors section of [Python SDK](./sdk-python.md#errors), [TypeScript
-SDK](./sdk-typescript.md#errors), or [PHP SDK](./sdk-php.md#errors).
+SDK](./sdk-typescript.md#errors), [PHP SDK](./sdk-php.md#errors), [.NET SDK](./sdk-dotnet.md#errors), [Rust
+SDK](./sdk-rust.md#errors), or [Go SDK](./sdk-go.md#errors).
 
 ## Internal server errors
 

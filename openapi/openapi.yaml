@@ -13,13 +13,17 @@ info:
 
     ## Official SDKs
 
-    AlsoAsked has an official SDK for Python, for TypeScript, and for PHP. If your code is in one of these languages,
-    use the SDK instead of a client that you generate from this file. The SDK waits for each search, creates each
-    search once, retries what's safe to retry, and verifies webhook events:
+    AlsoAsked has an official SDK for Python, TypeScript, PHP, .NET, Rust, and Go. If your code is in one of these
+    languages, use the SDK instead of a client that you generate from this file. The SDK waits for each search, creates
+    each search once, retries what's safe to retry, and verifies webhook events:
 
     - **Python:** `pip install alsoasked`. See [Python SDK](../docs/sdk-python.md).
     - **TypeScript:** `npm install alsoasked`. See [TypeScript SDK](../docs/sdk-typescript.md).
-    - **PHP:** `composer require alsoasked/also-asked-php guzzlehttp/guzzle`. See [PHP SDK](../docs/sdk-php.md).
+    - **PHP:** `composer require alsoasked/also-asked-php`. See [PHP SDK](../docs/sdk-php.md).
+    - **.NET:** `dotnet add package AlsoAsked`. See [.NET SDK](../docs/sdk-dotnet.md).
+    - **Rust:** `cargo add alsoasked tokio --features tokio/macros,tokio/rt-multi-thread`. See
+      [Rust SDK](../docs/sdk-rust.md).
+    - **Go:** `go get github.com/AlsoAsked/also-asked-go`. See [Go SDK](../docs/sdk-go.md).
 
     For each SDK's method for each endpoint, see [Official SDKs](../docs/sdks.md).
 
@@ -47,6 +51,9 @@ info:
     - [Python SDK](../docs/sdk-python.md)
     - [TypeScript SDK](../docs/sdk-typescript.md)
     - [PHP SDK](../docs/sdk-php.md)
+    - [.NET SDK](../docs/sdk-dotnet.md)
+    - [Rust SDK](../docs/sdk-rust.md)
+    - [Go SDK](../docs/sdk-go.md)
     - [Synchronous and asynchronous searches](../docs/searches.md)
     - [How a search runs](../docs/how-a-search-runs.md)
     - [Perform a search](../docs/perform-a-search.md)
@@ -143,6 +150,73 @@ paths:
             if ($account->meta->rateLimit !== null) {
                 echo "Rate limit: {$account->meta->rateLimit->remaining} of {$account->meta->rateLimit->limit} left\n";
             }
+        - lang: C#
+          label: .NET SDK
+          source: |
+            using AlsoAsked;
+
+            var client = AlsoAskedClient.FromEnvironmentVariables();
+            var account = await client.GetAccountAsync();
+
+            Console.WriteLine($"Plan: {account.PlanType}");
+            Console.WriteLine(
+                $"Credits: {account.Credits} (plan {account.PlanCredits}, pay as you go {account.PayAsYouGoCredits})"
+            );
+            if (account.Meta.RateLimit is { } rateLimit)
+            {
+                Console.WriteLine($"Rate limit: {rateLimit.Remaining} of {rateLimit.Limit} left");
+            }
+        - lang: Rust
+          label: Rust SDK
+          source: |
+            use alsoasked::Client;
+
+            #[tokio::main]
+            async fn main() -> Result<(), alsoasked::Error> {
+                let client = Client::from_env()?;
+                let account = client.get_account().await?;
+
+                println!("Plan: {}", account.plan_type.as_str());
+                println!(
+                    "Credits: {} (plan {}, pay as you go {})",
+                    account.credits, account.plan_credits, account.pay_as_you_go_credits
+                );
+                if let Some(rate_limit) = &account.meta.rate_limit {
+                    println!(
+                        "Rate limit: {} of {} left",
+                        rate_limit.remaining, rate_limit.limit
+                    );
+                }
+                Ok(())
+            }
+        - lang: Go
+          label: Go SDK
+          source: |
+            package main
+
+            import (
+            	"context"
+            	"fmt"
+            	"log"
+
+            	alsoasked "github.com/AlsoAsked/also-asked-go"
+            )
+
+            func main() {
+            	client, err := alsoasked.NewClientFromEnv()
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+            	account, err := client.GetAccount(context.Background())
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+            	fmt.Println("Plan:", account.PlanType)
+            	fmt.Printf("Credits: %d (plan %d, pay as you go %d)\n", account.Credits, account.PlanCredits, account.PayAsYouGoCredits)
+            	if meta := account.Meta; meta != nil && meta.RateLimit != nil {
+            		fmt.Printf("Rate limit: %d of %d left\n", meta.RateLimit.Remaining, meta.RateLimit.Limit)
+            	}
+            }
       tags:
         - Account
       summary: Get account details
@@ -181,7 +255,7 @@ paths:
             with AlsoAskedClient.from_env() as client:
                 page = client.list_searches(page=1, count=4)
                 for summary in page.results:
-                    if summary.is_deleted:
+                    if summary.deleted:
                         print(f"{summary.id}: deleted")
                     else:
                         print(f"{summary.id}: {summary.status} {summary.terms}")
@@ -197,7 +271,7 @@ paths:
             const page = await client.listSearches({ page: 1, count: 4 });
 
             for (const summary of page.results) {
-              if (summary.isDeleted) {
+              if (summary.deleted) {
                 console.log(`${summary.id}: deleted`);
               } else {
                 console.log(`${summary.id}: ${summary.status} ${summary.terms.join(', ')}`);
@@ -216,7 +290,7 @@ paths:
             $page = $client->listSearches(page: 1, count: 4);
 
             foreach ($page->results as $summary) {
-                if ($summary->isDeleted()) {
+                if ($summary->deleted) {
                     echo "{$summary->id}: deleted\n";
                 } else {
                     echo "{$summary->id}: {$summary->status?->value} ", implode(' | ', $summary->terms), "\n";
@@ -225,6 +299,93 @@ paths:
             echo "Page {$page->page} of {$page->total} searches\n";
             if ($page->meta->rateLimit !== null) {
                 echo "Rate limit remaining: {$page->meta->rateLimit->remaining}\n";
+            }
+        - lang: C#
+          label: .NET SDK
+          source: |
+            using AlsoAsked;
+
+            var client = AlsoAskedClient.FromEnvironmentVariables();
+            var page = await client.ListSearchesAsync(page: 1, count: 4);
+
+            foreach (var summary in page.Results)
+            {
+                if (summary.Deleted)
+                {
+                    Console.WriteLine($"{summary.Id}: deleted");
+                }
+                else
+                {
+                    Console.WriteLine($"{summary.Id}: {summary.Status} {string.Join(", ", summary.Terms)}");
+                }
+            }
+            Console.WriteLine($"Page {page.Page} of {page.Total} searches");
+            if (page.Meta.RateLimit is { } rateLimit)
+            {
+                Console.WriteLine($"Rate limit remaining: {rateLimit.Remaining}");
+            }
+        - lang: Rust
+          label: Rust SDK
+          source: |
+            use alsoasked::Client;
+
+            #[tokio::main]
+            async fn main() -> Result<(), alsoasked::Error> {
+                let client = Client::from_env()?;
+                let page = client.list_searches(Some(1), Some(4)).await?;
+
+                for summary in &page.results {
+                    if summary.deleted {
+                        println!("{}: deleted", summary.id);
+                    } else {
+                        let status = summary.status.as_ref().map_or("unknown", |s| s.as_str());
+                        println!("{}: {} {}", summary.id, status, summary.terms.join(" | "));
+                    }
+                }
+                println!("Page {} of {} searches", page.page, page.total);
+                if let Some(rate_limit) = &page.meta.rate_limit {
+                    println!("Rate limit remaining: {}", rate_limit.remaining);
+                }
+                Ok(())
+            }
+        - lang: Go
+          label: Go SDK
+          source: |
+            package main
+
+            import (
+            	"context"
+            	"fmt"
+            	"log"
+            	"strings"
+
+            	alsoasked "github.com/AlsoAsked/also-asked-go"
+            )
+
+            func main() {
+            	client, err := alsoasked.NewClientFromEnv()
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+            	page, err := client.ListSearches(context.Background(), 1, 4)
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+            	for _, summary := range page.Results {
+            		if summary.Deleted {
+            			fmt.Printf("%s: deleted\n", summary.ID)
+            			continue
+            		}
+            		status := "unknown"
+            		if summary.Status != nil {
+            			status = string(*summary.Status)
+            		}
+            		fmt.Printf("%s: %s %s\n", summary.ID, status, strings.Join(summary.Terms, ", "))
+            	}
+            	fmt.Printf("Page %d of %d searches\n", page.Page, page.Total)
+            	if meta := page.Meta; meta != nil && meta.RateLimit != nil {
+            		fmt.Println("Rate limit remaining:", meta.RateLimit.Remaining)
+            	}
             }
       tags:
         - Search
@@ -278,7 +439,6 @@ paths:
                     fresh=False,
                     notify_webhooks=True,
                     coordinates=Coordinates(latitude=51.5072, longitude=-0.1276),
-                    idempotency_key=client.new_idempotency_key(),
                 )
             for query in search.queries:
                 print(f"{query.term}: {query.status}")
@@ -300,7 +460,6 @@ paths:
                 fresh: false,
                 notifyWebhooks: true,
                 coordinates: { latitude: 51.5072, longitude: -0.1276 },
-                idempotencyKey: client.newIdempotencyKey(),
               },
             );
 
@@ -335,7 +494,6 @@ paths:
                     fresh: false,
                     notifyWebhooks: true,
                     coordinates: new Coordinates(latitude: 51.5072, longitude: -0.1276),
-                    idempotencyKey: $client->newIdempotencyKey(),
                 ),
             );
 
@@ -346,6 +504,111 @@ paths:
                         echo "  {$result->question}\n";
                     }
                 }
+            }
+        - lang: C#
+          label: .NET SDK
+          source: |
+            using AlsoAsked;
+
+            var client = AlsoAskedClient.FromEnvironmentVariables();
+            var search = await client.PerformSearchAsync(
+                ["When to plant out broad beans?", "How to grow broad beans?", "When to harvest broad beans?"],
+                new SearchOptions
+                {
+                    Language = Language.En,
+                    Region = Region.Gb,
+                    Depth = 3,
+                    Fresh = false,
+                    NotifyWebhooks = true,
+                    Coordinates = new Coordinates(51.5072, -0.1276),
+                    IdempotencyKey = client.NewIdempotencyKey(),
+                }
+            );
+
+            foreach (var query in search.Queries)
+            {
+                Console.WriteLine($"{query.Term}: {query.Status}");
+                if (query.IsSuccess)
+                {
+                    foreach (var result in query.ResultsDepthFirst())
+                    {
+                        Console.WriteLine($"  {result.Question}");
+                    }
+                }
+            }
+        - lang: Rust
+          label: Rust SDK
+          source: |
+            use alsoasked::{Client, Coordinates, Language, Region};
+
+            #[tokio::main]
+            async fn main() -> Result<(), alsoasked::Error> {
+                let client = Client::from_env()?;
+                let search = client
+                    .perform_search([
+                        "When to plant out broad beans?",
+                        "How to grow broad beans?",
+                        "When to harvest broad beans?",
+                    ])
+                    .language(Language::EN)
+                    .region(Region::GB)
+                    .depth(3)
+                    .fresh(false)
+                    .notify_webhooks(true)
+                    .coordinates(Coordinates::new(51.5072, -0.1276))
+                    .await?;
+
+                for query in &search.queries {
+                    println!("{}: {}", query.term, query.status.as_str());
+                    if query.is_success() {
+                        for result in query.results_depth_first() {
+                            println!("  {}", result.question);
+                        }
+                    }
+                }
+                Ok(())
+            }
+        - lang: Go
+          label: Go SDK
+          source: |
+            package main
+
+            import (
+            	"context"
+            	"fmt"
+            	"log"
+
+            	alsoasked "github.com/AlsoAsked/also-asked-go"
+            )
+
+            func main() {
+            	client, err := alsoasked.NewClientFromEnv()
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+            	search, err := client.PerformSearch(
+            		context.Background(),
+            		[]string{"When to plant out broad beans?", "How to grow broad beans?", "When to harvest broad beans?"},
+            		&alsoasked.SearchOptions{
+            			Language:       alsoasked.LanguageEn,
+            			Region:         alsoasked.RegionGB,
+            			Depth:          new(3),
+            			Fresh:          new(false),
+            			NotifyWebhooks: new(true),
+            			Coordinates:    &alsoasked.Coordinates{Latitude: 51.5072, Longitude: -0.1276},
+            		},
+            	)
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+            	for _, query := range search.Queries {
+            		fmt.Printf("%s: %s\n", query.Term, query.Status)
+            		if query.IsSuccess() {
+            			for result := range query.ResultsDepthFirst() {
+            				fmt.Println("  " + result.Question)
+            			}
+            		}
+            	}
             }
       tags:
         - Search
@@ -420,7 +683,7 @@ paths:
             const client = AlsoAskedClient.fromEnv();
             const search = await client.getSearch('9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba');
 
-            if (search.isDeleted) {
+            if (search.deleted) {
               console.log('The search was deleted');
             }
             for (const result of search.resultsDepthFirst()) {
@@ -437,7 +700,7 @@ paths:
             $client = AlsoAskedClient::fromEnv();
             $search = $client->getSearch($searchId);
 
-            if ($search->isDeleted()) {
+            if ($search->deleted) {
                 echo "Search {$search->id} was deleted\n";
 
                 return;
@@ -452,6 +715,83 @@ paths:
                 foreach ($query->resultsDepthFirst() as $result) {
                     echo "{$result->question}\n";
                 }
+            }
+        - lang: C#
+          label: .NET SDK
+          source: |
+            using AlsoAsked;
+
+            var client = AlsoAskedClient.FromEnvironmentVariables();
+            var search = await client.GetSearchAsync("9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba");
+
+            if (search.Deleted)
+            {
+                Console.WriteLine("The search was deleted");
+            }
+            if (!search.IsComplete)
+            {
+                Console.WriteLine($"Still {search.Status}; wait for it with WaitForSearchAsync");
+            }
+            foreach (var result in search.ResultsDepthFirst())
+            {
+                // result.ResultsDepthFirst() yields only that question's descendants.
+                Console.WriteLine(result.Question);
+            }
+        - lang: Rust
+          label: Rust SDK
+          source: |
+            use alsoasked::Client;
+
+            #[tokio::main]
+            async fn main() -> Result<(), alsoasked::Error> {
+                let client = Client::from_env()?;
+                let search = client
+                    .get_search("9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba")
+                    .await?;
+
+                if search.deleted {
+                    println!("Search {} was deleted", search.id);
+                    return Ok(());
+                }
+                if !search.is_complete() {
+                    println!("Search {} is still running", search.id);
+                    return Ok(());
+                }
+                for result in search.results_depth_first() {
+                    println!("{}", result.question);
+                }
+                Ok(())
+            }
+        - lang: Go
+          label: Go SDK
+          source: |
+            package main
+
+            import (
+            	"context"
+            	"fmt"
+            	"log"
+
+            	alsoasked "github.com/AlsoAsked/also-asked-go"
+            )
+
+            func main() {
+            	client, err := alsoasked.NewClientFromEnv()
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+            	search, err := client.GetSearch(context.Background(), "9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba")
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+            	if search.Deleted {
+            		fmt.Println("The search was deleted")
+            	}
+            	for result := range search.ResultsDepthFirst() {
+            		fmt.Println(result.Question)
+            		// result.ResultsDepthFirst() walks only that question's descendants, and a query has one too:
+            		// query.ResultsDepthFirst().
+            	}
             }
       tags:
         - Search
@@ -524,6 +864,55 @@ paths:
             $meta = $client->deleteSearch($searchId);
 
             echo "Deleted; request ID {$meta->requestId}\n";
+        - lang: C#
+          label: .NET SDK
+          source: |
+            using AlsoAsked;
+
+            var client = AlsoAskedClient.FromEnvironmentVariables();
+            var meta = await client.DeleteSearchAsync("9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba");
+            Console.WriteLine($"Deleted; request ID {meta.RequestId ?? "none"}");
+        - lang: Rust
+          label: Rust SDK
+          source: |
+            use alsoasked::Client;
+
+            #[tokio::main]
+            async fn main() -> Result<(), alsoasked::Error> {
+                let client = Client::from_env()?;
+                let meta = client
+                    .delete_search("9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba")
+                    .await?;
+                println!(
+                    "Deleted; request ID {}",
+                    meta.request_id.as_deref().unwrap_or("none")
+                );
+                Ok(())
+            }
+        - lang: Go
+          label: Go SDK
+          source: |
+            package main
+
+            import (
+            	"context"
+            	"fmt"
+            	"log"
+
+            	alsoasked "github.com/AlsoAsked/also-asked-go"
+            )
+
+            func main() {
+            	client, err := alsoasked.NewClientFromEnv()
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+            	meta, err := client.DeleteSearch(context.Background(), "9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba")
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+            	fmt.Println("Deleted; request ID", meta.RequestID)
+            }
       tags:
         - Search
       summary: Delete a search

@@ -31,6 +31,12 @@ sections" in style/README.md.>
 
 ### <Verb> <object> with the PHP SDK
 
+### <Verb> <object> with the .NET SDK
+
+### <Verb> <object> with the Rust SDK
+
+### <Verb> <object> with the Go SDK
+
 ### <Verb> <object> with HTTP
 
 ## Result

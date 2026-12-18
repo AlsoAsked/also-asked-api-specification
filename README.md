@@ -1,7 +1,7 @@
 # AlsoAsked API specification and documentation
 
-This repository is the source of the AlsoAsked API documentation. To call the API from Python, TypeScript, or PHP,
-use an official AlsoAsked SDK: see [Official SDKs](docs/sdks.md).
+This repository is the source of the AlsoAsked API documentation. To call the API from Python, TypeScript, PHP, .NET,
+Rust, or Go, use an official AlsoAsked SDK: see [Official SDKs](docs/sdks.md).
 
 The repository has these parts:
 
@@ -32,5 +32,5 @@ The pre-commit hook runs `npm run lint` and `npm run bundle`.
 ## Licence
 
 The OpenAPI files in `src/` and `openapi/` are licensed under the MIT License, so you can use them to generate or test
-API clients. For Python, TypeScript, and PHP, use an official AlsoAsked SDK instead of a generated client: see
-[Official SDKs](docs/sdks.md). The other files aren't covered by the licence. See [LICENSE](LICENSE).
+API clients. For Python, TypeScript, PHP, .NET, Rust, and Go, use an official AlsoAsked SDK instead of a generated
+client: see [Official SDKs](docs/sdks.md). The other files aren't covered by the licence. See [LICENSE](LICENSE).

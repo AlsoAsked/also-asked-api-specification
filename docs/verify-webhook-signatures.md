@@ -37,22 +37,23 @@ event during the change, AlsoAsked sends it again, with a signature made with th
 
 ## Verify a signature with an SDK
 
-Each SDK's verify function takes the raw request body, the request headers, and your webhook signing key. It verifies
-the signature, refuses a webhook event that is more than 5 minutes older or newer than the clock of your server, and
-returns the event with its search. Answer each result in this way:
+Each SDK's verify function takes the raw request body, the request headers, and your webhook signing key. Some SDKs
+also read the body for you: the TypeScript SDK takes a `Request`, the .NET SDK takes the body as a `Stream`, and the Go
+SDK has a function that takes the `*http.Request`. The verify function verifies the signature, refuses a webhook event
+that is more than 5 minutes older or newer than the clock of your server, and returns the event with its search. In
+Rust and Go, the verify function returns its errors instead of raising them. Answer each result in this way:
 
 - **A refused webhook event:** the verify function raises its verification error. Answer with `401 Unauthorized`, and
   don't use the request body.
 - **A correct signature with a body that the SDK can't read:** the verify function raises its malformed body error.
-  Answer with a `2xx` status code, so that AlsoAsked doesn't send the same body again.
+  Answer with a `2xx` status code, so that AlsoAsked doesn't send the same body again. A webhook event in the v1
+  format, which AlsoAsked sends for a search that you performed with API `v1`, gets this error too: the SDKs read only
+  the `v1.1` format.
 - **A webhook event of the other API:** one webhook signing key signs the webhook events of the live API and the sandbox
   API. Compare the environment of the event with the environment of your app, and answer an event of the other API
   with a `2xx` status code without using it. The client has the environment of your app: `environment` in Python
-  and TypeScript, and `environment()` in PHP. In PHP, compare with the `is()` method of the event's environment,
-  because `===` with an `Environment` case is always `false`.
-- **A webhook event in the v1 format:** AlsoAsked sends a webhook event in the v1 format for a search that you
-  performed with API `v1`. It has no environment. Use it only for a search that your app performed, as the following
-  handlers do, and otherwise answer it with a `2xx` status code without using it.
+  and TypeScript, `environment()` in PHP and Rust, `Environment` in .NET, and `Environment()` in Go. In PHP, compare
+  with the `is()` method of the event's environment, because `===` with an `Environment` case is always `false`.
 - **Any other webhook event:** answer within 30 seconds, and do the work in a queued job.
 
 Set your webhook signing key, for example in the `ALSOASKED_WEBHOOK_SIGNING_KEY` environment variable, before your
@@ -83,15 +84,6 @@ client = AlsoAskedClient.from_env()
 signing_key = os.environ["ALSOASKED_WEBHOOK_SIGNING_KEY"]
 
 
-def is_our_search(search_id: str) -> bool:
-    """Return whether the app made this search; replace this with your own lookup.
-
-    The stub answers no, so a v1 body is ignored until the lookup exists.
-    """
-    _ = search_id
-    return False
-
-
 def queue_search(search_id: str) -> None:
     """Queue the search ID for a background job (for example a Celery task's delay())."""
     logger.info("Queued search %s", search_id)
@@ -109,12 +101,9 @@ def alsoasked_webhook(request: HttpRequest) -> HttpResponse:
         logger.warning("Webhook failed verification: %s", error.reason)
         return HttpResponse(status=401)
     except alsoasked.WebhookMalformedBodyError:
-        logger.warning("Authentic webhook with an unusable body")
+        logger.warning("Webhook has an unusable body")
         return HttpResponse(status=204)
-    if event.environment is None:  # A v1 body: accept only searches this app made.
-        if not is_our_search(event.search.id):
-            return HttpResponse(status=204)
-    elif event.environment != client.environment:  # One key signs live and sandbox.
+    if event.environment != client.environment:  # One key signs live and sandbox.
         return HttpResponse(status=204)
     queue_search(event.search.id)  # Dedupe on event.event_id in the job.
     return HttpResponse(status=204)
@@ -138,7 +127,6 @@ import express from 'express';
 
 const client = AlsoAskedClient.fromEnv();
 const signingKey = process.env['ALSOASKED_WEBHOOK_SIGNING_KEY'] ?? '';
-const ourSearches = new Set<string>(); // IDs of the searches this app started, for v1 bodies.
 const queue: string[] = []; // Stands in for your job queue.
 
 const app = express();
@@ -149,9 +137,7 @@ app.post(
   async (request, response) => {
     try {
       const event = await verifyWebhook(request.body, request.headers, signingKey);
-      // A v1 body has no environment: accept it only for a search this app made.
-      const ours = event.environment === client.environment;
-      if (ours || (event.environment === null && ourSearches.has(event.search.id))) {
+      if (event.environment === client.environment) {
         queue.push(event.search.id); // Queue the search ID, never the raw request.
         console.log(`Queued search ${event.search.id}`);
       }
@@ -184,7 +170,6 @@ use AlsoAsked\Api\Exception as AlsoAsked;
 use AlsoAsked\Api\Webhooks;
 use App\Jobs\ProcessFinishedSearch;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\Response;
@@ -200,7 +185,7 @@ Route::post('/alsoasked/webhook', static function (Request $request): Response {
         // Not from AlsoAsked, or too old.
         return response()->noContent(401);
     } catch (AlsoAsked\WebhookMalformedBodyException $e) {
-        // Authentic but unusable: a retry would send the same body, so answer 2xx.
+        // Verified but unusable: a retry would send the same body, so answer 2xx.
         Log::warning('AlsoAsked webhook body could not be read', ['error' => $e->getMessage()]);
 
         return response()->noContent();
@@ -211,16 +196,223 @@ Route::post('/alsoasked/webhook', static function (Request $request): Response {
     if ($event->environment !== null && !$event->environment->is($expected)) {
         return response()->noContent();
     }
-    // A version 1 body has no environment: accept it only for a search this app recorded when it started it.
-    if ($event->environment === null && !Cache::has("alsoasked:search:{$event->search->id}")) {
-        return response()->noContent();
-    }
-
     // Queue the search ID, never the raw request; the job branches on the search's status.
     ProcessFinishedSearch::dispatch($event->search->id, $event->eventId);
 
     return response()->noContent();
 });
+```
+
+### Verify a signature with the .NET SDK
+
+The `AlsoAsked` package's `Webhooks.VerifyAsync` method reads the request body and verifies the signature. This
+handler is for ASP.NET Core minimal APIs. It raises the body limit of Kestrel for the endpoint with
+`[RequestSizeLimit]`, and the limit of `Webhooks.VerifyAsync` is the `maxBodyBytes` argument: raise both before the
+handler accepts the webhook event of a large search. See [.NET SDK](./sdk-dotnet.md#webhooks-in-your-framework).
+
+<!-- snippet: dotnet/webhook_aspnetcore -->
+```csharp
+using System.Threading.Channels;
+using AlsoAsked;
+using Microsoft.AspNetCore.Mvc;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton(_ => AlsoAskedClient.FromEnvironmentVariables());
+builder.Services.AddSingleton(Channel.CreateUnbounded<string>());
+var signingKey = builder.Configuration["ALSOASKED_WEBHOOK_SIGNING_KEY"]
+    ?? throw new InvalidOperationException("Set ALSOASKED_WEBHOOK_SIGNING_KEY.");
+var app = builder.Build();
+
+// Deliveries reach 250 MB: raise Kestrel's 30,000,000-byte limit here, and pass maxBodyBytes too to accept more than the 32 MiB default.
+app.MapPost(
+    "/webhooks/alsoasked",
+    [RequestSizeLimit(33_554_432)]
+    async (
+        HttpContext context,
+        AlsoAskedClient client,
+        Channel<string> searchIds,
+        ILogger<Program> logger
+    ) =>
+    {
+        try
+        {
+            var webhookEvent = await Webhooks.VerifyAsync(
+                context.Request.Body,
+                context.Request.Headers,
+                signingKey,
+                cancellationToken: context.RequestAborted
+            );
+
+            // One key signs live and sandbox events: ignore the other environment's.
+            var ours = webhookEvent.Environment == client.Environment;
+            if (!ours)
+                return Results.NoContent();
+
+            // Queue the search ID, never the raw request, and answer within 30 seconds.
+            await searchIds.Writer.WriteAsync(webhookEvent.Search.Id, context.RequestAborted);
+            logger.LogInformation("Queued search {SearchId}", webhookEvent.Search.Id);
+            return Results.NoContent();
+        }
+        catch (WebhookVerificationException e)
+        {
+            logger.LogWarning("Webhook not verified: {Reason}", e.Reason);
+            return Results.Unauthorized();
+        }
+        catch (WebhookMalformedBodyException e)
+        {
+            // A retry rebuilds the same body, so answer 2xx.
+            logger.LogError(e, "Webhook body unusable");
+            return Results.NoContent();
+        }
+        catch (WebhookBodyTooLargeException e)
+        {
+            logger.LogError(e, "Webhook body over {MaxBodyBytes} bytes", e.MaxBodyBytes);
+            return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+        }
+    }
+);
+
+app.Run();
+```
+
+### Verify a signature with the Rust SDK
+
+The `alsoasked` crate's `verify_webhook` function verifies the signature. This handler is for axum, and raises the
+body limit of axum, 2 MB by default, to 1 GiB, so that it accepts the webhook event of a large search. For the error
+kinds and the settings of each framework, see [Rust SDK](./sdk-rust.md#webhooks-in-your-framework).
+
+<!-- snippet: rust/webhooks_axum -->
+```rust
+use alsoasked::{Client, Environment, ErrorKind, verify_webhook};
+use axum::{
+    Router,
+    body::Bytes,
+    extract::{DefaultBodyLimit, State},
+    http::{HeaderMap, StatusCode},
+    routing::post,
+};
+use tokio::sync::mpsc;
+
+#[derive(Clone)]
+struct App {
+    environment: Option<Environment>,
+    signing_key: String,
+    queue: mpsc::UnboundedSender<String>,
+}
+
+fn verify_and_queue(app: &App, headers: &HeaderMap, body: &[u8]) -> StatusCode {
+    match verify_webhook(body, headers, &app.signing_key) {
+        Ok(event) => {
+            // One signing key signs live and sandbox: ignore the other environment's events.
+            if let Some(event_environment) = event.environment
+                && app
+                    .environment
+                    .as_ref()
+                    .is_some_and(|ours| event_environment != *ours)
+            {
+                return StatusCode::OK;
+            }
+            // Queue the search ID and answer at once; the job deduplicates on event.event_id.
+            match app.queue.send(event.search.id) {
+                Ok(()) => StatusCode::OK,
+                Err(_) => StatusCode::SERVICE_UNAVAILABLE,
+            }
+        }
+        Err(error) => match error.kind() {
+            ErrorKind::WebhookVerification => StatusCode::UNAUTHORIZED,
+            ErrorKind::WebhookMalformedBody => {
+                eprintln!("ignoring a malformed webhook body: {error}");
+                StatusCode::OK
+            }
+            _ => StatusCode::INTERNAL_SERVER_ERROR,
+        },
+    }
+}
+
+async fn webhook(State(app): State<App>, headers: HeaderMap, body: Bytes) -> StatusCode {
+    verify_and_queue(&app, &headers, &body)
+}
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let (queue, mut jobs) = mpsc::unbounded_channel();
+    let app = App {
+        environment: Client::from_env()?.environment(),
+        signing_key: std::env::var("ALSOASKED_WEBHOOK_SIGNING_KEY")?,
+        queue,
+    };
+    tokio::spawn(async move {
+        while let Some(search_id) = jobs.recv().await {
+            println!("Queued search {search_id}");
+        }
+    });
+    // A large depth-3 search can be hundreds of MB (about 250 MB for 1,000 terms); axum's default limit is 2 MB.
+    let router = Router::new()
+        .route("/webhooks/alsoasked", post(webhook))
+        .layer(DefaultBodyLimit::max(1 << 30))
+        .with_state(app);
+    let port = std::env::var("PORT")
+        .ok()
+        .and_then(|value| value.parse::<u16>().ok())
+        .unwrap_or(3000);
+    let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
+    axum::serve(listener, router).await?;
+    Ok(())
+}
+```
+
+### Verify a signature with the Go SDK
+
+The `github.com/AlsoAsked/also-asked-go` module's `VerifyWebhookRequest` function reads the body and verifies the
+signature. This handler is for `net/http`. For the error types and the settings of each framework, see
+[Go SDK](./sdk-go.md#webhooks-in-your-framework).
+
+<!-- snippet: go/webhooks_nethttp -->
+```go
+// webhookHandler verifies a delivery and queues its search ID on jobs.
+func webhookHandler(
+	client *alsoasked.Client, signingKey string, jobs chan<- string,
+) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// net/http sets no body limit. Large searches can be hundreds of MB, so raise the SDK's 32 MiB default cap.
+		event, err := alsoasked.VerifyWebhookRequest(r, signingKey, alsoasked.WithMaxBodyBytes(1<<30))
+		if err != nil {
+			w.WriteHeader(webhookErrorStatus(err))
+			return
+		}
+		// One signing key signs live and sandbox: ignore the other environment's events, and any with no
+		// environment.
+		if event.Environment == nil || *event.Environment != client.Environment() {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		// Queue the search ID, never the request, and answer at once. The job fetches the search and checks IsComplete.
+		select {
+		case jobs <- event.Search.ID:
+			w.WriteHeader(http.StatusOK)
+		default:
+			w.WriteHeader(http.StatusServiceUnavailable)
+		}
+	}
+}
+
+// webhookErrorStatus answers a delivery VerifyWebhookRequest refused.
+func webhookErrorStatus(err error) int {
+	if _, ok := errors.AsType[*alsoasked.WebhookVerificationError](err); ok {
+		return http.StatusUnauthorized
+	}
+	if _, ok := errors.AsType[*alsoasked.WebhookMalformedBodyError](err); ok {
+		log.Printf("ignoring a malformed webhook body: %v", err)
+		return http.StatusOK
+	}
+	if _, ok := errors.AsType[*alsoasked.WebhookBodyTooLargeError](err); ok {
+		log.Printf("webhook body too large: %v", err)
+		return http.StatusRequestEntityTooLarge
+	}
+	// Anything else is the body's read error, such as a client that hung up: answer 500, and the delivery is retried.
+	log.Printf("webhook error: %v", err)
+	return http.StatusInternalServerError
+}
 ```
 
 ## How AlsoAsked makes the signature

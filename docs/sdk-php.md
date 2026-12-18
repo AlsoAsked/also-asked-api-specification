@@ -16,19 +16,17 @@ languages, see [Official SDKs](./sdks.md).
 <!-- contract: php/install -->
 
 ```sh
-composer require alsoasked/also-asked-php guzzlehttp/guzzle
+composer require alsoasked/also-asked-php
 ```
 
-The SDK needs PHP 8.3 or later, with Guzzle or symfony/http-client.
+The SDK needs PHP 8.3 or later.
 
 <!-- contract:end -->
 
-The SDK sends its requests with Guzzle 7.17.4 or later, or with `symfony/http-client` 7.4 or later. If your project
-already uses the Symfony HTTP client, leave `guzzlehttp/guzzle` out of the command. The SDK needs the `json` and `hash`
-extensions, and asks for compressed responses if the `zlib` extension is loaded. Version 2 needs PHP 8.3 or later,
-and its default depth is 2, where version 1 used API `v1` with a default depth of 3: pass `depth: 3` in `SearchOptions`
-to keep the results of version 1. To move from version 1 of the SDK, see the
-[upgrade guide](https://github.com/AlsoAsked/also-asked-php/blob/v2.0.1/UPGRADE.md).
+Composer installs Guzzle 7.8 or later, or Guzzle 8, with the SDK, and the SDK sends its requests with Guzzle unless you
+pass another HTTP client. See [HTTP client and network](#http-client-and-network). Composer also installs the `psr/log`
+package in version 2 or 3. The SDK needs the `json`, `hash`, and `filter` extensions. To move from an earlier version of
+the SDK, see [Versions and support](#versions-and-support).
 
 To perform a first search, set the `ALSOASKED_API_KEY` environment variable to a sandbox API key, then run this code.
 See the [Quickstart](./quickstart.md).
@@ -63,21 +61,25 @@ from `$_ENV` and `$_SERVER`:
   takes precedence.
 
 To pass the API key yourself, use `new AlsoAskedClient($apiKey)`. Both take the client options in
-[Retries, timeouts, and deadlines](#retries-timeouts-and-deadlines) as named arguments. Times are in seconds.
+[Retries, timeouts, and deadlines](#retries-timeouts-and-deadlines) as named arguments, and the `logger` option in
+[HTTP client and network](#http-client-and-network). Times are in seconds. An API key that isn't printable ASCII without
+spaces, or a `userAgentSuffix` that isn't printable ASCII, throws `ConfigurationException`.
 
 The SDK picks the API from the prefix of the API key: `aa-live-` for the live API, and `aa-sandbox-` for the sandbox
 API. With another prefix, the client needs `baseUrl`, with the API version in its path, such as
-`https://example.test/v1.1`, over HTTPS or over HTTP to a loopback address. In tests, pass `environment:
+`https://example.test/v1.1`, over HTTPS or over HTTP to a loopback address. A base URL whose last path segment is `v1`
+throws `ConfigurationException`, because the SDK calls API v1.1. In tests, pass `environment:
 Environment::Sandbox`: a live API key then throws `ConfigurationException` before the client sends any request, so a
-test can't spend live credits. See [Sandbox API](./sandbox.md). The client's `environment()` method returns the API that
-it calls: `Environment::Live`, `Environment::Sandbox`, or `null` for another base URL with a key of another prefix. The
-[configuration example](https://github.com/AlsoAsked/also-asked-php/blob/v2.0.1/examples/core/configuration.php) creates
+test can't spend live credits. See [Sandbox API](./sandbox.md). The client's `environment()` method returns the
+`environment` that you passed, or else the API of the API key's prefix: `Environment::Live`, `Environment::Sandbox`, or
+`null` for a key of another prefix without `environment`. The
+[configuration example](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/examples/core/configuration.php) creates
 a client with options.
 
 A client can't change after you create it, so you can share one client across your app, for example as a singleton in
-your service container. It needs no closing, because PHP frees the HTTP client that it creates with it: `close()` does
-nothing, and exists so that code written for the other SDKs works unchanged. A client never serializes its API key, so
-PHP can't restore a serialized client: don't put one in a queued job, and create or inject it where the job runs.
+your service container. A client owns no connection, so it has no `close()` method. A client never serializes its API
+key, so PHP can't restore a serialized client: don't put one in a queued job, and create or inject it where the job
+runs.
 
 ## Methods
 
@@ -114,22 +116,28 @@ idempotency key created. The searches in a page, and a search from a webhook eve
 
 - With one term, it sends a synchronous request, and the API waits for up to 90 seconds before it responds. With 2 or
   more terms, or when `requestTimeout`, `waitTimeout`, or the time left before `deadline` leaves less than 100
-  seconds, it sends an asynchronous request. See [Synchronous and asynchronous searches](./searches.md).
+  seconds, it sends an asynchronous request. It also sends an asynchronous request through a PSR-18 client other than
+  Guzzle or Symfony, because the SDK can't see the timeout of that client. See
+  [Synchronous and asynchronous searches](./searches.md).
 - If the search isn't complete, the SDK checks it with `GET /v1.1/search/{searchId}`. It waits 5, 10, 20, and 40
   seconds between the first checks, then checks every 60 seconds. `waitForSearch()` checks once at the start, then
   on the same schedule. A `429 Too Many Requests` response to a check makes the SDK wait until the time in the
-  `Retry-After` header, within `waitTimeout`: `maxRetryWait` and `maxRetries` don't apply to the
-  `429 Too Many Requests` responses of checks.
+  `Retry-After` header, or up to 8 seconds without a `Retry-After` header, within `waitTimeout`: `maxRetryWait` and
+  `maxRetries` don't apply to the `429 Too Many Requests` responses of checks.
 - It stops after `waitTimeout`, 1,200 seconds (20 minutes) by default, and throws `SearchWaitTimeoutException`. The
   search keeps running: to wait again, call `waitForSearch()` with the `searchId` of the exception. If `waitTimeout`
   ends before AlsoAsked returns the search, it throws `SearchOutcomeUnknownException` if no response showed whether
-  AlsoAsked created the search, `RateLimitException` during a wait after a `429 Too Many Requests` response, or
-  `ApiTimeoutException` otherwise.
+  AlsoAsked created the search, or `ApiTimeoutException` otherwise, also during a wait after a
+  `429 Too Many Requests` response. A `waitTimeout` of `0` makes `waitForSearch()` read the search once: the first
+  request of `waitForSearch()` has the time that `requestTimeout` and `deadline` allow.
 - If the search is deleted while the SDK waits, it throws `SearchDeletedException`, or `NotFoundException` if a check
   gets a `404 Not Found` response.
 
 `performSearch()` doesn't throw an exception for a search with the status `error` or `no_results`, or for terms that
 failed. Check the `status` of the search and `isSuccess()` on each query. See [Search results](./search-results.md).
+If `performSearch()` throws an exception after AlsoAsked created the search, the exception has the `searchId` of the
+search, and `retryable` is `false`: call `waitForSearch()` with the `searchId`, and don't perform the search again,
+unless the exception says that the search is deleted or not found.
 
 In a web request, don't wait for a search. Call `startSearch()`, which returns as soon as AlsoAsked creates the
 search, and get the result from a [webhook event](./webhooks.md) or with `waitForSearch()` later:
@@ -155,8 +163,8 @@ $client = AlsoAskedClient::fromEnv();
 $search = $client->startSearch(['When to plant out broad beans?']);
 
 try {
-    // Production: waitTimeout: 1200; 0 exercises the timeout path in this example.
-    $client->waitForSearch($search->id, waitTimeout: 0);
+    // Production: waitTimeout: 1200; with 0 it reads the search once, then raises if it is still running.
+    $search = $client->waitForSearch($search->id, waitTimeout: 0);
 } catch (SearchWaitTimeoutException $e) {
     echo "Still running: {$e->searchId}\n";
     if ($e->searchId === null) {
@@ -175,16 +183,20 @@ Too Many Requests` response, it waits until the time in the `Retry-After` header
 before the first retry and up to 2 seconds before the second. The SDK sends each search with an `Idempotency-Key`
 header, so a retry of a search can't create a second search. If an earlier request with the same idempotency key is
 still creating the search, the SDK waits and sends the search again until the earlier request finishes. If that takes
-too long, it throws `SearchOutcomeUnknownException`. These waits don't count toward `maxRetries`, so `maxRetries: 0`
+longer than 15 seconds for `startSearch()`, or than `waitTimeout` or `deadline` allows for `performSearch()`, it throws
+`SearchOutcomeUnknownException`. These waits don't count toward `maxRetries`, so `maxRetries: 0`
 doesn't turn them off. See [Retry a search safely](./retry-a-search-safely.md).
 
-You set the client options when you create the client, and the other options on a call. To limit the total time of a
-call, retries and waits included, pass `deadline`: a number of seconds from now, or a `DateTimeInterface` time. When the
-deadline passes, `performSearch()` and `startSearch()` throw `SearchOutcomeUnknownException` if no response showed
-whether AlsoAsked created the search, and `performSearch()` and `waitForSearch()` throw `SearchWaitTimeoutException`
-once AlsoAsked has returned the search ID. Otherwise, a deadline that ends the wait after a `429 Too Many Requests`
-response throws `RateLimitException`, and any other deadline throws `ApiTimeoutException`. For `iterateSearches()`, a
-number of seconds limits each request for a page, and a time limits the whole loop.
+You set the client options when you create the client, and the other options on a call. Each method that sends a
+request also takes `requestTimeout`, `maxRetries`, and `maxRetryWait` as named arguments, which replace the client
+options for that call, its retries, and its checks. A value that isn't valid throws `InvalidArgumentException` for a
+call, or `ConfigurationException` for the client, before any request. To limit the total time of a call, retries and
+waits included, pass `deadline`: a number of seconds from now, or a `DateTimeInterface` time. When the deadline passes,
+`performSearch()` and `startSearch()` throw `SearchOutcomeUnknownException` if no response showed whether AlsoAsked
+created the search, and `performSearch()` and `waitForSearch()` throw `SearchWaitTimeoutException` once AlsoAsked has
+returned the search ID. Otherwise, the deadline throws `ApiTimeoutException`, also when it ends the wait after a `429
+Too Many Requests` response. For `iterateSearches()`, a number of seconds limits each request for a page, and a time
+limits the whole loop.
 
 <!-- contract: php/options -->
 
@@ -192,11 +204,12 @@ number of seconds limits each request for a page, and a time limits the whole lo
 |---|---|---|---|
 | `environment` | The client | Taken from the API key | The API that the API key must be for: sandbox or live. A key for the other API fails with a configuration error before any request. Use it in tests. |
 | `baseUrl` | The client | Taken from the API key | Another server for the requests, for example a mock server. |
-| `requestTimeout` | The client | 30, or 130 for `performSearch()` with one term | How long to wait for the response headers of each request. |
-| `maxRetries` | The client | 2 | How many times to send a request again after no response, a `5xx` status code, or a `429 Too Many Requests` response. `0` turns retries off. |
-| `maxRetryWait` | The client | 60 | The longest wait in the `Retry-After` header of a `429 Too Many Requests` response that the SDK waits out before it sends the request again. A longer wait ends the call with the rate limit error. |
+| `requestTimeout` | The client, or one call | 130 | How long each request attempt may take, including the response headers and body. |
+| `maxRetries` | The client, or one call | 2 | How many times to send a request again after no response, a `5xx` status code, or a `429 Too Many Requests` response. `0` turns retries off. |
+| `maxRetryWait` | The client, or one call | 60 | The longest wait in the `Retry-After` header of a `429 Too Many Requests` response that the SDK waits out before it sends the request again. A longer wait ends the call with the rate limit error. |
 | `httpClient` | The client | Created by the SDK | Your own HTTP client, for a proxy, your own certificate authorities, or a mock in tests. |
 | `userAgentSuffix` | The client | None | Text that the SDK adds to the `User-Agent` header. |
+| `logger` | The client | None | Your logger, which gets a debug message for each request attempt, retry, and response. The messages never include the API key, the webhook signing key, or a request or response body. |
 | `waitTimeout` | `performSearch()` and `waitForSearch()` | 1,200 | How long `performSearch()` and `waitForSearch()` wait for the search to complete. |
 | `deadline` | Each call | None | The longest time that one call can take, retries included. |
 
@@ -229,26 +242,27 @@ echo "Search {$search->id}: {$search->status?->value}\n";
 ```
 
 To retry in your own loop instead, with `maxRetries: 0` and one idempotency key for every attempt, see the
-[retry loop example](https://github.com/AlsoAsked/also-asked-php/blob/v2.0.1/examples/core/retry_loop.php).
+[retry loop example](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/examples/core/retry_loop.php).
 
-With the default options, a call usually ends within these times. They count the time to the headers of the last
-response, so reading a large body adds time, and so does a `429 Too Many Requests` response that is slow to arrive.
-Only `deadline` limits a whole call.
+With the default options, a call usually ends within these times. `requestTimeout` limits each request attempt, from
+the connection to the last byte of the response body, so these times include reading a large body. A Guzzle client with
+its stream handler can take up to 30 seconds longer for each attempt, and a PSR-18 client other than Guzzle or Symfony
+keeps its own timeouts. See [HTTP client and network](#http-client-and-network). Only `deadline` limits a whole call.
 
 <!-- contract: php/blocking -->
 
 | Call | Longest time with the default options |
 |---|---|
-| `getAccount()`, `listSearches()`, `getSearch()`, and `deleteSearch()` | 152 seconds (about 2.5 minutes) |
-| `startSearch()` | 167 seconds (about 2.8 minutes) |
-| `performSearch()` with one term, to the response | 252 seconds (about 4.2 minutes) |
+| `getAccount()`, `listSearches()`, `getSearch()`, and `deleteSearch()` | 406 seconds (about 6.8 minutes) |
+| `startSearch()` | 421 seconds (about 7 minutes) |
+| `performSearch()` with one term, to the response | 406 seconds (about 6.8 minutes) |
 | `performSearch()` and `waitForSearch()`, the whole call | 1,200 seconds (about 20 minutes) |
 
 <!-- contract:end -->
 
-A large response body can take longer to read. The SDK ends a read that gets no bytes for 30 seconds. `waitTimeout`
-limits the whole of `performSearch()` and `waitForSearch()`, the last read included, and `deadline` limits the whole
-of any call.
+After the response headers arrive, the SDK also ends an attempt whose body gets no bytes for 30 seconds. `waitTimeout`
+limits the whole of `performSearch()` and `waitForSearch()`, apart from the first request of `waitForSearch()`, which
+only `requestTimeout` and `deadline` limit. `deadline` limits the whole of any call.
 
 ## Errors
 
@@ -298,7 +312,7 @@ try {
 | `MethodNotAllowedException` | `ApiException` | `method_not_allowed` | No |
 | `ValidationException` | `ApiException` | `validation` | No |
 | `IdempotencyKeyMismatchException` | `ApiException` | `idempotency_key_mismatch` | No |
-| `RateLimitException` | `ApiException` | `rate_limit_exceeded` or any `429` response without an error type | Yes |
+| `RateLimitException` | `ApiException` | `rate_limit_exceeded` or any `429` response, whatever its type | Yes |
 | `ServerException` | `ApiException` | `internal_server` | Yes |
 | `UnexpectedResponseException` | `AlsoAskedException` | None | No |
 | `ApiConnectionException` | `AlsoAskedException` | None | Yes |
@@ -316,24 +330,28 @@ Each exception has the `retryable` property. An exception from a response has `r
 `X-Request-Id` header. `ApiException`, `ApiConnectionException`, `UnexpectedResponseException`, and
 `SearchOutcomeUnknownException` also have `requestIds`, which lists the request ID of each response. Send the request ID
 to support with a question about a request. An error response without an error type, for example an HTML page from a
-proxy, throws `ApiException` with its status code in `statusCode`, or `RateLimitException` for a `429 Too Many Requests`
-response. A `3xx` response throws `UnexpectedResponseException`. For a search whose earlier attempt got no response, a
-`409 Conflict` response with the error type `idempotency_key_in_progress`, or a `5xx` response other than `525`, `526`,
-or the error type `internal_server`, the SDK throws `SearchOutcomeUnknownException` instead of the error of the last
-response, unless that response shows that AlsoAsked created no search: the error types `invalid_body`,
-`insufficient_credits`, `validation`, and `idempotency_key_mismatch`. For each error type, see [Errors](./errors.md).
-The [error handling example](https://github.com/AlsoAsked/also-asked-php/blob/v2.0.1/examples/core/handle_errors.php)
-handles each exception class.
+proxy, throws `ApiException` with its status code in `statusCode`. Each `429 Too Many Requests` response throws
+`RateLimitException`, whatever its error type. A `3xx` response throws `UnexpectedResponseException`. For a search whose
+earlier attempt got no response, a `409 Conflict` response with the error type `idempotency_key_in_progress`, or a `5xx`
+response other than `525`, `526`, or the error type `internal_server`, the SDK throws `SearchOutcomeUnknownException`
+instead of the error of the last response, unless that response shows that AlsoAsked created no search: the error types
+`invalid_body`, `insufficient_credits`, `validation`, and `idempotency_key_mismatch`. For each error type, see
+[Errors](./errors.md). The [error handling
+example](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/examples/core/handle_errors.php) handles each exception
+class that a client method throws.
 
 The exceptions without an API error type are thrown in these cases:
 
 - **`ConfigurationException`:** the client's setup or a webhook signing key isn't valid, for example a missing API key,
-  a base URL that the SDK can't use, or an API key for the other environment. The SDK sends nothing.
+  an API key that isn't printable ASCII without spaces, a base URL that the SDK can't use, or an API key for the
+  other environment. The SDK sends nothing.
 - **`InvalidArgumentException`:** an argument of a call fails a check before any request, for example an empty list of
-  terms. The SDK sends nothing.
+  terms or a negative `maxRetries` for one call. The SDK sends nothing.
 - **`ApiConnectionException`:** no response arrived after the retries, or a `2xx` body was cut off.
-  `ApiTimeoutException` extends it, for a time limit that ended with no response.
-- **`UnexpectedResponseException`:** a `3xx` response, or a complete `2xx` body that the SDK can't decode.
+  `ApiTimeoutException` extends it, for a time limit that ended with no response, or a `2xx` body that got no bytes
+  for 30 seconds.
+- **`UnexpectedResponseException`:** a `3xx` response, or a complete `2xx` body that the SDK can't decode, for example
+  a body that the HTTP client left compressed.
 - **`SearchOutcomeUnknownException`, `SearchWaitTimeoutException`, and `SearchDeletedException`:** see the following
   list and [Wait for a search](#wait-for-a-search).
 - **`WebhookVerificationException` and `WebhookMalformedBodyException`:** see
@@ -348,6 +366,9 @@ These exceptions need a decision in your code:
   [Retry a search safely](./retry-a-search-safely.md).
 - **`SearchWaitTimeoutException`:** the search is still running. Call `waitForSearch()` with the `searchId` of the
   exception.
+- **Any other exception from `performSearch()` with a `searchId`:** AlsoAsked created the search before the
+  exception, so `retryable` is `false`. Call `waitForSearch()` with the `searchId` of the exception, and don't perform
+  the search again. After `SearchDeletedException` or `NotFoundException`, the search is gone, so don't wait for it.
 - **`RateLimitException`:** the SDK's retries ended, or the `Retry-After` time is later than `maxRetryWait` allows. Wait
   for `retryAfter` seconds, which is `null` if the response had no `Retry-After` header that the SDK could read, then
   send the request again. An exception from `iterateSearches()` has the `page` to continue from. See [Rate
@@ -358,19 +379,20 @@ These exceptions need a decision in your code:
 `Webhooks::verify()` verifies the signature, refuses a webhook event that is more than 5 minutes older or newer than the
 clock of your server, and returns the event with its search. It takes the raw body as a string, the headers as an array,
 and your webhook signing key. The header names can be in any case, and the keys of `$_SERVER`, such as
-`HTTP_X_ALSOASKED_SIGNATURE`, work too. An empty signing key, or one with spaces around it, throws
-`ConfigurationException`. A refused webhook event throws `WebhookVerificationException`, with the cause in `reason`:
-answer it with `401 Unauthorized`. A webhook event with a valid signature but a body that the SDK can't read throws
-`WebhookMalformedBodyException`: answer it with a `2xx` status code, so AlsoAsked doesn't send it again. One signing key
-signs the events of both APIs, so compare the event's environment with the environment of your app, for example with
-`$event->environment?->is(Environment::Live)`, and answer an event of the other API with a `2xx` status code without
+`HTTP_X_ALSOASKED_SIGNATURE`, work too. An empty signing key, or one that starts or ends with a space or with a
+character that isn't printable ASCII, throws `ConfigurationException`. A refused webhook event throws
+`WebhookVerificationException`, with the cause in `reason`: answer it with `401 Unauthorized`. A webhook event with a
+valid signature but a body that the SDK can't read throws `WebhookMalformedBodyException`: answer it with a `2xx`
+status code, so AlsoAsked doesn't send it again. A webhook event in the v1 format, for a search that you performed with
+API `v1`, also throws `WebhookMalformedBodyException`. One signing key signs the events of both APIs, so compare the
+event's environment with the environment of your app, for example with `$event->environment?->is(Environment::Live)`,
+and answer an event of the other API with a `2xx` status code without
 using it. The event's environment is an `EnvironmentValue`, so `===` with an `Environment` case is always `false`. The
 other values that come from the API work in the same way: the status, language, and region of a search, the status of
 a query, the plan type of an account, and the format and type of a webhook event. Each is a value object that keeps
 the text that the API sent, so a value that is new to your version of the SDK still reads. Compare it with its `is()`
-method, or `match` on its `case` property with a `default` arm, because `case` is `null` for a new value. A
-webhook event in the v1 format, for a search that you performed with API `v1`, has an `environment` of `null`: use it
-only for a search that your app performed. Answer each webhook event within 30 seconds, and do the work in a queued job.
+method, or `match` on its `case` property with a `default` arm, because `case` is `null` for a new value. Answer each
+webhook event within 30 seconds, and do the work in a queued job.
 See [Verify webhook signatures](./verify-webhook-signatures.md), which has a Laravel route. This example verifies a
 webhook event without a framework:
 
@@ -424,11 +446,11 @@ $body = WebhookSigner::sampleBody();
 $signed = WebhookSigner::sign($body, $signingKey);
 
 // A delivery without the signature headers is rejected.
-handle($body, ['Content-Type' => 'application/json'], $signingKey, Environment::Live);
+handle($body, ['Content-Type' => 'application/json'], $signingKey, Environment::Sandbox);
 // A signed delivery from another environment is acknowledged and ignored.
-handle($body, $signed, $signingKey, Environment::Live);
-// A signed delivery from this app's environment is accepted.
 handle($body, $signed, $signingKey, Environment::Sandbox);
+// A signed delivery from this app's environment is accepted.
+handle($body, $signed, $signingKey, Environment::Live);
 ```
 
 The webhook event of a large search is a large request: about 250 MB for 1,000 terms at a depth of 3. A body over the
@@ -436,21 +458,20 @@ limit of your framework, or of a web server or proxy in front of your app, never
 example, nginx refuses a body over 1 MB by default: raise `client_max_body_size`. In Laravel 13, a large search also
 needs the settings in this table, or Laravel answers its webhook event with `413 Content Too Large`.
 `Webhooks::verify()` takes the body as a string, so it has no limit of its own, and never throws
-`WebhookBodyTooLargeException`, which exists for a handler that limits the body that it reads. Set `memory_limit` to
-about 3 times your largest webhook event. Raise the limits, or perform large searches with `notifyWebhooks: false` and
-get them with `getSearch()`.
+`WebhookBodyTooLargeException`. Set `memory_limit` to about 3 times your largest webhook event. Raise the limits, or
+perform large searches with `notifyWebhooks: false` and get them with `getSearch()`.
 
 | Framework | Raw body and headers | Body limit | Settings |
 | --- | --- | --- | --- |
-| Laravel | `$request->getContent()` and `$request->headers->all()` | `post_max_size` of PHP, 8 MB by default: the `ValidatePostSize` middleware answers a larger body with `413 Content Too Large`. From Laravel 13, the `TrimStrings` and `ConvertEmptyStringsToNull` middleware decode a JSON body, and answer `413 Content Too Large` when its keys add up to more than 20 MB, which a search with a few hundred terms can reach. | `post_max_size` in `php.ini` or the PHP-FPM pool, more than your largest webhook event. In `bootstrap/app.php`, skip the 2 middleware for the webhook route: `$middleware->trimStrings(except: [$isWebhook])` and `$middleware->convertEmptyStringsToNull(except: [$isWebhook])`, with `$isWebhook = fn (Request $request): bool => $request->is('api/alsoasked/webhook')`, because Laravel puts the `api/` prefix in front of the routes in `routes/api.php`. Put the route in `routes/api.php`, which `php artisan install:api` creates, so that CSRF protection doesn't refuse it. |
+| Laravel | `$request->getContent()` and `$request->headers->all()` | `post_max_size` of PHP, 8 MB by default: the `ValidatePostSize` middleware answers a larger body with `413 Content Too Large`. From Laravel 13, the `TrimStrings` and `ConvertEmptyStringsToNull` middleware decode a JSON body, and answer `413 Content Too Large` when its keys add up to more than 20 MiB, which a search with a few hundred terms can reach. | `post_max_size` in `php.ini` or the PHP-FPM pool, more than your largest webhook event. In `bootstrap/app.php`, skip the 2 middleware for the webhook route: `$middleware->trimStrings(except: [$isWebhook])` and `$middleware->convertEmptyStringsToNull(except: [$isWebhook])`, with `$isWebhook = fn (Request $request): bool => $request->is('api/alsoasked/webhook')`, because Laravel puts the `api/` prefix in front of the routes in `routes/api.php`. Put the route in `routes/api.php`, which `php artisan install:api` creates, so that CSRF protection doesn't refuse it. |
 | Symfony | `$request->getContent()` and `$request->headers->all()` | None | None |
 | PSR-7 | `(string) $request->getBody()` and `$request->getHeaders()` | The limit of your framework | The settings of your framework |
 | Plain PHP | `file_get_contents('php://input')` and `$_SERVER` | None. For a JSON body over `post_max_size`, PHP logs a warning, but still reads the body. | None |
 
 The SDK repository has a complete handler for
-[Laravel](https://github.com/AlsoAsked/also-asked-php/tree/v2.0.1/examples/webhooks/laravel) and
-[Symfony](https://github.com/AlsoAsked/also-asked-php/tree/v2.0.1/examples/webhooks/symfony). The Laravel example sets
-`apiPrefix: ''` in `bootstrap/app.php`, so its route is `alsoasked/webhook`, without the `api/` prefix.
+[Laravel](https://github.com/AlsoAsked/also-asked-php/tree/v3.0.1/examples/webhooks/laravel) and
+[Symfony](https://github.com/AlsoAsked/also-asked-php/tree/v3.0.1/examples/webhooks/symfony). The Laravel example puts
+its route in `routes/api.php`, so the route is `api/alsoasked/webhook`.
 
 In Laravel, also set up these things:
 
@@ -470,12 +491,13 @@ A job that performs a search can run more than once, for example when a worker s
 you create the job, and store it with the job. Each run then returns the same search, and AlsoAsked charges once, if the
 run is within 24 hours of the first request and sends the same terms in the same order with the same options. See [Retry
 a search safely](./retry-a-search-safely.md). This job is for Laravel, and the SDK repository also has a [Symfony
-Messenger handler](https://github.com/AlsoAsked/also-asked-php/blob/v2.0.1/examples/jobs/symfony_messenger.php):
+Messenger handler](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/examples/jobs/symfony_messenger.php):
 
 <!-- snippet: php/queue_job_laravel -->
 ```php
 use AlsoAsked\Api\AlsoAskedClient;
 use AlsoAsked\Api\Exception\AlsoAskedException;
+use AlsoAsked\Api\Exception\ConfigurationException;
 use AlsoAsked\Api\Exception\InvalidArgumentException;
 use AlsoAsked\Api\Exception\SearchOutcomeUnknownException;
 use AlsoAsked\Api\SearchOptions;
@@ -510,6 +532,7 @@ final class RunSearch implements ShouldQueue
      *
      * @param list<string> $terms
      *
+     * @throws ConfigurationException
      * @throws InvalidArgumentException
      */
     public static function enqueue(AlsoAskedClient $client, array $terms): void
@@ -536,18 +559,16 @@ final class RunSearch implements ShouldQueue
 }
 ```
 
-A search with 1,000 terms at a depth of 3 has a body of about 250 MB. On PHP 8.5, getting that search with Guzzle took
-about 1.2 seconds, and the process peaked at about 750 MB of memory, about 3 times the size of the body. Set
-`memory_limit` to about 3 times the size of your largest search, in your queue workers too.
+A search with 1,000 terms at a depth of 3 has a body of about 250 MB. To read a search, PHP needs about 3 times the
+size of its body in memory. Set `memory_limit` to about 3 times the size of your largest search, in your queue workers
+too.
 
 ## HTTP client and network
 
-With no `httpClient`, the SDK creates a Guzzle client if Guzzle is installed, with its curl handler, or with its stream
-handler if the `curl` extension isn't loaded. Otherwise, it creates a Symfony HTTP client. You can pass your own Guzzle
-client, Symfony `HttpClientInterface`, or other PSR-18 client as `httpClient`. On a Guzzle or Symfony client, the SDK
-still sets the URL, the headers, the timeouts, and no redirects on each request. Another PSR-18 client, including the
-`Psr18Client` of Symfony, keeps its own timeouts and redirects, and needs the `guzzlehttp/psr7` or `nyholm/psr7`
-package.
+With no `httpClient`, the SDK creates a Guzzle client with its curl handler, or with its stream handler if the `curl`
+extension isn't loaded. You can pass your own Guzzle client, Symfony `HttpClientInterface`, or other PSR-18 client as
+`httpClient`. On a Guzzle or Symfony client, the SDK still sets the URL, the headers, the timeouts, and no redirects on
+each request. Another PSR-18 client keeps its own timeouts and redirects. The `Psr18Client` of Symfony is such a client.
 
 <!-- snippet: php/custom_http_client -->
 ```php
@@ -573,33 +594,43 @@ echo "Credits: {$client->getAccount()->credits}\n";
   curl clients trust the certificate authorities of libcurl, or the file in the `curl.cainfo` setting of PHP, and the
   others the ones in the `openssl.cafile` and `openssl.capath` settings, or the ones of OpenSSL. To change these, pass
   your own client.
-- **Timeouts:** not every client can limit the wait for the response headers, so on some clients `requestTimeout` is the
-  longest time without bytes from the API until the headers arrive. A Guzzle 7 client that you pass with its stream
-  handler waits for the headers as long as the `default_socket_timeout` setting of PHP allows, 60 seconds without bytes
-  by default, not `requestTimeout`, so set `timeout` on that client.
-- **Resent requests:** the Symfony curl client sends a `GET` request again itself, up to 2 times, when the connection
-  fails before the response headers arrive. The SDK can't see these requests, so each `GET` request of the SDK can count
-  up to 9 times against the [rate limit](./rate-limits.md). It never sends a `POST` or `DELETE` request again that way.
-- **Compression:** the SDK asks for gzip if the `zlib` extension is loaded, then decompresses the response itself. See
-  [Compression](./overview.md#compression).
+- **Timeouts:** on a Guzzle or Symfony client, the SDK gives `requestTimeout` to the client as the timeout of each
+  request attempt, and also limits the read of the response body to the same time. The stream handler of Guzzle can go
+  past `requestTimeout` by up to one gap of 30 seconds without bytes of the body. A Guzzle client that you create with
+  `new Client()` sends the requests of the SDK with its stream handler, because the SDK reads each response body as a
+  stream. To use the curl handler, create the client with `'handler' => HandlerStack::create(new CurlHandler())`. The
+  SDK can't see the timeouts of another PSR-18 client, so set a timeout in that client. Through such a client,
+  `performSearch()` sends its first request with `async: true`, so that the API responds before the search is complete.
+- **Resent requests:** a Symfony curl client that you pass sends a `GET` request again itself, up to 2 times, when the
+  connection fails before the response headers arrive. The SDK can't see these requests, so each `GET` request of the
+  SDK can count up to 9 times against the [rate limit](./rate-limits.md). It never sends a `POST` or `DELETE` request
+  again that way.
+- **Compression:** the HTTP client asks for compressed responses and decompresses them. Guzzle and the Symfony client
+  ask for gzip. The SDK doesn't decompress a response itself, so a `2xx` response that is still compressed when it
+  reaches the SDK throws `UnexpectedResponseException`. See [Compression](./overview.md#compression).
 - **Request size:** the API refuses a request body larger than 8 MB with `413 Content Too Large`, which throws
   `ApiException`. See [Responses in other formats](./errors.md#responses-in-other-formats).
-- **Logging:** the SDK doesn't log. Its exceptions, `var_dump()` and the serialized forms of its objects never contain
-  the API key, and the dump of the account leaves out the name and the email address.
+- **Logging:** pass a PSR-3 `LoggerInterface`, or a callable that takes a string, as the `logger` option of the client.
+  The SDK then logs one debug message for each request attempt, retry, and response, with the method, the path, and
+  the status code. The messages never contain the API key, a request or response body, or full headers, and the SDK
+  ignores an exception from the logger. Without `logger`, the SDK doesn't log. Its exceptions, `var_dump()` and the
+  serialized forms of its objects never contain the API key or the webhook signing key, and the dump of the account
+  leaves out the name and the email address.
 
 ## Runtimes and deployment
 
 The SDK runs wherever PHP 8.3 or later runs, for example in PHP-FPM, on the command line, in queue workers, and on
-serverless platforms. In
-a serverless function, such as AWS Lambda, don't wait for a search: start it, answer, and get the result from a
-webhook event. Set `maxRetryWait: 0`, so that the function doesn't wait through a rate limit, and pass a `deadline`
-to each call:
+serverless platforms. In a serverless function, such as AWS Lambda, don't wait for a search: start it, answer, and get
+the result from a webhook event. Set `maxRetryWait: 0`, so that a `429 Too Many Requests` response with a
+`Retry-After` header ends the call at once, and pass a `deadline` to each call:
 
 <!-- snippet: php/serverless -->
 ```php
 use AlsoAsked\Api\AlsoAskedClient;
 use AlsoAsked\Api\Exception\AlsoAskedException;
+use AlsoAsked\Api\Exception\InvalidArgumentException;
 use AlsoAsked\Api\Exception\RateLimitException;
+use AlsoAsked\Api\Exception\SearchOutcomeUnknownException;
 use AlsoAsked\Api\SearchOptions;
 
 // A 429 that asks for a wait is raised at once, and a deadline bounds each call; the webhook carries the result.
@@ -610,23 +641,32 @@ return static function (array $event) use ($client): array {
     $terms = is_array($body) && is_array($body['terms'] ?? null)
         ? array_values(array_filter($body['terms'], is_string(...)))
         : ['When to plant out broad beans?'];
+    // A caller that sends the request again sends the same key, so a retry can't start a second search.
+    $headers = array_change_key_case(is_array($event['headers'] ?? null) ? $event['headers'] : []);
+    $callerKey = is_string($headers['idempotency-key'] ?? null) ? $headers['idempotency-key'] : null;
 
     try {
-        $search = $client->startSearch($terms, new SearchOptions(notifyWebhooks: true), deadline: 10);
+        $key = $callerKey ?? $client->newIdempotencyKey();
+        $search = $client->startSearch($terms, new SearchOptions(notifyWebhooks: true, idempotencyKey: $key), deadline: 10);
+    } catch (InvalidArgumentException $e) {
+        return ['statusCode' => 400, 'body' => $e->getMessage()];
     } catch (RateLimitException $e) {
         return ['statusCode' => 429, 'body' => (string) $e->retryAfter];
+    } catch (SearchOutcomeUnknownException $e) {
+        // The search may exist: the caller sends the same request again with this key.
+        return ['statusCode' => 503, 'headers' => ['Idempotency-Key' => $e->idempotencyKey], 'body' => 'Send the request again.'];
     } catch (AlsoAskedException $e) {
         return ['statusCode' => 500, 'body' => $e->getMessage()];
     }
 
-    return ['statusCode' => 202, 'body' => $search->id];
+    return ['statusCode' => 202, 'headers' => ['Idempotency-Key' => $key], 'body' => $search->id];
 };
 ```
 
-The example lets the SDK make the idempotency key, so a caller that sends the request again after a timeout can start a
-second search. In your function, take an idempotency key from the caller and pass it as `idempotencyKey`. When the call
-ends with `SearchOutcomeUnknownException`, answer with a status code that asks the caller to send the same request
-again, such as `503 Service Unavailable`.
+The example takes the idempotency key from the `Idempotency-Key` header of the caller's request, or creates one, and
+passes it as `idempotencyKey`. It returns the key with its answer, so a caller that sends the request again sends the
+same key, and AlsoAsked doesn't create a second search. When the call ends with `SearchOutcomeUnknownException`, the
+example answers with `503 Service Unavailable` and the key, which asks the caller to send the same request again.
 
 ## Testing
 
@@ -701,8 +741,8 @@ echo 'Credits: ', creditsLeft($client), "\n";
 
 // WebhookSigner signs the deliveries your handler receives in tests.
 $key = str_repeat('0', 96);
-$live = str_replace('"environment":"sandbox"', '"environment":"live"', WebhookSigner::sampleBody());
-$other = WebhookSigner::sampleBody();
+$live = WebhookSigner::sampleBody();
+$other = str_replace('"environment":"live"', '"environment":"sandbox"', $live);
 
 echo 'valid: ', answer($live, WebhookSigner::sign($live, $key), $key), "\n";
 echo 'tampered: ', answer($live.' ', WebhookSigner::sign($live, $key), $key), "\n";
@@ -716,15 +756,52 @@ test term returns a `Retry-After` time 10 seconds later, so the SDK retries 2 ti
 
 ## Versions and support
 
-The SDK follows semantic versioning, from version 2.0.0, and version 2 calls version v1.1 of the AlsoAsked API. A minor
-version can stop supporting a version of PHP that has reached its end of life: the SDK supports PHP 8.3 until
-2027-12-31. A deprecated name keeps working for at least 6 months, and a major version removes it. Only the current
-major version gets fixes.
+The SDK follows semantic versioning, from version 2.0.0. This page describes version 3, which calls version v1.1 of the
+AlsoAsked API. A minor version can stop supporting a version of PHP that has reached its end of life: the SDK supports
+PHP 8.3 until 2027-12-31. A deprecated name keeps working for at least 6 months, and a major version removes it. Only
+the current major version gets fixes.
 
 - [Source code](https://github.com/AlsoAsked/also-asked-php)
-- [Examples](https://github.com/AlsoAsked/also-asked-php/tree/main/examples)
-- [Changelog](https://github.com/AlsoAsked/also-asked-php/blob/main/CHANGELOG.md)
-- [Security policy](https://github.com/AlsoAsked/also-asked-php/blob/main/SECURITY.md)
+- [Examples](https://github.com/AlsoAsked/also-asked-php/tree/v3.0.1/examples)
+- [Changelog](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/CHANGELOG.md)
+- [Security policy](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/SECURITY.md)
+
+### Upgrade from version 2
+
+Version 3 keeps the client of version 2 and API v1.1. These changes can break your code:
+
+- **`close()`:** the client has no `close()` method. Remove each call to it.
+- **`isDeleted()`:** `Search::isDeleted()` and `SearchSummary::isDeleted()` are removed. Read the `deleted` property.
+- **`requestTimeout`:** it limits each whole request attempt, the response body included, and its default is 130
+  seconds for every method. In version 2, it limited the wait for the response headers, with a default of 30 seconds
+  except for `performSearch()` with one term. With the default options, a call can now take about 6.8 minutes, where
+  it took about 2.5 minutes in version 2, so check the time limits of your requests and jobs.
+- **Rate limit waits:** when `deadline` ends the wait after a `429 Too Many Requests` response, the call throws
+  `ApiTimeoutException`, not `RateLimitException`.
+- **Webhook events:** `Webhooks::verify()` throws `WebhookMalformedBodyException` for a webhook event in the v1 format,
+  from a search that you performed with API `v1`. `WebhookFormat::V1` is removed, and the `eventId` of a webhook event
+  is always a string.
+- **Configuration:** a base URL whose last path segment is `v1`, an API key that isn't printable ASCII without
+  spaces, and a `userAgentSuffix` that isn't printable ASCII throw `ConfigurationException`.
+- **Dependencies:** the SDK now comes with Guzzle and `psr/log`, which Composer installs. Through a PSR-18 client
+  other than Guzzle or Symfony, `performSearch()` sends its first request with `async: true`.
+- **Response fields:** a float or an out-of-range number in an integer field, or a timestamp without a time zone
+  offset, reads as missing, where version 2 rounded, clamped, or guessed the value.
+- **`retryable`:** an exception that `performSearch()` throws after AlsoAsked created the search has `retryable` set to
+  `false`. Call `waitForSearch()` with its `searchId` instead of performing the search again.
+- **Testing:** `WebhookSigner::sampleBody()` returns an event of the live API, where version 2 returned one of the
+  sandbox API.
+
+Version 3 also adds the `logger` option, and the `requestTimeout`, `maxRetries`, and `maxRetryWait` options of each
+call. See the [upgrade guide](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/UPGRADE.md).
+
+### Upgrade from version 1
+
+Version 2 replaced the generated version 1 client, which called API `v1`, with a new client for API v1.1. Version 2 and
+later need PHP 8.3 or later. The default depth of API v1.1 is 2, where version 1 used a default depth of 3: pass
+`depth: 3` in `SearchOptions` to keep the results of version 1. `Client::create()`, the version 1 client, throws a
+`LogicException` with a link to the upgrade guide. See the
+[upgrade guide](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/UPGRADE.md).
 
 ## Related
 

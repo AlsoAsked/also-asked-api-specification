@@ -76,16 +76,17 @@ An LLM often gets one section without the page around it. Each section must be c
 
 ## Language sections
 
-The AlsoAsked SDKs for Python, TypeScript, and PHP are the first way the docs show to use the API. HTTP comes after
-them, for every other language.
+The AlsoAsked SDKs for Python, TypeScript, PHP, .NET, Rust, and Go are the first way the docs show to use the API.
+HTTP comes after them, for every other language.
 
 - **Give each language its own section.** A section that shows how to do something in code has one heading for each
-  SDK and one for HTTP, at the same level, in this order: Python, TypeScript, PHP, HTTP. Each heading names the task
-  and the tool, so a section that an LLM gets alone still says both: `Perform a search with the Python SDK`,
-  `Perform a search with the TypeScript SDK`, `Perform a search with the PHP SDK`, `Perform a search with HTTP`.
+  SDK and one for HTTP, at the same level, in this order: Python, TypeScript, PHP, .NET, Rust, Go, HTTP. Each heading
+  names the task and the tool, so a section that an LLM gets alone still says both: `Perform a search with the Python
+  SDK`, `Perform a search with the .NET SDK`, `Perform a search with HTTP`.
 - **End the headings exactly so.** The site shows a run of these sections as tabs, and finds them by the end of the
-  heading: `Python SDK`, `TypeScript SDK`, `PHP SDK`, or `with HTTP`. `npm run check:docs` fails on a misspelled
-  ending, on the wrong order, and on a run of sections that name different tasks.
+  heading: `Python SDK`, `TypeScript SDK`, `PHP SDK`, `.NET SDK`, `Rust SDK`, `Go SDK`, or `with HTTP`.
+  `npm run check:docs` fails on a misspelled ending, on the wrong order, and on a run of sections that name different
+  tasks.
 - **Write the facts about the API once.** Fields, limits, and costs go outside the language sections. A language
   section has a one-line lead-in that names the package, one code block, and a link to the SDK's page.
 - **Copy SDK code from the SDK examples.** Every code block in an SDK section is a copy of an example that the SDK's

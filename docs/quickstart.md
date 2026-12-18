@@ -1,15 +1,15 @@
 ---
 title: Quickstart
-description: Create a sandbox API key, install the AlsoAsked SDK for Python, TypeScript, or PHP, perform your first search on the sandbox API, and read the results.
+description: Create a sandbox API key, install the AlsoAsked SDK for Python, TypeScript, PHP, .NET, Rust, or Go, perform your first search on the sandbox API, and read the results.
 type: quickstart
 ---
 
 # Quickstart
 
 In this quickstart, you perform your first search on the AlsoAsked sandbox API with an official AlsoAsked SDK, and
-read the results. There's an SDK for Python, for TypeScript, and for PHP. The quickstart takes about 5 minutes. Any
-AlsoAsked account can use the sandbox API, so you don't need a Pro plan, and the search doesn't use the credits of your
-plan.
+read the results. There's an SDK for Python, TypeScript, PHP, .NET, Rust, and Go. The quickstart takes about 5
+minutes. Any AlsoAsked account can use the sandbox API, so you don't need a Pro plan, and the search doesn't use the
+credits of your plan.
 
 To send the HTTP requests yourself instead, for example with `curl` or from another language, see
 [Quickstart with HTTP](./quickstart-http.md).
@@ -17,7 +17,8 @@ To send the HTTP requests yourself instead, for example with `curl` or from anot
 ## Before you start
 
 - You need an AlsoAsked account. Any plan works for the sandbox API.
-- You need Python, Node.js, or PHP with Composer. Step 2 gives the versions that each SDK needs.
+- You need Python, Node.js, PHP with Composer, .NET with its `dotnet` command, Rust with Cargo, or Go. Step 2 gives the
+  versions that each SDK needs.
 
 The sandbox API returns test results, not real results from Google. A search on the sandbox API uses sandbox credits,
 which are separate from the credits of your plan. For details, see [Sandbox API](./sandbox.md).
@@ -73,16 +74,62 @@ The SDK needs Node.js 22.12 or later, Bun, Deno or Cloudflare Workers; TypeScrip
 
 ### Install the PHP SDK
 
-The PHP SDK is the `alsoasked/also-asked-php` package on Packagist. It sends its requests with an HTTP client, so the
-command installs Guzzle too.
+The PHP SDK is the `alsoasked/also-asked-php` package on Packagist. It sends its requests with Guzzle, which Composer
+installs with it.
 
 <!-- contract: php/install -->
 
 ```sh
-composer require alsoasked/also-asked-php guzzlehttp/guzzle
+composer require alsoasked/also-asked-php
 ```
 
-The SDK needs PHP 8.3 or later, with Guzzle or symfony/http-client.
+The SDK needs PHP 8.3 or later.
+
+<!-- contract:end -->
+
+### Install the .NET SDK
+
+The .NET SDK is the `AlsoAsked` package on NuGet. In the new folder, run `dotnet new console` first, so that the
+command adds the package to a project in that folder.
+
+<!-- contract: dotnet/install -->
+
+```sh
+dotnet add package AlsoAsked
+```
+
+The SDK needs .NET 10, or .NET Framework 4.7.2 or later through netstandard2.0.
+
+<!-- contract:end -->
+
+### Install the Rust SDK
+
+The Rust SDK is the `alsoasked` crate on crates.io. In the new folder, run `cargo new quickstart` and then
+`cd quickstart` first, so that Cargo adds the crate to that project. The command adds the `tokio` crate too, because
+each call of the SDK needs a Tokio runtime.
+
+<!-- contract: rust/install -->
+
+```sh
+cargo add alsoasked tokio --features tokio/macros,tokio/rt-multi-thread
+```
+
+The SDK needs Rust 1.88 or later, with a Tokio runtime.
+
+<!-- contract:end -->
+
+### Install the Go SDK
+
+The Go SDK is the `github.com/AlsoAsked/also-asked-go` module. In the new folder, run
+`go mod init example.com/quickstart` first, so that `go get` adds the module to that project.
+
+<!-- contract: go/install -->
+
+```sh
+go get github.com/AlsoAsked/also-asked-go
+```
+
+The SDK needs Go 1.26 or later.
 
 <!-- contract:end -->
 
@@ -172,6 +219,112 @@ foreach ($search->queries as $query) {
 echo 'Credits left: ', $search->meta->credits ?? 'unknown', "\n";
 ```
 
+### Perform a search with the .NET SDK
+
+This code uses the `AlsoAsked` package. Put the code in the `Program.cs` file that `dotnet new console` created, in
+place of its content, and run `dotnet run`.
+
+<!-- snippet: dotnet/quickstart -->
+```csharp
+using AlsoAsked;
+
+var client = AlsoAskedClient.FromEnvironmentVariables();
+var search = await client.PerformSearchAsync(
+    ["how to brew coffee"],
+    new SearchOptions { Language = "en", Region = "gb" }
+);
+foreach (var query in search.Queries)
+{
+    Console.WriteLine(query.Term);
+    if (!query.IsSuccess)
+    {
+        Console.WriteLine($"  status: {query.Status}");
+    }
+    foreach (var result in query.ResultsDepthFirst())
+    {
+        Console.WriteLine($"  {result.Question}");
+    }
+}
+Console.WriteLine($"Credits left: {search.Meta?.Credits}");
+```
+
+### Perform a search with the Rust SDK
+
+This code uses the `alsoasked` crate. Replace the code in the `src/main.rs` file of the project with the code, and run
+`cargo run`.
+
+<!-- snippet: rust/quickstart -->
+```rust
+use alsoasked::Client;
+
+#[tokio::main]
+async fn main() -> Result<(), alsoasked::Error> {
+    let client = Client::from_env()?;
+    let search = client
+        .perform_search(["how to brew coffee"])
+        .language("en")
+        .region("gb")
+        .await?;
+
+    for query in &search.queries {
+        println!("{}", query.term);
+        if !query.is_success() {
+            println!("  status: {}", query.status);
+        }
+        for result in query.results_depth_first() {
+            println!("  {}", result.question);
+        }
+    }
+    println!("Credits left: {:?}", search.meta.and_then(|m| m.credits));
+    Ok(())
+}
+```
+
+### Perform a search with the Go SDK
+
+This code uses the `github.com/AlsoAsked/also-asked-go` module, imported as `alsoasked`. Save the code in a file named
+`main.go` in the project folder, and run `go run .`.
+
+<!-- snippet: go/quickstart -->
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	alsoasked "github.com/AlsoAsked/also-asked-go"
+)
+
+func main() {
+	client, err := alsoasked.NewClientFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+	search, err := client.PerformSearch(
+		context.Background(),
+		[]string{"how to brew coffee"},
+		&alsoasked.SearchOptions{Language: alsoasked.LanguageEn, Region: alsoasked.RegionGB},
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, query := range search.Queries {
+		fmt.Println(query.Term)
+		if !query.IsSuccess() {
+			fmt.Println("  status:", query.Status)
+		}
+		for result := range query.ResultsDepthFirst() {
+			fmt.Println("  " + result.Question)
+		}
+	}
+	if credits := search.Meta.Credits; credits != nil {
+		fmt.Println("Credits left:", *credits)
+	}
+}
+```
+
 ## 5. Read the results
 
 The search has one query for each unique term. Each query has the term, the status of the term, and the results of the
@@ -186,8 +339,8 @@ On the sandbox API, the questions and the answers are placeholder text in Latin.
 each with 6 to 10 child results. On the live API, the results are the questions and the answers that Google shows.
 
 Each SDK names the fields in the casing of its language: for example, the `answer_excerpt` field is `answer_excerpt` in
-Python and `answerExcerpt` in TypeScript and PHP. For all the fields of the search, the query, and the result, see
-[Search results](./search-results.md).
+Python and Rust, `answerExcerpt` in TypeScript and PHP, and `AnswerExcerpt` in .NET and Go. For all the fields of the
+search, the query, and the result, see [Search results](./search-results.md).
 
 ## Next steps
 
@@ -196,7 +349,8 @@ Python and `answerExcerpt` in TypeScript and PHP. For all the fields of the sear
   environment variable to your live API key, and the SDK sends each request to the live API. See
   [AlsoAsked API overview](./overview.md) and [Authenticate requests](./authentication.md).
 - **Read the page of your SDK.** Learn how the SDK waits for a search, what it retries, and the error classes that it
-  raises. See [Python SDK](./sdk-python.md), [TypeScript SDK](./sdk-typescript.md), or [PHP SDK](./sdk-php.md).
+  raises. See [Python SDK](./sdk-python.md), [TypeScript SDK](./sdk-typescript.md), [PHP SDK](./sdk-php.md),
+  [.NET SDK](./sdk-dotnet.md), [Rust SDK](./sdk-rust.md), or [Go SDK](./sdk-go.md).
 - **Choose more options for a search.** Set a more exact location, get fresh results, or perform a search with more
   terms. See [Perform a search](./perform-a-search.md).
 - **Get a search again.** List your searches, and get a search with its results by its ID. See

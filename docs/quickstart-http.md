@@ -8,8 +8,8 @@ type: quickstart
 
 In this quickstart, you perform your first search on the AlsoAsked sandbox API with HTTP requests, read the results,
 and get the search again by its ID. The quickstart takes about 5 minutes. Any AlsoAsked account can use the sandbox API, so you don't need
-a Pro plan, and the search doesn't use the credits of your plan. If your code is in Python, TypeScript, or PHP, use an
-official SDK instead: see [Quickstart](./quickstart.md).
+a Pro plan, and the search doesn't use the credits of your plan. If your code is in Python, TypeScript, PHP, .NET,
+Rust, or Go, use an official SDK instead: see [Quickstart](./quickstart.md).
 
 ## Before you start
 

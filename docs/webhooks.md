@@ -16,8 +16,8 @@ To receive webhook events, you need a webhook endpoint: a URL on your server tha
 
 Each AlsoAsked SDK has a function that verifies the signature of a webhook event, refuses an old webhook event, and
 returns the event as an object with its search. In the SDKs, the `event_type` field of the body is the `type` field of
-the event. For a handler in each SDK, see
-[Verify a signature with an SDK](./verify-webhook-signatures.md#verify-a-signature-with-an-sdk).
+the event (`Type` in .NET and Go), apart from the Rust SDK, which keeps the name `event_type`. For a handler in each
+SDK, see [Verify a signature with an SDK](./verify-webhook-signatures.md#verify-a-signature-with-an-sdk).
 
 ## Webhook event types
 
