@@ -204,11 +204,12 @@ create the key yourself with `new_idempotency_key()` when you might cancel.
 |---|---|---|---|
 | `environment` | The client | Taken from the API key | The API that the API key must be for: sandbox or live. A key for the other API fails with a configuration error before any request. Use it in tests. |
 | `base_url` | The client | Taken from the API key | Another server for the requests, for example a mock server. |
-| `request_timeout` | The client | 130 | How long each request attempt may take, including the response headers and body. |
-| `max_retries` | The client | 2 | How many times to send a request again after no response, a `5xx` status code, or a `429 Too Many Requests` response. `0` turns retries off. |
-| `max_retry_wait` | The client | 60 | The longest wait in the `Retry-After` header of a `429 Too Many Requests` response that the SDK waits out before it sends the request again. A longer wait ends the call with the rate limit error. |
+| `request_timeout` | The client, or one call | 130 | How long each request attempt may take, including the response headers and body. |
+| `max_retries` | The client, or one call | 2 | How many times to send a request again after no response, a `5xx` status code, or a `429 Too Many Requests` response. `0` turns retries off. |
+| `max_retry_wait` | The client, or one call | 60 | The longest wait in the `Retry-After` header of a `429 Too Many Requests` response that the SDK waits out before it sends the request again. A longer wait ends the call with the rate limit error. |
 | `http_client` | The client | Created by the SDK | Your own HTTP client, for a proxy, your own certificate authorities, or a mock in tests. |
 | `user_agent_suffix` | The client | None | Text that the SDK adds to the `User-Agent` header. |
+| `logger` | The client | None | Your logger, which gets a debug message for each request attempt, retry, and response. The messages never include the API key, the webhook signing key, or a request or response body. |
 | `wait_timeout` | `perform_search()` and `wait_for_search()` | 1,200 | How long `perform_search()` and `wait_for_search()` wait for the search to complete. |
 | `deadline` | Each call | None | The longest time that one call can take, retries included. |
 

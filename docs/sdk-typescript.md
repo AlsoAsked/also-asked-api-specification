@@ -65,8 +65,7 @@ a variable that Deno doesn't let the SDK read counts as unset.
 
 To pass the API key yourself, use `new AlsoAskedClient(apiKey)`. In Cloudflare Workers, pass the key from the `env`
 argument of the `fetch` handler, as the [serverless example](#runtimes-and-deployment) does. Both take the client
-options in [Retries, timeouts, and deadlines](#retries-timeouts-and-deadlines), and the `fetch` and `logger` options in
-[HTTP client and network](#http-client-and-network). Times are in milliseconds.
+options in [Retries, timeouts, and deadlines](#retries-timeouts-and-deadlines). Times are in milliseconds.
 
 The SDK picks the API from the prefix of the API key: `aa-live-` for the live API, and `aa-sandbox-` for the sandbox
 API. With another prefix, the client needs `baseUrl`, with the API version in its path, such as
@@ -213,11 +212,14 @@ with `newIdempotencyKey()` when you might stop a call.
 |---|---|---|---|
 | `environment` | The client | Taken from the API key | The API that the API key must be for: sandbox or live. A key for the other API fails with a configuration error before any request. Use it in tests. |
 | `baseUrl` | The client | Taken from the API key | Another server for the requests, for example a mock server. |
-| `requestTimeout` | The client | 130,000 | How long each request attempt may take, including the response headers and body. |
-| `maxRetries` | The client | 2 | How many times to send a request again after no response, a `5xx` status code, or a `429 Too Many Requests` response. `0` turns retries off. |
-| `maxRetryWait` | The client | 60,000 | The longest wait in the `Retry-After` header of a `429 Too Many Requests` response that the SDK waits out before it sends the request again. A longer wait ends the call with the rate limit error. |
+| `requestTimeout` | The client, or one call | 130,000 | How long each request attempt may take, including the response headers and body. |
+| `maxRetries` | The client, or one call | 2 | How many times to send a request again after no response, a `5xx` status code, or a `429 Too Many Requests` response. `0` turns retries off. |
+| `maxRetryWait` | The client, or one call | 60,000 | The longest wait in the `Retry-After` header of a `429 Too Many Requests` response that the SDK waits out before it sends the request again. A longer wait ends the call with the rate limit error. |
 | `httpClient` | The client | The runtime's `fetch` | Your own HTTP client, for a proxy, your own certificate authorities, or a mock in tests. |
+| `fetch` | The client | The runtime's `fetch` | Another name for the HTTP client option. Pass one or the other, not both. |
 | `userAgentSuffix` | The client | None | Text that the SDK adds to the `User-Agent` header. |
+| `logger` | The client | None | Your logger, which gets a debug message for each request attempt, retry, and response. The messages never include the API key, the webhook signing key, or a request or response body. |
+| `dangerouslyAllowBrowser` | The client | `false` | Lets you create the client where the SDK detects a browser, for example in a test that runs in jsdom or happy-dom. Never pass it in code that runs in a browser, because the browser would get your API key. |
 | `waitTimeout` | `performSearch()` and `waitForSearch()` | 1,200,000 | How long `performSearch()` and `waitForSearch()` wait for the search to complete. |
 | `signal` | Each call | None | An `AbortSignal` that stops the call. |
 

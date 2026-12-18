@@ -217,11 +217,12 @@ that AlsoAsked has created, and loses the idempotency key that the SDK created f
 |---|---|---|---|
 | `Environment` | The client | Taken from the API key | The API that the API key must be for: sandbox or live. A key for the other API fails with a configuration error before any request. Use it in tests. |
 | `BaseUrl` | The client | Taken from the API key | Another server for the requests, for example a mock server. |
-| `RequestTimeout` | The client | 130 | How long each request attempt may take, including the response headers and body. |
-| `MaxRetries` | The client | 2 | How many times to send a request again after no response, a `5xx` status code, or a `429 Too Many Requests` response. `0` turns retries off. |
-| `MaxRetryWait` | The client | 60 | The longest wait in the `Retry-After` header of a `429 Too Many Requests` response that the SDK waits out before it sends the request again. A longer wait ends the call with the rate limit error. |
+| `RequestTimeout` | The client, or one call in `RequestOptions` | 130 | How long each request attempt may take, including the response headers and body. |
+| `MaxRetries` | The client, or one call in `RequestOptions` | 2 | How many times to send a request again after no response, a `5xx` status code, or a `429 Too Many Requests` response. `0` turns retries off. |
+| `MaxRetryWait` | The client, or one call in `RequestOptions` | 60 | The longest wait in the `Retry-After` header of a `429 Too Many Requests` response that the SDK waits out before it sends the request again. A longer wait ends the call with the rate limit error. |
 | `HttpClient` | The client | Created by the SDK | Your own HTTP client, for a proxy, your own certificate authorities, or a mock in tests. |
 | `UserAgentSuffix` | The client | None | Text that the SDK adds to the `User-Agent` header. |
+| `Logger` | The client | None | Your logger, which gets a debug message for each request attempt, retry, and response. The messages never include the API key, the webhook signing key, or a request or response body. |
 | `WaitTimeout` | `PerformSearchAsync()` and `WaitForSearchAsync()` | 1,200 | How long `PerformSearchAsync()` and `WaitForSearchAsync()` wait for the search to complete. |
 | `cancellationToken` | Each call | None | A `CancellationToken` that stops the call. |
 
