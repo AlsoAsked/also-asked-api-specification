@@ -478,7 +478,8 @@ while (!finished)
 The `alsoasked` crate's `iterate_searches` method gets the pages one after another, and its `try_next` method returns
 each search. It takes `page`, the page to start from, 1 by default, and `count`, the number of searches it gets with
 each request, each as an `Option`. The `count` is 1 to 100, and 100 by default. When the rate limit stops it, the error
-says the page to start again from. See [Rust SDK](./sdk-rust.md#methods).
+says the page to start again from, and the example waits for the time in the error before it starts again. See
+[Rust SDK](./sdk-rust.md#methods).
 
 <!-- snippet: rust/iterate_searches -->
 ```rust
@@ -512,10 +513,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             Ok(None) => break,
             Err(error) if error.kind() == ErrorKind::RateLimit => {
-                println!(
-                    "Rate limited; retry after {} seconds",
-                    error.retry_after().unwrap_or_default().as_secs()
-                );
+                // Wait out the limit before resuming, or the next page is rate limited too.
+                let wait = error.retry_after().unwrap_or(Duration::from_secs(60));
+                println!("Rate limited; retry after {} seconds", wait.as_secs());
+                tokio::time::sleep(wait).await;
                 let page = error.page().unwrap_or(1);
                 pager = client.iterate_searches(Some(page), Some(2));
             }

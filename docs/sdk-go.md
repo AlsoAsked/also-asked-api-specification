@@ -88,7 +88,7 @@ the API that it calls: `alsoasked.EnvironmentLive`, `alsoasked.EnvironmentSandbo
 base URL with a key of another prefix. In tests, pass `alsoasked.WithEnvironment(alsoasked.EnvironmentSandbox)`: a
 live API key then returns `*alsoasked.ConfigurationError` before the client sends any request, so a test can't spend
 live credits. See [Sandbox API](./sandbox.md). The
-[configuration example](https://github.com/AlsoAsked/also-asked-go/blob/v1.0.0/examples/core/configuration/main.go)
+[configuration example](https://github.com/AlsoAsked/also-asked-go/blob/v1.0.1/examples/core/configuration/main.go)
 creates a client with options.
 
 A client can't change after you create it, and it's safe to use from many goroutines at the same time. Create one
@@ -328,7 +328,7 @@ func main() {
 ```
 
 To retry in your own loop instead, with `WithMaxRetries(0)` and one idempotency key for every attempt, see the
-[retry loop example](https://github.com/AlsoAsked/also-asked-go/blob/v1.0.0/examples/core/retry_loop/main.go).
+[retry loop example](https://github.com/AlsoAsked/also-asked-go/blob/v1.0.1/examples/core/retry_loop/main.go).
 
 With the default options, a call usually ends within these times. They include reading the body of each response,
 because `WithRequestTimeout` limits the whole of each attempt, the body included. A `429 Too Many Requests` response
@@ -439,7 +439,7 @@ a `5xx` response other than `525`, `526`, or the error type `internal_server`, t
 response shows that AlsoAsked created no search: the error types `invalid_body`, `insufficient_credits`, `validation`,
 and `idempotency_key_mismatch`. The error of the last response is then in the `Cause` field, and `errors.Is` and
 `errors.As` don't reach it. For each error type, see [Errors](./errors.md). The [error handling
-example](https://github.com/AlsoAsked/also-asked-go/blob/v1.0.0/examples/core/handle_errors/main.go) handles each error
+example](https://github.com/AlsoAsked/also-asked-go/blob/v1.0.1/examples/core/handle_errors/main.go) handles each error
 type.
 
 The errors without an API error type are returned in these cases:
@@ -527,8 +527,9 @@ func handle(rawBody []byte, headers http.Header, signingKey string, appEnvironme
 	if err != nil {
 		return refused(err)
 	}
-	if event.Environment != nil && *event.Environment != appEnvironment {
-		fmt.Println("Ignored an event from", *event.Environment)
+	// One signing key signs live and sandbox: ignore the other environment's events, and any with no environment.
+	if event.Environment == nil || *event.Environment != appEnvironment {
+		fmt.Println("Ignored an event that is not from", appEnvironment)
 		return http.StatusOK
 	}
 	fmt.Printf("Event %s for search %s\n", event.EventID, event.Search.ID)
@@ -573,9 +574,9 @@ your middleware limits the body with `http.MaxBytesReader`, a larger body return
 | Gin | `VerifyWebhookRequest(c.Request, ...)` | None in Gin for `c.Request.Body`: `MaxMultipartMemory` is only for multipart forms. The SDK reads at most 32 MiB. | `alsoasked.WithMaxBodyBytes(1 << 30)`. Don't bind the body before `VerifyWebhookRequest()`. |
 
 The SDK repository has a complete handler for
-[`net/http`](https://github.com/AlsoAsked/also-asked-go/tree/v1.0.0/examples/webhooks/nethttp),
-[chi](https://github.com/AlsoAsked/also-asked-go/tree/v1.0.0/examples/webhooks/chi), and
-[Gin](https://github.com/AlsoAsked/also-asked-go/tree/v1.0.0/examples/webhooks/gin), each with a test that sends it
+[`net/http`](https://github.com/AlsoAsked/also-asked-go/tree/v1.0.1/examples/webhooks/nethttp),
+[chi](https://github.com/AlsoAsked/also-asked-go/tree/v1.0.1/examples/webhooks/chi), and
+[Gin](https://github.com/AlsoAsked/also-asked-go/tree/v1.0.1/examples/webhooks/gin), each with a test that sends it
 signed webhook events.
 
 ## Queue jobs and large searches
@@ -899,6 +900,10 @@ func main() {
 		}
 		if err != nil {
 			log.Fatal(err)
+		}
+		if event.Environment == nil {
+			fmt.Printf("%s: %s with no environment\n", delivery.label, event.EventID)
+			continue
 		}
 		// A handler set up for the sandbox ignores this live event: compare event.Environment.
 		fmt.Printf("%s: %s from %s\n", delivery.label, event.EventID, *event.Environment)

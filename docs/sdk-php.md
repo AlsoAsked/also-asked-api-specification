@@ -73,7 +73,7 @@ Environment::Sandbox`: a live API key then throws `ConfigurationException` befor
 test can't spend live credits. See [Sandbox API](./sandbox.md). The client's `environment()` method returns the
 `environment` that you passed, or else the API of the API key's prefix: `Environment::Live`, `Environment::Sandbox`, or
 `null` for a key of another prefix without `environment`. The
-[configuration example](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.0/examples/core/configuration.php) creates
+[configuration example](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/examples/core/configuration.php) creates
 a client with options.
 
 A client can't change after you create it, so you can share one client across your app, for example as a singleton in
@@ -241,7 +241,7 @@ echo "Search {$search->id}: {$search->status?->value}\n";
 ```
 
 To retry in your own loop instead, with `maxRetries: 0` and one idempotency key for every attempt, see the
-[retry loop example](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.0/examples/core/retry_loop.php).
+[retry loop example](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/examples/core/retry_loop.php).
 
 With the default options, a call usually ends within these times. `requestTimeout` limits each request attempt, from
 the connection to the last byte of the response body, so these times include reading a large body. A Guzzle client with
@@ -336,7 +336,7 @@ response other than `525`, `526`, or the error type `internal_server`, the SDK t
 instead of the error of the last response, unless that response shows that AlsoAsked created no search: the error types
 `invalid_body`, `insufficient_credits`, `validation`, and `idempotency_key_mismatch`. For each error type, see
 [Errors](./errors.md). The [error handling
-example](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.0/examples/core/handle_errors.php) handles each exception
+example](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/examples/core/handle_errors.php) handles each exception
 class that a client method throws.
 
 The exceptions without an API error type are thrown in these cases:
@@ -468,8 +468,8 @@ perform large searches with `notifyWebhooks: false` and get them with `getSearch
 | Plain PHP | `file_get_contents('php://input')` and `$_SERVER` | None. For a JSON body over `post_max_size`, PHP logs a warning, but still reads the body. | None |
 
 The SDK repository has a complete handler for
-[Laravel](https://github.com/AlsoAsked/also-asked-php/tree/v3.0.0/examples/webhooks/laravel) and
-[Symfony](https://github.com/AlsoAsked/also-asked-php/tree/v3.0.0/examples/webhooks/symfony). The Laravel example puts
+[Laravel](https://github.com/AlsoAsked/also-asked-php/tree/v3.0.1/examples/webhooks/laravel) and
+[Symfony](https://github.com/AlsoAsked/also-asked-php/tree/v3.0.1/examples/webhooks/symfony). The Laravel example puts
 its route in `routes/api.php`, so the route is `api/alsoasked/webhook`.
 
 In Laravel, also set up these things:
@@ -490,7 +490,7 @@ A job that performs a search can run more than once, for example when a worker s
 you create the job, and store it with the job. Each run then returns the same search, and AlsoAsked charges once, if the
 run is within 24 hours of the first request and sends the same terms in the same order with the same options. See [Retry
 a search safely](./retry-a-search-safely.md). This job is for Laravel, and the SDK repository also has a [Symfony
-Messenger handler](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.0/examples/jobs/symfony_messenger.php):
+Messenger handler](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/examples/jobs/symfony_messenger.php):
 
 <!-- snippet: php/queue_job_laravel -->
 ```php
@@ -761,9 +761,9 @@ PHP 8.3 until 2027-12-31. A deprecated name keeps working for at least 6 months,
 the current major version gets fixes.
 
 - [Source code](https://github.com/AlsoAsked/also-asked-php)
-- [Examples](https://github.com/AlsoAsked/also-asked-php/tree/v3.0.0/examples)
-- [Changelog](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.0/CHANGELOG.md)
-- [Security policy](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.0/SECURITY.md)
+- [Examples](https://github.com/AlsoAsked/also-asked-php/tree/v3.0.1/examples)
+- [Changelog](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/CHANGELOG.md)
+- [Security policy](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/SECURITY.md)
 
 ### Upgrade from version 2
 
@@ -792,7 +792,7 @@ Version 3 keeps the client of version 2 and API v1.1. These changes can break yo
   sandbox API.
 
 Version 3 also adds the `logger` option, and the `requestTimeout`, `maxRetries`, and `maxRetryWait` options of each
-call. See the [upgrade guide](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.0/UPGRADE.md).
+call. See the [upgrade guide](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/UPGRADE.md).
 
 ### Upgrade from version 1
 
@@ -800,7 +800,7 @@ Version 2 replaced the generated version 1 client, which called API `v1`, with a
 later need PHP 8.3 or later. The default depth of API v1.1 is 2, where version 1 used a default depth of 3: pass
 `depth: 3` in `SearchOptions` to keep the results of version 1. `Client::create()`, the version 1 client, throws a
 `LogicException` with a link to the upgrade guide. See the
-[upgrade guide](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.0/UPGRADE.md).
+[upgrade guide](https://github.com/AlsoAsked/also-asked-php/blob/v3.0.1/UPGRADE.md).
 
 ## Related
 

@@ -278,9 +278,10 @@ The `AlsoAsked` package's `StartSearchAsync` method starts each search, and its 
 search until it's complete. This example sends 1,000 terms in searches of 100 terms, waits for each with checks instead
 of webhook events, waits for the reset of the rate limit when no requests are left, and stops at a rate limit that's
 longer than the SDK waits. See [.NET SDK](./sdk-dotnet.md#queue-jobs-and-large-searches). The example stops at the
-first other error. A search of 100 terms can take longer than the 5 minutes that the example waits, so in your code,
-catch `SearchWaitTimeoutException`, keep its `SearchId`, and call `WaitForSearchAsync()` for it again later. If the SDK
-throws `SearchOutcomeUnknownException`, start the same batch again with the `IdempotencyKey` of the exception.
+first other error. A search of 100 terms can take longer than the 20 minutes that `WaitForSearchAsync()` waits by
+default: the example then keeps the ID of the search, so you can get the search later with `GetSearchAsync()`. If the
+SDK throws `SearchOutcomeUnknownException`, the example starts the same batch again with the `IdempotencyKey` and the
+`SearchInputs` of the exception.
 
 <!-- snippet: dotnet/bulk_search -->
 ```csharp
@@ -292,38 +293,66 @@ var terms = Enumerable
     .ToList();
 const int batchSize = 100;
 var client = AlsoAskedClient.FromEnvironmentVariables();
+var stillRunning = new List<string>();
 
 for (var start = 0; start < terms.Count; start += batchSize)
 {
     var number = start / batchSize;
+    Search started;
     try
     {
-        // NotifyWebhooks = false keeps webhook bodies of this size off your endpoint; poll instead.
-        var started = await client.StartSearchAsync(
-            terms.GetRange(start, batchSize),
-            new SearchOptions { NotifyWebhooks = false }
-        );
-        var search = await client.WaitForSearchAsync(
-            started.Id,
-            new RequestOptions { WaitTimeout = TimeSpan.FromMinutes(5) }
-        );
-        Console.WriteLine($"Batch {number}: {search.Id} {search.Status}");
-        if (search.Meta?.RateLimit is { } rateLimit)
-        {
-            Console.WriteLine($"  {rateLimit.Remaining} requests left");
-            if (rateLimit.Remaining == 0)
-            {
-                // Pace the next batch to the window's reset.
-                await Task.Delay(rateLimit.ResetAt - DateTimeOffset.UtcNow);
-            }
-        }
+        started = await StartBatchAsync(client, terms.GetRange(start, batchSize));
     }
     catch (RateLimitException e)
     {
         Console.WriteLine(
-            $"Rate limited at batch {number}; retry after {e.RetryAfter?.TotalSeconds}"
+            $"Rate limited at batch {number}; start again from it after {e.RetryAfter?.TotalSeconds} seconds"
         );
         break;
+    }
+
+    Search search;
+    try
+    {
+        search = await client.WaitForSearchAsync(started.Id);
+    }
+    catch (SearchWaitTimeoutException)
+    {
+        // The batch is still running: keep its ID, and get it later with GetSearchAsync.
+        stillRunning.Add(started.Id);
+        continue;
+    }
+    Console.WriteLine($"Batch {number}: {search.Id} {search.Status}");
+    if (search.Meta?.RateLimit is { } rateLimit)
+    {
+        Console.WriteLine($"  {rateLimit.Remaining} requests left");
+        if (rateLimit.Remaining == 0)
+        {
+            // Pace the next batch to the window's reset, which may already have passed.
+            var untilReset = rateLimit.ResetAt - DateTimeOffset.UtcNow;
+            await Task.Delay(untilReset > TimeSpan.Zero ? untilReset : TimeSpan.Zero);
+        }
+    }
+}
+if (stillRunning.Count > 0)
+{
+    Console.WriteLine($"Still running: {string.Join(", ", stillRunning)}");
+}
+
+// Start one batch; after an unknown outcome, send it once more with the same key, so it can't start twice.
+static async Task<Search> StartBatchAsync(AlsoAskedClient client, List<string> batch)
+{
+    try
+    {
+        // NotifyWebhooks = false keeps webhook bodies of this size off your endpoint; poll instead.
+        return await client.StartSearchAsync(batch, new SearchOptions { NotifyWebhooks = false });
+    }
+    catch (SearchOutcomeUnknownException e)
+    {
+        // The options the error carries are a copy without the key, so set it on that copy.
+        var options = e.SearchInputs.Options;
+        options.IdempotencyKey = e.IdempotencyKey;
+        return await client.StartSearchAsync(e.SearchInputs.Terms, options);
     }
 }
 ```

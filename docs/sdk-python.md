@@ -62,7 +62,7 @@ API that it calls: `Environment.LIVE`, `Environment.SANDBOX`, or `None` for anot
 prefix. In tests, pass `environment=Environment.SANDBOX`: a live API
 key then raises `ConfigurationError` before the client sends any request, so a test can't spend live credits. See
 [Sandbox API](./sandbox.md). The
-[configuration example](https://github.com/AlsoAsked/also-asked-python/blob/v2.0.0/examples/core/configuration.py)
+[configuration example](https://github.com/AlsoAsked/also-asked-python/blob/v2.0.1/examples/core/configuration.py)
 creates a client with options.
 
 A client can't change after you create it, and you can share it between threads. Create one client for each process.
@@ -236,7 +236,7 @@ with AlsoAskedClient.from_env() as client:
 ```
 
 To retry in your own loop instead, with `max_retries=0` and one idempotency key for every attempt, see the
-[retry loop example](https://github.com/AlsoAsked/also-asked-python/blob/v2.0.0/examples/core/retry_loop.py).
+[retry loop example](https://github.com/AlsoAsked/also-asked-python/blob/v2.0.1/examples/core/retry_loop.py).
 
 `request_timeout` limits each request attempt as a whole, from the connection to the last byte of the response body, to
 130 seconds by default. After the response headers arrive, the SDK also ends a body read that gets no bytes for 30
@@ -335,7 +335,7 @@ response, a `409 Conflict` response with the error type `idempotency_key_in_prog
 the last response, unless that response shows that AlsoAsked created no search: a `400 Bad Request` response with the
 error type `invalid_body`, a `402 Payment Required` response with `insufficient_credits`, or a `422 Unprocessable
 Content` response with `validation` or `idempotency_key_mismatch`. For each error type, see [Errors](./errors.md). The
-[error handling example](https://github.com/AlsoAsked/also-asked-python/blob/v2.0.0/examples/core/handle_errors.py)
+[error handling example](https://github.com/AlsoAsked/also-asked-python/blob/v2.0.1/examples/core/handle_errors.py)
 handles each error class.
 
 The errors without an API error type are raised in these cases:
@@ -436,9 +436,9 @@ perform large searches with `notify_webhooks=False` and get them with `get_searc
 | FastAPI | `await request.body()` | None. With `max_body_size`, a larger body gets `413 Content Too Large`. | If you set `max_body_size`, set it to more than your largest webhook event. |
 
 The SDK repository has a complete handler for
-[Django](https://github.com/AlsoAsked/also-asked-python/tree/v2.0.0/examples/webhooks/django),
-[Flask](https://github.com/AlsoAsked/also-asked-python/tree/v2.0.0/examples/webhooks/flask), and
-[FastAPI](https://github.com/AlsoAsked/also-asked-python/tree/v2.0.0/examples/webhooks/fastapi).
+[Django](https://github.com/AlsoAsked/also-asked-python/tree/v2.0.1/examples/webhooks/django),
+[Flask](https://github.com/AlsoAsked/also-asked-python/tree/v2.0.1/examples/webhooks/flask), and
+[FastAPI](https://github.com/AlsoAsked/also-asked-python/tree/v2.0.1/examples/webhooks/fastapi).
 
 ## Queue jobs and large searches
 
@@ -674,7 +674,7 @@ major version gets fixes.
 ### Upgrade from version 1
 
 Version 2 changes these things. The
-[upgrade guide](https://github.com/AlsoAsked/also-asked-python/blob/v2.0.0/UPGRADE.md) has the full list.
+[upgrade guide](https://github.com/AlsoAsked/also-asked-python/blob/v2.0.1/UPGRADE.md) has the full list.
 
 - **Request timeout:** `request_timeout` limits each request attempt with its response body, and is 130 seconds for
   every request. In version 1, it limited the time to the response headers, and was 30 seconds for each request other

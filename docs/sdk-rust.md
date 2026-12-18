@@ -89,7 +89,7 @@ that it calls: `Some(Environment::LIVE)`, `Some(Environment::SANDBOX)`, or `None
 another prefix, unless you set `environment` on the builder. In tests, call `.environment(Environment::SANDBOX)` on the
 builder: a live API key then makes `build()` return `ErrorKind::Configuration` before the client sends any request, so a
 test can't spend live credits. See [Sandbox API](./sandbox.md). The [configuration
-example](https://github.com/AlsoAsked/also-asked-rust/blob/v1.0.0/examples/configuration.rs) creates a client with
+example](https://github.com/AlsoAsked/also-asked-rust/blob/v1.0.1/examples/configuration.rs) creates a client with
 options.
 
 A client can't change after you create it. `Client` is cheap to clone, and you can share it between tasks and
@@ -325,7 +325,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 To retry in your own loop instead, with `max_retries(0)` and one idempotency key for every attempt, see the
-[retry loop example](https://github.com/AlsoAsked/also-asked-rust/blob/v1.0.0/examples/retry_loop.rs).
+[retry loop example](https://github.com/AlsoAsked/also-asked-rust/blob/v1.0.1/examples/retry_loop.rs).
 
 With the default options, a call usually ends within these times. They count the time to the headers of the last
 response, so reading a large body adds time, and so does a `429 Too Many Requests` response that is slow to arrive.
@@ -428,7 +428,7 @@ a `409 Conflict` response with the error type `idempotency_key_in_progress`, or 
 `526`, or the error type `internal_server`, the SDK returns `ErrorKind::SearchOutcomeUnknown` instead of the error of
 the last response, unless that response shows that AlsoAsked created no search: the error types `invalid_body`,
 `insufficient_credits`, `validation`, and `idempotency_key_mismatch`. For each error type, see [Errors](./errors.md).
-The [error handling example](https://github.com/AlsoAsked/also-asked-rust/blob/v1.0.0/examples/handle_errors.rs) has an
+The [error handling example](https://github.com/AlsoAsked/also-asked-rust/blob/v1.0.1/examples/handle_errors.rs) has an
 arm for each error kind.
 
 The error kinds without an API error type are returned in these cases:
@@ -483,7 +483,8 @@ use alsoasked::{Environment, ErrorKind, verify_webhook};
 use jiff::Timestamp;
 
 fn main() -> Result<(), alsoasked::Error> {
-    let signing_key = std::env::var("ALSOASKED_WEBHOOK_SIGNING_KEY").unwrap_or_default();
+    let signing_key = std::env::var("ALSOASKED_WEBHOOK_SIGNING_KEY")
+        .expect("set ALSOASKED_WEBHOOK_SIGNING_KEY to your webhook signing key");
     let body = SAMPLE_WEBHOOK_BODY.as_bytes();
 
     let missing = http::HeaderMap::new();
@@ -524,8 +525,8 @@ perform large searches with `.notify_webhooks(false)` and get them with `get_sea
 | actix-web | The `web::Bytes` extractor. The example copies the headers of the `HttpRequest` into an `http::HeaderMap`, because actix-web has its own header map. | 262,144 bytes (256 KiB, the default of `web::PayloadConfig`). A larger body gets `413 Content Too Large`. | `.app_data(web::PayloadConfig::new(1 << 30))` on the `App`. |
 
 The SDK repository has a complete handler for
-[axum](https://github.com/AlsoAsked/also-asked-rust/tree/v1.0.0/examples/webhooks/axum) 0.8 and
-[actix-web](https://github.com/AlsoAsked/also-asked-rust/tree/v1.0.0/examples/webhooks/actix) 4.
+[axum](https://github.com/AlsoAsked/also-asked-rust/tree/v1.0.1/examples/webhooks/axum) 0.8 and
+[actix-web](https://github.com/AlsoAsked/also-asked-rust/tree/v1.0.1/examples/webhooks/actix) 4.
 
 ## Queue jobs and large searches
 
@@ -605,12 +606,12 @@ get a large search.
 The SDK sends its requests with reqwest. To use a proxy, your own certificate authorities, or other connection
 settings, pass your own `reqwest::ClientBuilder` to the `http_client()` method of the client builder. The SDK builds
 the client from it, and still sets the URL, the headers, and the timeouts of each request. `alsoasked::reqwest` is the
-version of reqwest that the SDK uses. The examples name `reqwest` directly, so either add `use alsoasked::reqwest;` to
-the file, or add the same version of reqwest to your own `Cargo.toml`.
+version of reqwest that the SDK uses, so import it from there, as the examples do, and you don't need to add reqwest to
+your own `Cargo.toml`.
 
 <!-- snippet: rust/custom_http_client -->
 ```rust
-use alsoasked::Client;
+use alsoasked::{Client, reqwest};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -708,7 +709,7 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 
 use alsoasked::testing::{SAMPLE_WEBHOOK_BODY, sign_webhook_for_testing};
-use alsoasked::{Client, ErrorKind, verify_webhook};
+use alsoasked::{Client, ErrorKind, reqwest, verify_webhook};
 use jiff::Timestamp;
 
 const ACCOUNT_BODY: &str = r#"{"id":"6G8QgoK9ar0E1pB7Rl0LN5mxljdAvBWb","name":"Example","email":"example@example.com","plan_type":"pro","credits":110,"web_credits":100,"api_credits":10,"credits_reset_at":"2023-02-01T00:00:00+00:00","registered_at":"2023-01-01T00:00:00+00:00"}"#;

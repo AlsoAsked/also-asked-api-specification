@@ -71,7 +71,7 @@ API that it calls: `ApiEnvironment.Live`, `ApiEnvironment.Sandbox`, or `null` fo
 another prefix. In tests, set `Environment = ApiEnvironment.Sandbox`: a live API key then throws
 `ConfigurationException` before the client sends any request, so a test can't spend live credits. See
 [Sandbox API](./sandbox.md). The
-[configuration example](https://github.com/AlsoAsked/also-asked-dotnet/blob/v2.0.0/examples/core/Configuration/Program.cs)
+[configuration example](https://github.com/AlsoAsked/also-asked-dotnet/blob/v2.0.1/examples/core/Configuration/Program.cs)
 creates a client with options.
 
 A client can't change after you create it, and you can use it from many threads and tasks at once. Create one client
@@ -271,7 +271,7 @@ Console.WriteLine($"Search {search.Id}: {search.Status}");
 ```
 
 To retry in your own loop instead, with `MaxRetries = 0` and one idempotency key for every attempt, see the
-[retry loop example](https://github.com/AlsoAsked/also-asked-dotnet/blob/v2.0.0/examples/core/RetryLoop/Program.cs).
+[retry loop example](https://github.com/AlsoAsked/also-asked-dotnet/blob/v2.0.1/examples/core/RetryLoop/Program.cs).
 
 With the default options, a call usually ends within these times. They count the time to the headers of the last
 response, so reading a large body adds time, and so does a `429 Too Many Requests` response that is slow to arrive.
@@ -374,7 +374,7 @@ response other than `525`, `526`, or the error type `internal_server`, the SDK t
 instead of the exception of the last response, unless that response shows that AlsoAsked created no search: the error
 types `invalid_body`, `insufficient_credits`, `validation`, and `idempotency_key_mismatch`. For each error type, see
 [Errors](./errors.md). The [error handling
-example](https://github.com/AlsoAsked/also-asked-dotnet/blob/v2.0.0/examples/core/HandleErrors/Program.cs) handles each
+example](https://github.com/AlsoAsked/also-asked-dotnet/blob/v2.0.1/examples/core/HandleErrors/Program.cs) handles each
 exception class.
 
 The exceptions without an API error type are thrown in these cases:
@@ -496,8 +496,8 @@ Raise the limits, or perform large searches with `NotifyWebhooks = false` and ge
 | ASP.NET Core in Internet Information Services (IIS) | `HttpRequest.Body` | 30,000,000 bytes (`maxAllowedContentLength` of IIS request filtering), which IIS applies before ASP.NET Core gets the request. | `<requestLimits maxAllowedContentLength="..." />` in `web.config`, together with the settings for ASP.NET Core. |
 
 The SDK repository has a complete handler for
-[ASP.NET Core minimal APIs](https://github.com/AlsoAsked/also-asked-dotnet/tree/v2.0.0/examples/webhooks/aspnetcore-minimal-api),
-with [tests](https://github.com/AlsoAsked/also-asked-dotnet/tree/v2.0.0/examples/webhooks/aspnetcore-minimal-api.Tests)
+[ASP.NET Core minimal APIs](https://github.com/AlsoAsked/also-asked-dotnet/tree/v2.0.1/examples/webhooks/aspnetcore-minimal-api),
+with [tests](https://github.com/AlsoAsked/also-asked-dotnet/tree/v2.0.1/examples/webhooks/aspnetcore-minimal-api.Tests)
 that send it signed webhook events.
 
 ## Queue jobs and large searches
@@ -862,7 +862,7 @@ your code:
 - **Assembly version:** 2.0.0.0, so compile your code again against version 2.
 
 For each change, with code before and after, see the
-[upgrade guide](https://github.com/AlsoAsked/also-asked-dotnet/blob/v2.0.0/UPGRADE.md).
+[upgrade guide](https://github.com/AlsoAsked/also-asked-dotnet/blob/v2.0.1/UPGRADE.md).
 
 ## Related
 
