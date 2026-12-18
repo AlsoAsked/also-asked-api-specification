@@ -1,8 +1,9 @@
 // Renders a run of sibling sections for each language as synced tabs. The Markdown keeps plain headings, so the
 // `.md` pages and the LLM files keep every language; only the site shows one language at a time.
 //
-// A section is a language section when its heading ends with "Python SDK", "TypeScript SDK", "PHP SDK" or
-// "with HTTP". Two or more of them in a row, at the same level and with no language twice, become one <Tabs> group.
+// A section is a language section when its heading ends with "Python SDK", "TypeScript SDK", "PHP SDK", ".NET SDK",
+// "Rust SDK", "Go SDK" or "with HTTP", the SDK name starting a word. Two or more of them in a row, at the same level
+// and with no language twice, become one <Tabs> group. tools/check-docs.mjs matches the same endings.
 // Every tab group shares `groupId` and `queryString`, so a reader picks a language once (or follows a
 // `?language=php` link) and every page follows. A lone language section stays as it is.
 //
@@ -20,9 +21,12 @@ import { toString as nodeText } from 'mdast-util-to-string';
 
 // The tab order, and the label of each tab. Add an SDK here when it gets a section on the guide pages.
 export const LANGUAGES = [
-  { value: 'python', label: 'Python', ending: /Python SDK$/ },
-  { value: 'typescript', label: 'TypeScript', ending: /TypeScript SDK$/ },
-  { value: 'php', label: 'PHP', ending: /PHP SDK$/ },
+  { value: 'python', label: 'Python', ending: /\bPython SDK$/ },
+  { value: 'typescript', label: 'TypeScript', ending: /\bTypeScript SDK$/ },
+  { value: 'php', label: 'PHP', ending: /\bPHP SDK$/ },
+  { value: 'dotnet', label: '.NET', ending: /\.NET SDK$/ },
+  { value: 'rust', label: 'Rust', ending: /\bRust SDK$/ },
+  { value: 'go', label: 'Go', ending: /\bGo SDK$/ },
   { value: 'http', label: 'HTTP', ending: /with HTTP$/ },
 ] as const;
 

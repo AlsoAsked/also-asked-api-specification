@@ -25,10 +25,40 @@
       "package": "alsoasked/also-asked-php",
       "registry": "Packagist",
       "registryUrl": "https://packagist.org/packages/alsoasked/also-asked-php",
-      "install": "composer require alsoasked/also-asked-php guzzlehttp/guzzle",
+      "install": "composer require alsoasked/also-asked-php",
       "import": "use AlsoAsked\\Api\\AlsoAskedClient;",
-      "requires": "PHP 8.3 or later, with Guzzle or symfony/http-client",
+      "requires": "PHP 8.3 or later",
       "repository": "https://github.com/AlsoAsked/also-asked-php"
+    },
+    {
+      "language": ".NET",
+      "package": "AlsoAsked",
+      "registry": "NuGet",
+      "registryUrl": "https://www.nuget.org/packages/AlsoAsked",
+      "install": "dotnet add package AlsoAsked",
+      "import": "using AlsoAsked;",
+      "requires": ".NET 10, or .NET Framework 4.7.2 or later through netstandard2.0",
+      "repository": "https://github.com/AlsoAsked/also-asked-dotnet"
+    },
+    {
+      "language": "Rust",
+      "package": "alsoasked",
+      "registry": "crates.io",
+      "registryUrl": "https://crates.io/crates/alsoasked",
+      "install": "cargo add alsoasked tokio --features tokio/macros,tokio/rt-multi-thread",
+      "import": "use alsoasked::Client;",
+      "requires": "Rust 1.88 or later, with a Tokio runtime",
+      "repository": "https://github.com/AlsoAsked/also-asked-rust"
+    },
+    {
+      "language": "Go",
+      "package": "github.com/AlsoAsked/also-asked-go",
+      "registry": "Go module proxy",
+      "registryUrl": "https://pkg.go.dev/github.com/AlsoAsked/also-asked-go",
+      "install": "go get github.com/AlsoAsked/also-asked-go",
+      "import": "import alsoasked \"github.com/AlsoAsked/also-asked-go\"",
+      "requires": "Go 1.26 or later",
+      "repository": "https://github.com/AlsoAsked/also-asked-go"
     }
   ]
 }

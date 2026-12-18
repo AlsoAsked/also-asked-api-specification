@@ -75,15 +75,20 @@ for (const file of docs) {
 // `<!-- contract: <scope>/<name> -->` and `<!-- contract:end -->` from the contract data, writes tools/sdks.json, and
 // records each one in tools/sdk-snippets.json. This is its `verify-record` check, so the spec repo needs neither
 // Python nor the SDK repos: a block edited by hand, a marker the script didn't fill, or a recorded marker that is
-// gone, fails. So does a code block in an SDK section (a section whose heading ends "Python SDK", "TypeScript SDK"
-// or "PHP SDK") outside a marked block: the SDK code in the docs is code that an SDK's CI runs. A `text` block
-// (program output) needs no marker.
+// gone, fails. So does a code block in an SDK section (a section whose heading ends "Python SDK", "TypeScript SDK",
+// "PHP SDK", ".NET SDK", "Rust SDK" or "Go SDK") outside a marked block: the SDK code in the docs is code that an
+// SDK's CI runs. A `text` block (program output) needs no marker.
 const RECORD = 'tools/sdk-snippets.json';
 const MARKER = /^<!-- snippet: ([a-z0-9_/-]+) -->$/;
 const TABLE_START = /^<!-- contract: ([a-z0-9_-]+\/[a-z0-9_-]+) -->$/;
 const TABLE_END = '<!-- contract:end -->';
 const FENCE = /^(```+|~~~+)(.*)$/;
-const SDK_HEADING = /^(#{1,6}) .*(?:Python|TypeScript|PHP) SDK$/;
+const SDK_NAMES = ['Python', 'TypeScript', 'PHP', '.NET', 'Rust', 'Go'];
+const SDK_ENDINGS = SDK_NAMES.map((name) => `${name} SDK`);
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// A name that starts with a letter starts a word, as in site/src/remark/language-tabs.ts: "Django SDK" isn't Go's.
+const SDK_ALTERNATION = SDK_NAMES.map((name) => (/^\w/.test(name) ? '\\b' : '') + escape(name)).join('|');
+const SDK_HEADING = new RegExp(`^(#{1,6}) .*(?:${SDK_ALTERNATION}) SDK$`);
 const recorded = new Map();
 for (const entry of existsSync(RECORD) ? JSON.parse(readFileSync(RECORD, 'utf8')).snippets : []) {
   recorded.set(`${entry.page} ${entry.kind ?? 'snippet'} ${entry.language}/${entry.region}`, entry);
@@ -147,11 +152,12 @@ for (const entry of recorded.values()) {
   }
 }
 // Language sections (style/README.md). site/src/remark/language-tabs.ts shows a run of sections whose headings end
-// "<task> with the Python SDK", "... TypeScript SDK", "... PHP SDK" and "<task> with HTTP" as tabs, so a heading that
-// nearly matches would silently stay out of its group. Check the spelling of the endings, and that a run of them
-// is one task, in the fixed order.
-const LANGUAGE_ORDER = ['Python SDK', 'TypeScript SDK', 'PHP SDK', 'HTTP'];
-const languageHeading = (text) => /^(.*?) ?(?:with the |with |)(Python SDK|TypeScript SDK|PHP SDK)$|^(.*) with (HTTP)$/.exec(text);
+// "<task> with the Python SDK", "... TypeScript SDK", "... PHP SDK", "... .NET SDK", "... Rust SDK", "... Go SDK" and
+// "<task> with HTTP" as tabs, so a heading that nearly matches would silently stay out of its group. Check the
+// spelling of the endings, and that a run of them is one task, in the fixed order.
+const LANGUAGE_ORDER = [...SDK_ENDINGS, 'HTTP'];
+const LANGUAGE_HEADING = new RegExp(`^(.*?) ?(?:with the |with |)((?:${SDK_ALTERNATION}) SDK)$|^(.*) with (HTTP)$`);
+const languageHeading = (text) => LANGUAGE_HEADING.exec(text);
 for (const file of docs) {
   let run = [];
   const close = () => {
@@ -171,9 +177,11 @@ for (const file of docs) {
     const [, hashes, text] = heading;
     // "Install an SDK" is a plain heading; "Install the python sdk" or "with the TS SDK" is a misspelled language one.
     const wrongCase = /\bsdks?$/i.test(text) && !/SDKs?$/.test(text);
-    const wrongName = /\b(?:python|typescript|php|javascript|js|ts|node(?:\.js)?)[ -]?sdk$/i.test(text) && !/(?:Python|TypeScript|PHP) SDK$/.test(text);
+    const wrongName =
+      /(?:\b(?:python|typescript|php|javascript|js|ts|node(?:\.js)?|rust|go|golang|dotnet|c#|csharp)|\.net)[ -]?sdk$/i.test(text) &&
+      !new RegExp(`(?:${SDK_ALTERNATION}) SDK$`).test(text);
     if (wrongCase || wrongName) {
-      errors.push(`${file}:${index + 1}: a language heading ends with "Python SDK", "TypeScript SDK" or "PHP SDK", spelled so: ${text}`);
+      errors.push(`${file}:${index + 1}: a language heading ends with ${SDK_ENDINGS.map((e) => `"${e}"`).join(', ')}, spelled so: ${text}`);
     }
     if (/\bwith https?$/i.test(text) && !/ with HTTP$/.test(text)) {
       errors.push(`${file}:${index + 1}: an HTTP language heading ends with "with HTTP", spelled so: ${text}`);

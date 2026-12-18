@@ -8,6 +8,11 @@ type: reference
 
 This page lists the changes to the AlsoAsked API. The newest changes are first.
 
+## 2026-12-18
+
+- The documentation now covers the official AlsoAsked SDKs for .NET, Rust, and Go: version 2 of `AlsoAsked` on NuGet, `alsoasked` on crates.io, and the `github.com/AlsoAsked/also-asked-go` Go module. The guide pages and the API reference show the code for each of the 6 SDKs. See [Official SDKs](./sdks.md), and for version 1 of the .NET SDK, [Upgrade from version 1](./sdk-dotnet.md#upgrade-from-version-1).
+- The documentation now covers the new major versions of the Python SDK (version 2), the TypeScript SDK (version 2), and the PHP SDK (version 3). In each, the request timeout now limits the whole of each request, the response body included, and is 130 seconds by default; a webhook event in the `v1` format raises the malformed body error; and the deleted helper of a search is gone, so read the `deleted` field. Version 3 of the PHP SDK installs Guzzle with the SDK. For the other changes and how to upgrade, see the "Upgrade from version" sections of [Python SDK](./sdk-python.md#upgrade-from-version-1), [TypeScript SDK](./sdk-typescript.md#upgrade-from-version-1), and [PHP SDK](./sdk-php.md#upgrade-from-version-2).
+
 ## 2026-12-13
 
 - The documentation now covers the official AlsoAsked SDKs for API `v1.1`: `alsoasked` for Python on PyPI, `alsoasked` for TypeScript on npm, and version 2 of `alsoasked/also-asked-php` for PHP on Packagist. Version 1 of the PHP SDK used API `v1`; to move from it, see [PHP SDK](./sdk-php.md). Each SDK waits for a search, creates each search once with an idempotency key, retries what's safe to retry, and verifies webhook events. The guide pages and the API reference now show the code for each SDK first, then the HTTP request. The quickstart now uses an SDK, and the quickstart with `curl` is now [Quickstart with HTTP](./quickstart-http.md). See [Official SDKs](./sdks.md).

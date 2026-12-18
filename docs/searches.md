@@ -55,15 +55,16 @@ curl --request POST 'https://alsoaskedapi.com/v1.1/search' \
 The SDKs have no option for the `async` field. Each SDK has a method that waits until the search is complete, and a
 method that returns as soon as AlsoAsked creates the search:
 
-| What the method does | Python SDK | TypeScript SDK | PHP SDK |
-| --- | --- | --- | --- |
-| Performs a search and returns it when it's complete. With 1 term, the SDK usually sends a synchronous search, and with more terms, an asynchronous search. If the search isn't complete, the SDK checks it until it is. | `perform_search()` | `performSearch()` | `performSearch()` |
-| Performs an asynchronous search and returns it immediately. | `start_search()` | `startSearch()` | `startSearch()` |
-| Checks a search until it's complete. | `wait_for_search()` | `waitForSearch()` | `waitForSearch()` |
+| What the method does | Python SDK | TypeScript SDK | PHP SDK | .NET SDK | Rust SDK | Go SDK |
+| --- | --- | --- | --- | --- | --- | --- |
+| Performs a search and returns it when it's complete. With 1 term, the SDK usually sends a synchronous search, and with more terms, an asynchronous search. If the search isn't complete, the SDK checks it until it is. | `perform_search()` | `performSearch()` | `performSearch()` | `PerformSearchAsync()` | `perform_search()` | `PerformSearch()` |
+| Performs an asynchronous search and returns it immediately. | `start_search()` | `startSearch()` | `startSearch()` | `StartSearchAsync()` | `start_search()` | `StartSearch()` |
+| Checks a search until it's complete. | `wait_for_search()` | `waitForSearch()` | `waitForSearch()` | `WaitForSearchAsync()` | `wait_for_search()` | `WaitForSearch()` |
 
 For when each SDK sends a synchronous or an asynchronous search, and how long it waits, see the "Wait for a search"
 section of [Python SDK](./sdk-python.md#wait-for-a-search), [TypeScript SDK](./sdk-typescript.md#wait-for-a-search),
-or [PHP SDK](./sdk-php.md#wait-for-a-search).
+[PHP SDK](./sdk-php.md#wait-for-a-search), [.NET SDK](./sdk-dotnet.md#wait-for-a-search),
+[Rust SDK](./sdk-rust.md#wait-for-a-search), or [Go SDK](./sdk-go.md#wait-for-a-search).
 
 ## What a synchronous search returns
 

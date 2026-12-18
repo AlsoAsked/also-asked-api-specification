@@ -191,12 +191,16 @@ describe('requireCodeSamples', () => {
     ].join('\n');
 
   it('counts the operations that have a sample for each SDK, in the order of the tabs', () => {
-    expect(requireCodeSamples(parseDocument(operation(['Python', 'TypeScript', 'PHP'])))).toBe(1);
+    expect(
+      requireCodeSamples(
+        parseDocument(operation(['Python', 'TypeScript', 'PHP', 'C#', 'Rust', 'Go'])),
+      ),
+    ).toBe(1);
   });
 
   it('fails when an operation lacks a sample', () => {
     expect(() => requireCodeSamples(parseDocument(operation(['Python', 'PHP'])))).toThrow(
-      'GET /search (listSearches) has the code samples [Python, PHP], not [Python, TypeScript, PHP].',
+      'GET /search (listSearches) has the code samples [Python, PHP], not [Python, TypeScript, PHP, C#, Rust, Go].',
     );
   });
 

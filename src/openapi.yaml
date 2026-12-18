@@ -11,13 +11,17 @@ info:
 
     ## Official SDKs
 
-    AlsoAsked has an official SDK for Python, for TypeScript, and for PHP. If your code is in one of these languages,
-    use the SDK instead of a client that you generate from this file. The SDK waits for each search, creates each
-    search once, retries what's safe to retry, and verifies webhook events:
+    AlsoAsked has an official SDK for Python, TypeScript, PHP, .NET, Rust, and Go. If your code is in one of these
+    languages, use the SDK instead of a client that you generate from this file. The SDK waits for each search, creates
+    each search once, retries what's safe to retry, and verifies webhook events:
 
     - **Python:** `pip install alsoasked`. See [Python SDK](../docs/sdk-python.md).
     - **TypeScript:** `npm install alsoasked`. See [TypeScript SDK](../docs/sdk-typescript.md).
-    - **PHP:** `composer require alsoasked/also-asked-php guzzlehttp/guzzle`. See [PHP SDK](../docs/sdk-php.md).
+    - **PHP:** `composer require alsoasked/also-asked-php`. See [PHP SDK](../docs/sdk-php.md).
+    - **.NET:** `dotnet add package AlsoAsked`. See [.NET SDK](../docs/sdk-dotnet.md).
+    - **Rust:** `cargo add alsoasked tokio --features tokio/macros,tokio/rt-multi-thread`. See
+      [Rust SDK](../docs/sdk-rust.md).
+    - **Go:** `go get github.com/AlsoAsked/also-asked-go`. See [Go SDK](../docs/sdk-go.md).
 
     For each SDK's method for each endpoint, see [Official SDKs](../docs/sdks.md).
 
@@ -45,6 +49,9 @@ info:
     - [Python SDK](../docs/sdk-python.md)
     - [TypeScript SDK](../docs/sdk-typescript.md)
     - [PHP SDK](../docs/sdk-php.md)
+    - [.NET SDK](../docs/sdk-dotnet.md)
+    - [Rust SDK](../docs/sdk-rust.md)
+    - [Go SDK](../docs/sdk-go.md)
     - [Synchronous and asynchronous searches](../docs/searches.md)
     - [How a search runs](../docs/how-a-search-runs.md)
     - [Perform a search](../docs/perform-a-search.md)

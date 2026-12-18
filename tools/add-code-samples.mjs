@@ -27,6 +27,9 @@ const SDKS = [
   { language: 'python', lang: 'Python', label: 'Python SDK', fence: 'python' },
   { language: 'typescript', lang: 'TypeScript', label: 'TypeScript SDK', fence: 'ts' },
   { language: 'php', lang: 'PHP', label: 'PHP SDK', fence: 'php' },
+  { language: 'dotnet', lang: 'C#', label: '.NET SDK', fence: 'csharp' },
+  { language: 'rust', lang: 'Rust', label: 'Rust SDK', fence: 'rust' },
+  { language: 'go', lang: 'Go', label: 'Go SDK', fence: 'go' },
 ];
 
 const record = JSON.parse(readFileSync(RECORD, 'utf8')).snippets;

@@ -96,7 +96,7 @@ export function operationRoutes(
 }
 
 // The `lang` of each SDK's code samples, in the order of the language tabs in docusaurus.config.ts.
-export const CODE_SAMPLE_LANGUAGES = ['Python', 'TypeScript', 'PHP'];
+export const CODE_SAMPLE_LANGUAGES = ['Python', 'TypeScript', 'PHP', 'C#', 'Rust', 'Go'];
 
 // Checks that every operation under `paths` has one code sample for each SDK. A language tab without a sample would
 // show the code of the operation that the reader saw before.

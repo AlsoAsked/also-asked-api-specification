@@ -44,15 +44,16 @@ field has your pay-as-you-go credits.
 
 The SDKs give the account fields the names of their language, and name the two credit fields after what they hold:
 
-| Field | Python SDK | TypeScript SDK and PHP SDK |
-| --- | --- | --- |
-| `plan_type` | `plan_type` | `planType` |
-| `web_credits` | `plan_credits` | `planCredits` |
-| `api_credits` | `pay_as_you_go_credits` | `payAsYouGoCredits` |
-| `credits_reset_at` | `credits_reset_at` | `creditsResetAt` |
-| `registered_at` | `registered_at` | `registeredAt` |
+| Field | Python SDK and Rust SDK | TypeScript SDK and PHP SDK | .NET SDK and Go SDK |
+| --- | --- | --- | --- |
+| `plan_type` | `plan_type` | `planType` | `PlanType` |
+| `web_credits` | `plan_credits` | `planCredits` | `PlanCredits` |
+| `api_credits` | `pay_as_you_go_credits` | `payAsYouGoCredits` | `PayAsYouGoCredits` |
+| `credits_reset_at` | `credits_reset_at` | `creditsResetAt` | `CreditsResetAt` |
+| `registered_at` | `registered_at` | `registeredAt` | `RegisteredAt` |
 
-The `id`, `name`, `email`, and `credits` fields have the same names in each SDK.
+The `id`, `name`, `email`, and `credits` fields have the same names in each SDK, apart from a first capital letter in
+.NET (`Id`, `Name`, `Email`, `Credits`) and Go (`ID`, `Name`, `Email`, `Credits`).
 
 ## Account fields on the sandbox API
 
@@ -145,6 +146,89 @@ echo "Plan: {$account->planType->value}\n";
 echo "Credits: {$account->credits} (plan {$account->planCredits}, pay as you go {$account->payAsYouGoCredits})\n";
 if ($account->meta->rateLimit !== null) {
     echo "Rate limit: {$account->meta->rateLimit->remaining} of {$account->meta->rateLimit->limit} left\n";
+}
+```
+
+### Get the account details with the .NET SDK
+
+The `AlsoAsked` package's `GetAccountAsync` method returns the account. See [.NET SDK](./sdk-dotnet.md#methods).
+
+<!-- snippet: dotnet/get_account -->
+```csharp
+using AlsoAsked;
+
+var client = AlsoAskedClient.FromEnvironmentVariables();
+var account = await client.GetAccountAsync();
+
+Console.WriteLine($"Plan: {account.PlanType}");
+Console.WriteLine(
+    $"Credits: {account.Credits} (plan {account.PlanCredits}, pay as you go {account.PayAsYouGoCredits})"
+);
+if (account.Meta.RateLimit is { } rateLimit)
+{
+    Console.WriteLine($"Rate limit: {rateLimit.Remaining} of {rateLimit.Limit} left");
+}
+```
+
+### Get the account details with the Rust SDK
+
+The `alsoasked` crate's `get_account` method returns the account. See [Rust SDK](./sdk-rust.md#methods).
+
+<!-- snippet: rust/get_account -->
+```rust
+use alsoasked::Client;
+
+#[tokio::main]
+async fn main() -> Result<(), alsoasked::Error> {
+    let client = Client::from_env()?;
+    let account = client.get_account().await?;
+
+    println!("Plan: {}", account.plan_type.as_str());
+    println!(
+        "Credits: {} (plan {}, pay as you go {})",
+        account.credits, account.plan_credits, account.pay_as_you_go_credits
+    );
+    if let Some(rate_limit) = &account.meta.rate_limit {
+        println!(
+            "Rate limit: {} of {} left",
+            rate_limit.remaining, rate_limit.limit
+        );
+    }
+    Ok(())
+}
+```
+
+### Get the account details with the Go SDK
+
+The `github.com/AlsoAsked/also-asked-go` module's `GetAccount` method returns the account. See
+[Go SDK](./sdk-go.md#methods).
+
+<!-- snippet: go/get_account -->
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	alsoasked "github.com/AlsoAsked/also-asked-go"
+)
+
+func main() {
+	client, err := alsoasked.NewClientFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+	account, err := client.GetAccount(context.Background())
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Plan:", account.PlanType)
+	fmt.Printf("Credits: %d (plan %d, pay as you go %d)\n", account.Credits, account.PlanCredits, account.PayAsYouGoCredits)
+	if meta := account.Meta; meta != nil && meta.RateLimit != nil {
+		fmt.Printf("Rate limit: %d of %d left\n", meta.RateLimit.Remaining, meta.RateLimit.Limit)
+	}
 }
 ```
 

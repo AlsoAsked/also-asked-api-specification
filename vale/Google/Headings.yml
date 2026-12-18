@@ -32,4 +32,7 @@ exceptions:
   - JSON
   - Python
   - PHP
+  - Rust
+  - Go
+  - .NET
   - SDK

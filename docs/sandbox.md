@@ -210,7 +210,8 @@ before it sends any request, so a test can't spend live credits by mistake.
 
 To test a webhook handler without a search, each SDK has a sample webhook body and a function that signs a body as
 AlsoAsked does. For each SDK's test options and helpers, see the Testing section of
-[Python SDK](./sdk-python.md#testing), [TypeScript SDK](./sdk-typescript.md#testing), or [PHP SDK](./sdk-php.md#testing).
+[Python SDK](./sdk-python.md#testing), [TypeScript SDK](./sdk-typescript.md#testing), [PHP SDK](./sdk-php.md#testing),
+[.NET SDK](./sdk-dotnet.md#testing), [Rust SDK](./sdk-rust.md#testing), or [Go SDK](./sdk-go.md#testing).
 
 ## Webhook events from the sandbox API
 

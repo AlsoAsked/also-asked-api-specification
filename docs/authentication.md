@@ -54,8 +54,9 @@ secret:
 
 ## Send an API key with an SDK
 
-The AlsoAsked SDKs read your API key from the `ALSOASKED_API_KEY` environment variable when you create the client with
-`fromEnv` (`from_env` in Python), and send it in the `X-Api-Key` header of each request. The SDK picks the API from the
+The AlsoAsked SDKs read your API key from the `ALSOASKED_API_KEY` environment variable when you create the client from
+the environment (`from_env` in Python and Rust, `fromEnv` in TypeScript and PHP, `FromEnvironmentVariables` in .NET,
+and `NewClientFromEnv` in Go), and send it in the `X-Api-Key` header of each request. The SDK picks the API from the
 prefix of the API key: a live API key goes to the live API, and a sandbox API key goes to the sandbox API. In tests,
 set the client's environment option to the sandbox: a live API key then makes the client fail before it sends any
 request, so a test can't spend live credits.
@@ -105,6 +106,74 @@ use AlsoAsked\Api\Enum\Environment;
 // maxRetries: 0 turns the automatic retries off, for example in a test; the default is 2.
 $client = AlsoAskedClient::fromEnv(environment: Environment::Sandbox, maxRetries: 0);
 echo "Credits: {$client->getAccount()->credits}\n";
+```
+
+### Send an API key with the .NET SDK
+
+The `AlsoAsked` package's `AlsoAskedClient.FromEnvironmentVariables` method creates the client. See
+[.NET SDK](./sdk-dotnet.md#create-a-client).
+
+<!-- snippet: dotnet/configuration -->
+```csharp
+using AlsoAsked;
+
+var client = AlsoAskedClient.FromEnvironmentVariables(
+    // Production: leave MaxRetries at its default; 0 turns the client's retries off, so CI sees errors at once.
+    new AlsoAskedClientOptions { Environment = ApiEnvironment.Sandbox, MaxRetries = 0 }
+);
+var account = await client.GetAccountAsync();
+Console.WriteLine($"Credits: {account.Credits}");
+```
+
+### Send an API key with the Rust SDK
+
+The `alsoasked` crate's `Client::builder` method creates the client, with the API key that the code reads from the
+`ALSOASKED_API_KEY` environment variable. `Client::from_env` reads the variable for you, and takes no options. See
+[Rust SDK](./sdk-rust.md#create-a-client).
+
+<!-- snippet: rust/configuration -->
+```rust
+use alsoasked::{Client, Environment};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let api_key = std::env::var("ALSOASKED_API_KEY")?;
+    let mut builder = Client::builder(&api_key).environment(Environment::SANDBOX);
+    if let Ok(base_url) = std::env::var("ALSOASKED_BASE_URL")
+        && !base_url.is_empty()
+    {
+        builder = builder.base_url(&base_url);
+    }
+    let client = builder
+        // Production: leave max_retries at its default. 0 turns the client's retries off, so CI
+        // sees errors at once.
+        .max_retries(0)
+        .build()?;
+    println!("Credits: {}", client.get_account().await?.credits);
+    Ok(())
+}
+```
+
+### Send an API key with the Go SDK
+
+The `github.com/AlsoAsked/also-asked-go` module's `alsoasked.NewClientFromEnv` function creates the client. See
+[Go SDK](./sdk-go.md#create-a-client).
+
+<!-- snippet: go/configuration -->
+```go
+client, err := alsoasked.NewClientFromEnv(
+	alsoasked.WithEnvironment(alsoasked.EnvironmentSandbox),
+	// Production: leave WithMaxRetries at its default of 2; 0 turns the client's retries off, for example in a test.
+	alsoasked.WithMaxRetries(0),
+)
+if err != nil {
+	log.Fatal(err)
+}
+account, err := client.GetAccount(context.Background())
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println("Credits:", account.Credits)
 ```
 
 ### Send an API key with HTTP

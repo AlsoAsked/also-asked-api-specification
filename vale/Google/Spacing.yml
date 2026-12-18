@@ -5,6 +5,7 @@ level: error
 nonword: true
 action:
   name: remove
+# AlsoAsked: `.NET` after a word or a link bracket isn't a missing space between sentences.
 tokens:
   - '[a-z][.?!] {2,}[A-Z]'
-  - '[a-z][.?!][A-Z]'
+  - '[a-z][.?!](?!NET\b)[A-Z]'

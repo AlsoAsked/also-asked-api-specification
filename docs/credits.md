@@ -139,9 +139,10 @@ for searches on the AlsoAsked API. Pay-as-you-go credits now also pay for search
 names stay the same for backward compatibility: the `web_credits` field has your plan credits, and the `api_credits`
 field has your pay-as-you-go credits.
 
-The SDKs use the newer names: the `web_credits` field is `plan_credits` in Python and `planCredits` in TypeScript and
-PHP, and the `api_credits` field is `pay_as_you_go_credits` in Python and `payAsYouGoCredits` in TypeScript and PHP. To
-get the account details with an SDK, see [Account details](./account.md#get-the-account-details).
+The SDKs use the newer names. The `web_credits` field is `plan_credits` in Python and Rust, `planCredits` in TypeScript
+and PHP, and `PlanCredits` in .NET and Go. The `api_credits` field is `pay_as_you_go_credits` in Python and Rust,
+`payAsYouGoCredits` in TypeScript and PHP, and `PayAsYouGoCredits` in .NET and Go. To get the account details with an
+SDK, see [Account details](./account.md#get-the-account-details).
 
 Responses from the AlsoAsked API also have the `X-AlsoAsked-Credits` header, not only the `GET /v1.1/account` response.
 On the live API, the `X-AlsoAsked-Credits` header contains the plan credits plus the pay-as-you-go credits that remain,

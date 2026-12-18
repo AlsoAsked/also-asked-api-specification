@@ -28,16 +28,20 @@ The search object has no `terms` field. To find the terms of a search, read the 
 ### Field names in the SDKs
 
 The SDKs return the same 4 levels as objects. Each SDK names the fields in the casing of its language. The Python SDK
-uses the names of the API, and the TypeScript SDK and the PHP SDK join the words with a capital letter. For example,
-the `answer_excerpt` field is `answer_excerpt` in Python and `answerExcerpt` in TypeScript and PHP. Every SDK puts the
-`latitude` and `longitude` fields of a search together in one `coordinates` field.
+and the Rust SDK use the names of the API, the TypeScript SDK and the PHP SDK join the words with a capital letter,
+and the .NET SDK and the Go SDK also start with a capital letter. For example, the `answer_excerpt` field is
+`answer_excerpt` in Python and Rust, `answerExcerpt` in TypeScript and PHP, and `AnswerExcerpt` in .NET and Go. Every
+SDK puts the `latitude` and `longitude` fields of a search together in one `coordinates` field (`Coordinates` in .NET
+and Go).
 
 Each SDK also has helpers for the tree of results. The depth-first helper of a search, a query, or a result visits each
-result before its child results, so one loop reads every result: `results_depth_first()` in Python, and
-`resultsDepthFirst()` in TypeScript and PHP. A query has a helper that says whether its status is `success`:
-`is_success` in Python, `isSuccess` in TypeScript, and `isSuccess()` in PHP. A search has helpers that say whether it's
-complete and whether it's deleted: `is_complete` and `is_deleted` in Python, `isComplete` and `isDeleted` in TypeScript,
-and `isComplete()` and `isDeleted()` in PHP. A search in a list of your searches has the deleted helper too.
+result before its child results, so one loop reads every result: `results_depth_first()` in Python and Rust,
+`resultsDepthFirst()` in TypeScript and PHP, and `ResultsDepthFirst()` in .NET and Go. A query has a helper that says
+whether its status is `success`: `is_success` in Python, `isSuccess` in TypeScript, `isSuccess()` in PHP, `IsSuccess` in
+.NET, `is_success()` in Rust, and `IsSuccess()` in Go. A search has a helper that says whether it's complete:
+`is_complete` in Python, `isComplete` in TypeScript, `isComplete()` in PHP, `IsComplete` in .NET, `is_complete()` in
+Rust, and `IsComplete()` in Go. To find whether a search is deleted, read its `deleted` field (`Deleted` in .NET and
+Go), which a search in a list of your searches has too.
 
 ## Search fields
 

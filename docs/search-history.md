@@ -44,7 +44,7 @@ from alsoasked import AlsoAskedClient
 with AlsoAskedClient.from_env() as client:
     page = client.list_searches(page=1, count=4)
     for summary in page.results:
-        if summary.is_deleted:
+        if summary.deleted:
             print(f"{summary.id}: deleted")
         else:
             print(f"{summary.id}: {summary.status} {summary.terms}")
@@ -65,7 +65,7 @@ const client = AlsoAskedClient.fromEnv();
 const page = await client.listSearches({ page: 1, count: 4 });
 
 for (const summary of page.results) {
-  if (summary.isDeleted) {
+  if (summary.deleted) {
     console.log(`${summary.id}: deleted`);
   } else {
     console.log(`${summary.id}: ${summary.status} ${summary.terms.join(', ')}`);
@@ -89,7 +89,7 @@ $client = AlsoAskedClient::fromEnv();
 $page = $client->listSearches(page: 1, count: 4);
 
 foreach ($page->results as $summary) {
-    if ($summary->isDeleted()) {
+    if ($summary->deleted) {
         echo "{$summary->id}: deleted\n";
     } else {
         echo "{$summary->id}: {$summary->status?->value} ", implode(' | ', $summary->terms), "\n";
@@ -98,6 +98,114 @@ foreach ($page->results as $summary) {
 echo "Page {$page->page} of {$page->total} searches\n";
 if ($page->meta->rateLimit !== null) {
     echo "Rate limit remaining: {$page->meta->rateLimit->remaining}\n";
+}
+```
+
+### List your searches with the .NET SDK
+
+The `AlsoAsked` package's `ListSearchesAsync` method returns one page of your search history. It takes `page`, the
+page number, 1 by default, and `count`, the number of searches on each page. The `count` is 1 to 100, and 10 by
+default. See [.NET SDK](./sdk-dotnet.md#methods).
+
+<!-- snippet: dotnet/list_searches -->
+```csharp
+using AlsoAsked;
+
+var client = AlsoAskedClient.FromEnvironmentVariables();
+var page = await client.ListSearchesAsync(page: 1, count: 4);
+
+foreach (var summary in page.Results)
+{
+    if (summary.Deleted)
+    {
+        Console.WriteLine($"{summary.Id}: deleted");
+    }
+    else
+    {
+        Console.WriteLine($"{summary.Id}: {summary.Status} {string.Join(", ", summary.Terms)}");
+    }
+}
+Console.WriteLine($"Page {page.Page} of {page.Total} searches");
+if (page.Meta.RateLimit is { } rateLimit)
+{
+    Console.WriteLine($"Rate limit remaining: {rateLimit.Remaining}");
+}
+```
+
+### List your searches with the Rust SDK
+
+The `alsoasked` crate's `list_searches` method returns one page of your search history. It takes `page`, the page
+number, 1 by default, and `count`, the number of searches on each page, each as an `Option`. The `count` is 1 to 100,
+and 10 by default. See [Rust SDK](./sdk-rust.md#methods).
+
+<!-- snippet: rust/list_searches -->
+```rust
+use alsoasked::Client;
+
+#[tokio::main]
+async fn main() -> Result<(), alsoasked::Error> {
+    let client = Client::from_env()?;
+    let page = client.list_searches(Some(1), Some(4)).await?;
+
+    for summary in &page.results {
+        if summary.deleted {
+            println!("{}: deleted", summary.id);
+        } else {
+            let status = summary.status.as_ref().map_or("unknown", |s| s.as_str());
+            println!("{}: {} {}", summary.id, status, summary.terms.join(" | "));
+        }
+    }
+    println!("Page {} of {} searches", page.page, page.total);
+    if let Some(rate_limit) = &page.meta.rate_limit {
+        println!("Rate limit remaining: {}", rate_limit.remaining);
+    }
+    Ok(())
+}
+```
+
+### List your searches with the Go SDK
+
+The `github.com/AlsoAsked/also-asked-go` module's `ListSearches` method returns one page of your search history. It
+takes `page`, the page number, and `count`, the number of searches on each page, 1 to 100. A `0` leaves the value out,
+so the API uses page 1 and 10 searches. See [Go SDK](./sdk-go.md#methods).
+
+<!-- snippet: go/list_searches -->
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"strings"
+
+	alsoasked "github.com/AlsoAsked/also-asked-go"
+)
+
+func main() {
+	client, err := alsoasked.NewClientFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+	page, err := client.ListSearches(context.Background(), 1, 4)
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, summary := range page.Results {
+		if summary.Deleted {
+			fmt.Printf("%s: deleted\n", summary.ID)
+			continue
+		}
+		status := "unknown"
+		if summary.Status != nil {
+			status = string(*summary.Status)
+		}
+		fmt.Printf("%s: %s %s\n", summary.ID, status, strings.Join(summary.Terms, ", "))
+	}
+	fmt.Printf("Page %d of %d searches\n", page.Page, page.Total)
+	if meta := page.Meta; meta != nil && meta.RateLimit != nil {
+		fmt.Println("Rate limit remaining:", meta.RateLimit.Remaining)
+	}
 }
 ```
 
@@ -239,7 +347,7 @@ with AlsoAskedClient.from_env(max_retry_wait=0) as client:
             for summary in client.iterate_searches(page=page, count=2):
                 if summary.id not in seen:
                     seen.add(summary.id)
-                    print(f"{summary.id}: {'deleted' if summary.is_deleted else summary.status}")
+                    print(f"{summary.id}: {'deleted' if summary.deleted else summary.status}")
             break
         except alsoasked.RateLimitError as error:
             print(f"Rate limited; retry after {error.retry_after} seconds")
@@ -270,7 +378,7 @@ while (!finished) {
     for await (const summary of client.iterateSearches({ page, count: 2 })) {
       if (!seen.has(summary.id)) {
         seen.add(summary.id);
-        console.log(`${summary.id}: ${summary.isDeleted ? 'deleted' : summary.status}`);
+        console.log(`${summary.id}: ${summary.deleted ? 'deleted' : summary.status}`);
       }
     }
     finished = true;
@@ -307,7 +415,7 @@ while (true) {
                 continue;
             }
             $seen[$summary->id] = true;
-            echo "{$summary->id}: ", $summary->isDeleted() ? 'deleted' : $summary->status?->value, "\n";
+            echo "{$summary->id}: ", $summary->deleted ? 'deleted' : $summary->status?->value, "\n";
         }
 
         break;
@@ -319,6 +427,168 @@ while (true) {
         usleep((int) (($e->retryAfter ?? 1) * 1_000_000));
         $page = $e->page;
     }
+}
+```
+
+### List every search with the .NET SDK
+
+The `AlsoAsked` package's `IterateSearchesAsync` method gets the pages one after another and returns each search, for
+`await foreach`. It takes `page`, the page to start from, 1 by default, and `count`, the number of searches it gets
+with each request. The `count` is 1 to 100, and 100 by default. When the rate limit stops it, the exception says the
+page to start again from. See [.NET SDK](./sdk-dotnet.md#methods).
+
+<!-- snippet: dotnet/iterate_searches -->
+```csharp
+using AlsoAsked;
+
+// Production: leave MaxRetryWait at its default; zero throws at the first rate limit to show the resume below.
+var clientOptions = new AlsoAskedClientOptions { MaxRetryWait = TimeSpan.Zero };
+var client = AlsoAskedClient.FromEnvironmentVariables(clientOptions);
+var seen = new HashSet<string>(StringComparer.Ordinal);
+var page = 1;
+var finished = false;
+
+while (!finished)
+{
+    try
+    {
+        await foreach (var summary in client.IterateSearchesAsync(page: page, count: 2))
+        {
+            if (seen.Add(summary.Id))
+            {
+                Console.WriteLine(
+                    $"{summary.Id}: {(summary.Deleted ? "deleted" : summary.Status)}"
+                );
+            }
+        }
+        finished = true;
+    }
+    catch (RateLimitException e) when (e.Page is not null)
+    {
+        var wait = e.RetryAfter ?? TimeSpan.FromSeconds(1);
+        Console.WriteLine($"Rate limited; retry after {wait.TotalSeconds} seconds");
+        await Task.Delay(wait);
+        page = e.Page.Value;
+    }
+}
+```
+
+### List every search with the Rust SDK
+
+The `alsoasked` crate's `iterate_searches` method gets the pages one after another, and its `try_next` method returns
+each search. It takes `page`, the page to start from, 1 by default, and `count`, the number of searches it gets with
+each request, each as an `Option`. The `count` is 1 to 100, and 100 by default. When the rate limit stops it, the error
+says the page to start again from. See [Rust SDK](./sdk-rust.md#methods).
+
+<!-- snippet: rust/iterate_searches -->
+```rust
+use std::time::Duration;
+
+use alsoasked::{Client, ErrorKind};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let api_key = std::env::var("ALSOASKED_API_KEY")?;
+    let mut builder = Client::builder(&api_key);
+    if let Ok(base_url) = std::env::var("ALSOASKED_BASE_URL")
+        && !base_url.is_empty()
+    {
+        builder = builder.base_url(&base_url);
+    }
+    // Production: leave max_retry_wait at its default; zero raises at the first rate limit to
+    // show how iteration resumes from error.page().
+    let client = builder.max_retry_wait(Duration::ZERO).build()?;
+
+    let mut pager = client.iterate_searches(Some(1), Some(2));
+    loop {
+        match pager.try_next().await {
+            Ok(Some(summary)) => {
+                if summary.deleted {
+                    println!("{}: deleted", summary.id);
+                } else {
+                    let status = summary.status.as_ref().map_or("unknown", |s| s.as_str());
+                    println!("{}: {}", summary.id, status);
+                }
+            }
+            Ok(None) => break,
+            Err(error) if error.kind() == ErrorKind::RateLimit => {
+                println!(
+                    "Rate limited; retry after {} seconds",
+                    error.retry_after().unwrap_or_default().as_secs()
+                );
+                let page = error.page().unwrap_or(1);
+                pager = client.iterate_searches(Some(page), Some(2));
+            }
+            Err(error) => return Err(error.into()),
+        }
+    }
+    Ok(())
+}
+```
+
+### List every search with the Go SDK
+
+The `github.com/AlsoAsked/also-asked-go` module's `IterateSearches` method gets the pages one after another, and
+returns an iterator for a `for` loop with `range` that yields each search and an error. It takes `page`, the page to
+start from, and `count`, the number of searches it gets with each request, 1 to 100. A `0` starts from page 1 and gets
+100 searches with each request. When the rate limit stops it, the error says the page to start again from, in its
+`Page` field. See [Go SDK](./sdk-go.md#methods).
+
+<!-- snippet: go/iterate_searches -->
+```go
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log"
+	"time"
+
+	alsoasked "github.com/AlsoAsked/also-asked-go"
+)
+
+func main() {
+	client, err := alsoasked.NewClientFromEnv(
+		// Production: leave WithMaxRetryWait at its default; 0 returns the first rate limit at once, to show the resume below.
+		alsoasked.WithMaxRetryWait(0),
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+	ctx := context.Background()
+	seen := map[string]bool{}
+	page := 1
+	for page != 0 {
+		resumeAt := 0
+		for summary, err := range client.IterateSearches(ctx, page, 2) {
+			if err != nil {
+				apiErr, ok := errors.AsType[*alsoasked.APIError](err)
+				if !ok || !errors.Is(err, alsoasked.ErrRateLimit) || apiErr.RetryAfter == nil {
+					log.Fatal(err)
+				}
+				fmt.Println("Rate limited; retry after", *apiErr.RetryAfter)
+				time.Sleep(*apiErr.RetryAfter)
+				// The error's Page is the page to resume from.
+				resumeAt = apiErr.Page
+				break
+			}
+			if seen[summary.ID] {
+				continue
+			}
+			seen[summary.ID] = true
+			if summary.Deleted {
+				fmt.Printf("%s: deleted\n", summary.ID)
+			} else {
+				status := "unknown"
+				if summary.Status != nil {
+					status = string(*summary.Status)
+				}
+				fmt.Printf("%s: %s\n", summary.ID, status)
+			}
+		}
+		page = resumeAt
+	}
 }
 ```
 
@@ -368,7 +638,7 @@ import { AlsoAskedClient } from 'alsoasked';
 const client = AlsoAskedClient.fromEnv();
 const search = await client.getSearch('9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba');
 
-if (search.isDeleted) {
+if (search.deleted) {
   console.log('The search was deleted');
 }
 for (const result of search.resultsDepthFirst()) {
@@ -390,7 +660,7 @@ $searchId = '9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba';
 $client = AlsoAskedClient::fromEnv();
 $search = $client->getSearch($searchId);
 
-if ($search->isDeleted()) {
+if ($search->deleted) {
     echo "Search {$search->id} was deleted\n";
 
     return;
@@ -405,6 +675,100 @@ foreach ($search->queries as $query) {
     foreach ($query->resultsDepthFirst() as $result) {
         echo "{$result->question}\n";
     }
+}
+```
+
+### Get one search with the .NET SDK
+
+The `AlsoAsked` package's `GetSearchAsync` method returns the search with its results. See
+[.NET SDK](./sdk-dotnet.md#methods).
+
+<!-- snippet: dotnet/get_search -->
+```csharp
+using AlsoAsked;
+
+var client = AlsoAskedClient.FromEnvironmentVariables();
+var search = await client.GetSearchAsync("9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba");
+
+if (search.Deleted)
+{
+    Console.WriteLine("The search was deleted");
+}
+if (!search.IsComplete)
+{
+    Console.WriteLine($"Still {search.Status}; wait for it with WaitForSearchAsync");
+}
+foreach (var result in search.ResultsDepthFirst())
+{
+    // result.ResultsDepthFirst() yields only that question's descendants.
+    Console.WriteLine(result.Question);
+}
+```
+
+### Get one search with the Rust SDK
+
+The `alsoasked` crate's `get_search` method returns the search with its results. See [Rust SDK](./sdk-rust.md#methods).
+
+<!-- snippet: rust/get_search -->
+```rust
+use alsoasked::Client;
+
+#[tokio::main]
+async fn main() -> Result<(), alsoasked::Error> {
+    let client = Client::from_env()?;
+    let search = client
+        .get_search("9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba")
+        .await?;
+
+    if search.deleted {
+        println!("Search {} was deleted", search.id);
+        return Ok(());
+    }
+    if !search.is_complete() {
+        println!("Search {} is still running", search.id);
+        return Ok(());
+    }
+    for result in search.results_depth_first() {
+        println!("{}", result.question);
+    }
+    Ok(())
+}
+```
+
+### Get one search with the Go SDK
+
+The `github.com/AlsoAsked/also-asked-go` module's `GetSearch` method returns the search with its results. See
+[Go SDK](./sdk-go.md#methods).
+
+<!-- snippet: go/get_search -->
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	alsoasked "github.com/AlsoAsked/also-asked-go"
+)
+
+func main() {
+	client, err := alsoasked.NewClientFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+	search, err := client.GetSearch(context.Background(), "9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba")
+	if err != nil {
+		log.Fatal(err)
+	}
+	if search.Deleted {
+		fmt.Println("The search was deleted")
+	}
+	for result := range search.ResultsDepthFirst() {
+		fmt.Println(result.Question)
+		// result.ResultsDepthFirst() walks only that question's descendants, and a query has one too:
+		// query.ResultsDepthFirst().
+	}
 }
 ```
 
@@ -479,6 +843,71 @@ $client = AlsoAskedClient::fromEnv();
 $meta = $client->deleteSearch($searchId);
 
 echo "Deleted; request ID {$meta->requestId}\n";
+```
+
+### Delete a search with the .NET SDK
+
+The `AlsoAsked` package's `DeleteSearchAsync` method deletes the search. See [.NET SDK](./sdk-dotnet.md#methods).
+
+<!-- snippet: dotnet/delete_search -->
+```csharp
+using AlsoAsked;
+
+var client = AlsoAskedClient.FromEnvironmentVariables();
+var meta = await client.DeleteSearchAsync("9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba");
+Console.WriteLine($"Deleted; request ID {meta.RequestId ?? "none"}");
+```
+
+### Delete a search with the Rust SDK
+
+The `alsoasked` crate's `delete_search` method deletes the search. See [Rust SDK](./sdk-rust.md#methods).
+
+<!-- snippet: rust/delete_search -->
+```rust
+use alsoasked::Client;
+
+#[tokio::main]
+async fn main() -> Result<(), alsoasked::Error> {
+    let client = Client::from_env()?;
+    let meta = client
+        .delete_search("9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba")
+        .await?;
+    println!(
+        "Deleted; request ID {}",
+        meta.request_id.as_deref().unwrap_or("none")
+    );
+    Ok(())
+}
+```
+
+### Delete a search with the Go SDK
+
+The `github.com/AlsoAsked/also-asked-go` module's `DeleteSearch` method deletes the search. See
+[Go SDK](./sdk-go.md#methods).
+
+<!-- snippet: go/delete_search -->
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	alsoasked "github.com/AlsoAsked/also-asked-go"
+)
+
+func main() {
+	client, err := alsoasked.NewClientFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+	meta, err := client.DeleteSearch(context.Background(), "9J1VrsN0ku2E6xW8M5Xh3zylpfZgIcba")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Deleted; request ID", meta.RequestID)
+}
 ```
 
 ### Delete a search with HTTP

@@ -1,15 +1,15 @@
 # AlsoAsked API
 
-> The AlsoAsked API gets the "People Also Ask" questions that Google shows for a term, with their answers and child results. Version v1.1. Live API: https://alsoaskedapi.com/v1.1 (Pro plan). Sandbox API: https://sandbox.alsoaskedapi.com/v1.1 (any account). Send an API key in the X-Api-Key header. Use an official AlsoAsked SDK if your code is in Python, TypeScript, or PHP. Install one with `pip install alsoasked` (Python), `npm install alsoasked` (TypeScript), or `composer require alsoasked/also-asked-php guzzlehttp/guzzle` (PHP). Install only these packages. See [Official SDKs](docs/sdks.md).
+> The AlsoAsked API gets the "People Also Ask" questions that Google shows for a term, with their answers and child results. Version v1.1. Live API: https://alsoaskedapi.com/v1.1 (Pro plan). Sandbox API: https://sandbox.alsoaskedapi.com/v1.1 (any account). Send an API key in the X-Api-Key header. Use an official AlsoAsked SDK if your code is in Python, TypeScript, PHP, .NET, Rust, or Go. Install one with `pip install alsoasked` (Python), `npm install alsoasked` (TypeScript), `composer require alsoasked/also-asked-php` (PHP), `dotnet add package AlsoAsked` (.NET), `cargo add alsoasked tokio --features tokio/macros,tokio/rt-multi-thread` (Rust), or `go get github.com/AlsoAsked/also-asked-go` (Go). Install only these packages. See [Official SDKs](docs/sdks.md).
 
 Each page is Markdown. Each section of a page is written to be correct on its own.
 
 ## Start here
 
 - [AlsoAsked API overview](docs/overview.md): Learn what the AlsoAsked API does, what you need to use it, and where to start.
-- [Quickstart](docs/quickstart.md): Create a sandbox API key, install the AlsoAsked SDK for Python, TypeScript, or PHP, perform your first search on the sandbox API, and read the results.
+- [Quickstart](docs/quickstart.md): Create a sandbox API key, install the AlsoAsked SDK for Python, TypeScript, PHP, .NET, Rust, or Go, perform your first search on the sandbox API, and read the results.
 - [Quickstart with HTTP](docs/quickstart-http.md): Create a sandbox API key, perform your first search on the sandbox API with curl, read the results, and get the search again.
-- [Official SDKs](docs/sdks.md): Find the official AlsoAsked SDKs for Python, TypeScript, and PHP, what each SDK does for you, how to install it, and which method sends each API request.
+- [Official SDKs](docs/sdks.md): Find the official AlsoAsked SDKs for Python, TypeScript, PHP, .NET, Rust, and Go, what each SDK does for you, how to install it, and which method sends each API request.
 - [Authenticate requests](docs/authentication.md): Create an API key, and send it with an AlsoAsked SDK or in the X-Api-Key header, so that the AlsoAsked API accepts your requests.
 - [Sandbox API](docs/sandbox.md): Learn what the sandbox API is, how it differs from the live API, and how to use test terms to test your integration.
 
@@ -18,6 +18,9 @@ Each page is Markdown. Each section of a page is written to be correct on its ow
 - [Python SDK](docs/sdk-python.md): Install the AlsoAsked Python SDK with pip install alsoasked, create a client, and find its methods, options, errors, webhook settings, and network behavior.
 - [TypeScript SDK](docs/sdk-typescript.md): Install the AlsoAsked TypeScript SDK with npm install alsoasked, create a client, and find its methods, options, errors, webhook settings, and network behavior.
 - [PHP SDK](docs/sdk-php.md): Install the AlsoAsked PHP SDK with composer require alsoasked/also-asked-php, create a client, and find its methods, options, errors, webhook settings, and network behavior.
+- [.NET SDK](docs/sdk-dotnet.md): Install the AlsoAsked .NET SDK with dotnet add package AlsoAsked, create a client, and find its methods, options, errors, webhook settings, and network behavior.
+- [Rust SDK](docs/sdk-rust.md): Install the AlsoAsked Rust SDK with cargo add alsoasked, create a client, and find its methods, options, errors, webhook settings, and network behavior.
+- [Go SDK](docs/sdk-go.md): Install the AlsoAsked Go SDK with go get github.com/AlsoAsked/also-asked-go, create a client, and find its methods, options, errors, webhook settings, and network behavior.
 
 ## Searches
 
